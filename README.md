@@ -101,15 +101,17 @@ NumPy and SciPy are required for measured guides and fitting. The dependencies a
 
 ### Measured guides and fitting
 
-Open **Guides…**. For a bottom rocker, use **Side**, select **Stringer bottom**, and leave **X along stringer** off for measurements taken horizontally on a bench. The headings show the current set’s units, initially the board units. Top and Side each have a **Show** checkbox. In Slice, use **Show Upper** and **Show Lower** independently to display either surface, both or neither. These settings apply across design slices for the current document. Hidden crosses cannot be picked or moved on the canvas. The table, CSV export and **Fit both** still use the measurements. Toggle visibility during a preview to inspect the curve without losing the proposed fit. Top, Side and Slice Upper use yellow crosses. Slice Lower uses bright orange crosses. The swatch in the Slice selector matches the crosses. They stay visible after you close the window. Open Guides and check **Edit points** to place, drag or nudge crosses.
+Open **Guides…**. For a bottom rocker, use **Side**, select **Stringer bottom**, and leave **X along stringer** off for measurements taken horizontally on a bench. The headings show the current set’s units, initially the board units. Top and Side each have a **Show** checkbox. In Slice, use **Show Upper** and **Show Lower** independently to display either surface, both or neither. These settings apply across design slices for the current document. Hidden crosses cannot be picked or moved on the canvas. The table, CSV export and **Fit both** still use the measurements. Toggle visibility during a preview to inspect the curve without losing the proposed fit. Ordinary crosses are yellow in Top, Side and Slice Upper, and orange in Slice Lower. The Slice selector uses these same colours. They stay visible after you close the window. Open Guides and check **Edit points** to place, drag or nudge crosses.
 
 | Tab | Columns | What the fitter uses |
 |---|---|---|
-| Top | X, Y | One set of outline or other half-width measurements for the selected editable Top curve |
-| Side | X, Z | One set of heights for the selected editable Side curve |
+| Top | X, Y | One set of Apex half-width measurements |
+| Side | X, Z | Separate sets of heights for Stringer bottom and Stringer top |
 | Slice | Y, Z | One Upper set and one Lower set per design slice. Select the design slice to fit. The two surfaces meet at its single Apex |
 
-Selecting a new slice shows empty tables until you enter measurements. Return to any measured slice to restore its rows and crosses. **Fit both** uses only that slice’s Upper and Lower sets. Top and Side retain one set per view when you change slices or target curves. A locked longitudinal curve becomes available in the list after you enable editing for that projection in the main sidebar.
+Selecting a new slice shows empty tables until you enter measurements. Return to any measured slice to restore its rows and crosses. **Fit both** uses only that slice’s Upper and Lower sets. Only Top Apex and the two Side stringers are available for longitudinal fitting.
+
+**Switching Side targets.** Choose Stringer bottom or Stringer top from the dropdown. The table, crosses, errors and fitting anchors belong to that stringer. An unmeasured stringer shows an empty entry row. Switching back restores the previous readings. Changing targets discards the preview and clears the selected cross. Clear and Paste affect only the selected set.
 
 **Enter measurements.** Click the final empty row or **+ Row**. Type the first coordinate and press Tab. You can accept or replace the suggested second coordinate. Click a row to identify its cross. With the canvas focused, drag the cross or use arrows for 0.1 mm, Ctrl+arrows for 0.01 mm and Shift+arrows for 1 mm. Delete removes selected rows. Esc cancels an unfinished gesture. **Undo points** and **Redo points** operate on measurements separately from geometry. A complete drag or import is one guide edit. While the window is open Ctrl+Z and Ctrl+Y follow recent point edits. After applying a fit they operate on the board.
 
@@ -117,36 +119,36 @@ Selecting a new slice shows empty tables until you enter measurements. Return to
 
 With the desired guides visible and **Edit points** on, left-click an empty spot in a view. BoardLab opens the corresponding table and selects the new row, even if that table was empty or sorted. For Slice, select **Upper** or **Lower** first. Grab an existing cross to drag it. Switch **Edit points** off to resume normal board picking. Shift+click in Top retains the slice scan gesture.
 
-**Endpoint snapping in every view.** Click or drag at or beyond either boundary to use both coordinates of the corresponding control point. In Top this is the selected curve’s tail or nose X and Y. In Side it is the selected curve’s tail or nose X and Z. With the stringer ruler enabled, the table displays the equivalent distance along the rocker. The Slice endpoints are listed below.
+**Top and Side.** Click or drag beyond the tail or nose to set X to zero or the board length. The cross keeps the Y (Top) or Z (Side) you measured. Each target allows one tail and one nose measurement. Clicking again leaves the existing reading unchanged. Edit or nudge it along the boundary, or move it inward to free that endpoint. The stringer ruler displays the corresponding distance along the rocker.
 
-Typing a boundary coordinate, `min` or `max` in the first column completes the row immediately. Both cells are read-only while snapped. **Drag the cross inward** to release both coordinates. The point then follows the pointer freely and the cells become editable again. Drag it back to snap again. Arrow nudges cannot move a snapped point. Delete removes it. Repeating a point in the same set creates no new row or undo step. Each completed drag is one undo step. This operates on measurements only.
+**Slice.** The outer boundary is the widest point of the entire section, including a folded rail that extends beyond the named Apex.
 
 | Y entered or clicked | Upper | Lower |
 |---|---|---|
-| `min`, zero or below | Y = 0 and Stringer top Z | Y = 0 and Stringer bottom Z |
-| Between stringer and Apex | Clicked Z or editable table suggestion | Clicked Z or editable table suggestion |
-| `max`, Apex Y or beyond | Exact Apex Y and Z | Exact Apex Y and Z |
+| `min`, zero or below | Snap to Stringer top | Snap to Stringer bottom |
+| Between stringer and maximum width | Independent yellow measurement | Independent orange measurement |
+| `max`, maximum Y or beyond | Shared red measurement at the chosen Z | Same shared red measurement |
 
-An interior point dragged to an unused boundary becomes fixed on release. Each surface may have its own observation at the shared Apex. The boundary is the named design Apex, even on a folded rail that extends farther out. Endpoint locks are determined from the current slice. Switching stations displays only the selected station’s measurements.
+The stringer snap completes the row and locks both cells. Drag it inward to release it. At maximum Y, one red cross appears in both tables and stays visible if either surface is shown. A second click beyond the boundary cannot add another. Edit its Z from either table or drag it vertically. Drag inward to keep the point on the active surface only. You can then create a new shared point. Delete removes a shared point from both tables. Each completed gesture is one guide undo step.
 
 #### Coordinate suggestions
 
-Use **Tab**, **Enter** or a click in the second cell to sample the current working curve. The suggested coordinate is selected. Type over it to supply your own measurement, or accept it by moving out of the cell. Tab or Enter advances directly to the next empty row, skipping the read-only error. One completed pair adds one measurement. An interior edit preserves the other coordinate until you reach a boundary.
+Use **Tab**, **Enter** or a click in the second cell to sample the current working curve. The suggested coordinate is selected. Type over it to supply your own measurement, or accept it by moving out of the cell. Tab or Enter advances directly to the next empty row, skipping the read-only error. One completed pair adds one measurement. Editing one coordinate preserves the other except when snapping to a Slice stringer.
 
 | View | First column | Suggested second column | What `max` means |
 |---|---|---|---|
 | Top | X | Y of the selected editable projection | Nose X on the selected ruler |
 | Side | X | Z of the selected editable projection | Nose X on the selected ruler |
-| Slice Upper | Y | Highest Z on the upper surface at that Y | Design Apex Y |
-| Slice Lower | Y | Lowest Z on the lower surface at that Y | Design Apex Y |
+| Slice Upper | Y | Highest Z on the upper surface at that Y | Maximum section Y |
+| Slice Lower | Y | Lowest Z on the lower surface at that Y | Maximum section Y |
 
-Type `min` for zero or `max` for the applicable limit. These shortcuts ignore case and work in the first column of the table. Spreadsheet and CSV inputs still require numeric pairs. For example, type **max** and press Tab once to add a point at the nose in Side. Accepting the suggested value preserves the physical coordinates at full precision, including when fractional inches round the display.
+Type `min` for zero or `max` for the applicable limit. These shortcuts ignore case and work in the first column of the table. Spreadsheet and CSV inputs still require numeric pairs. For example, type **max** and press Tab to see the nose height in Side. Type a measured height or press Tab again to accept the suggestion. Accepting the suggested value preserves the physical coordinates at full precision, including when fractional inches round the display.
 
 Suggestions always sample the working board, even while a pink preview is visible. Adding the pair discards that preview. For a folded rail, the geometric maximum Y can lie beyond the named Apex. For interior entries BoardLab searches only the selected surface, including when **Fit both** is on. If there is no intersection, the second field stays blank for manual entry. An imported longitudinal measurement outside the board disables **Preview fit** until corrected or removed.
 
 #### Correcting the X ruler
 
-**X along stringer** applies separately to Top and Side. Select it for measurements taken along the bottom rocker. Clear it for horizontal distances measured on a bench. An empty set changes immediately. When the active set contains measurements, choose what should remain fixed.
+**X along stringer** applies separately to Top and each Side stringer. Select it for measurements taken along the bottom rocker. Clear it for horizontal distances measured on a bench. An empty set changes immediately. When the active set contains measurements, choose what should remain fixed.
 
 | Choice | Cross positions | X readings | Guide undo |
 |---|---|---|---|
@@ -160,7 +162,7 @@ Ruler choices belong to the current session and reset to projected X on opening 
 
 #### Spreadsheet and CSV exchange
 
-**Export CSV** writes Top, Side and every populated slice surface to one UTF-8 file, even when the active table is empty. **Import CSV** replaces only the sets present. For example, a file containing only Side leaves Top and both Slice tables untouched. One **Undo points** reverses the entire import, including the restored ruler, units, target and slice selection. A malformed row, inconsistent settings, unavailable target or conflicting Slice positions rejects the file before any change. An empty export cannot overwrite an existing file.
+**Export CSV** writes Top, both populated Side targets and every populated slice surface to one UTF-8 file, even when the active table is empty. **Import CSV** replaces only the sets present. For example, importing Stringer top leaves Stringer bottom, Top and all Slice tables untouched. The TargetCurve column distinguishes the two Side sets. One **Undo points** reverses the entire import, including the restored ruler, units, target and slice selection. A malformed row, inconsistent settings, unavailable target or conflicting Slice positions rejects the file before any change. An empty export cannot overwrite an existing file.
 
 Each row is self-contained, so you can filter the spreadsheet to a single set and save it with the header. This example uses two design slices at projected X = 900 and 1200 mm.
 
@@ -168,6 +170,7 @@ Each row is self-contained, so you can filter the spreadsheet to a single set an
 View,Surface,Units,XAlongStringer,TargetCurve,X,Y,Z
 Top,,mm,False,Apex,500,184,
 Side,,cm,True,Stringer bottom,50,,2.4
+Side,,mm,False,Stringer top,500,,82
 Slice,Upper,mm,,,900,100,51
 Slice,Lower,cm,,,90,10,0.4
 Slice,Upper,mm,,,1200,100,47
@@ -177,7 +180,7 @@ Slice,Upper,mm,,,1200,100,47
 - **Units** accepts `mm`, `cm`, `in` or fractional-inch display codes such as `in/64` (denominators 8, 16, 32, 64, 128 or 256). File values use decimal readings even for fractional display. Imported units apply to that set for the session. Changing the main display units clears imported unit overrides.
 - **XAlongStringer** is True for bottom-rocker distances and False for projected X. Each longitudinal set restores its own checkbox and editable **TargetCurve**. Import uses the receiving board’s bottom rocker to convert distances. Use the same geometry to reproduce projected positions.
 - **Slice X** is projected distance from the tail in the row’s units, independent of the stringer ruler. Each distinct X identifies a station, with either or both surfaces present. In the example, 900 mm and 90 cm specify the same slice. Import selects the exact station when present, otherwise the nearest existing station. A midpoint goes to the smaller X. The editor selects the first imported slice. A brief notice shows the first nearest substitution in mm. Two different positions mapping to one design slice cause the entire import to be rejected to protect both sets. Duplicate coordinate pairs within a set also reject the input. No slice is created and Y and Z remain unchanged. Older CSVs with a separate `SliceX_mm` field remain readable. Importing one surface can change the selected station while leaving the other surface’s coordinates untouched.
-- Imported and pasted measurements retain their supplied coordinates. Snapping applies to interactive entry. An exact match to a current endpoint is locked regardless of its source.
+- Imported and pasted measurements retain their supplied coordinates. Snapping applies to interactive entry. Only exact Slice stringer matches lock. The two surface sets store matching rows for the shared point. Conflicting heights at maximum Y in one CSV are rejected. The shared marker is determined from the current width, so recheck it after changing the outline.
 
 **Two-column files and clipboard.** Paste or Ctrl+V replaces just the active table. Ctrl+C copies selected rows as pairs. Import CSV also accepts plain numeric pairs in the active units and ruler. Separate columns with commas, tabs or semicolons. An optional header must match the axes. Parenthesised pairs such as (0,60), (300,25) also work.
 
@@ -193,6 +196,7 @@ X,Z
 1200,8
 1500,30
 1800,100
+1839.75616,111
 ```
 
 #### Sorting measurements
@@ -210,21 +214,32 @@ Choose the curve or slice and the measurements to use. BoardLab determines which
 
 | View | Adjustable anchor coordinates | Fixed positions |
 |---|---|---|
-| Top | Y on the selected editable projection | Every projected X, plus both coordinates at the tail and nose |
-| Side | Z on the selected editable projection | Every projected X, plus both coordinates at the tail and nose |
-| Slice | Y where Top does not own it and Z where Side does not own it | Slice X, both stringer anchors, the shared Apex in Y and Z, and all anchors on the nose and tail slices |
+| Top | Apex Y including tail and nose | Every projected X |
+| Side | Selected stringer Z including tail and nose | Every projected X |
+| Slice | Z of intermediate controls including Apex unless Side owns it | All Y, both stringer anchors and all anchors on tail and nose slices |
 
-**Measured points stay fixed.** The solver adjusts the existing curve. A fixed endpoint can retain a nonzero error, even with smoothness set to zero. To change an endpoint deliberately, edit the board before previewing again.
+**Key measurement anchors.** In Top and Side, the tail is green and the nose is blue. In Slice, Stringer top is green and Stringer bottom is blue. The shared Slice Apex is red. Anchor crosses are slightly thicker and their table rows use matching bold text. Preview fit stays disabled until the required measurements are present. The dialog lists missing anchors. The same checks apply to scripted fits.
 
-**Control point types stay fixed except for the mandatory Slice axes described below.** A fixed anchor may still have an adjustable handle. Continuous arms share a direction and may have different lengths. Angular arms can rotate independently. Horizontal, Vertical and Fixed angle keep their direction. Passive points follow their parent cubic. Existing longitudinal spans constrain handle travel.
+| Fit | Required measurements |
+|---|---|
+| Top or Side | Tail at X = 0 and nose at X = board length in that view |
+| Slice Upper | Stringer top and shared red Apex |
+| Slice Lower | Stringer bottom and shared red Apex |
+| Fit both | Both stringers and the shared red Apex |
 
-**Slice scope.** Choose Upper or Lower to fit one surface. Check **Fit both** to use both sets together. Each set must then contain measurements. All three Slice fits keep the designated Apex at its original Y and Z, even if the measurements stop short of it. Adjust the Apex manually before fitting if needed. The curve can still extend beyond the Apex between anchors. At the Apex the solver adjusts vertical handle lengths. At the stringers it adjusts horizontal handle lengths. A one-surface fit adjusts only its side of the Apex.
+Use `min` and `max` to enter exact boundaries without rounding. A Slice stringer measurement must match both coordinates of its current anchor. Dragging the red cross inward removes the shared Apex measurement and disables fitting until you restore it. Hidden measurements still count.
+
+**Measured points stay fixed.** The required measurements participate in the fit with the other readings. Smoothing can leave some error at an anchor. Fitting never adds or removes controls. Inspect both ends and the resulting thickness before applying.
+
+**Tangents.** Continuous handles share a direction with independent lengths. Existing Angular handles may rotate separately. Fixed angles stay fixed. Slice Apex handles remain vertical. Single stringer arms can change angle and length during Slice fitting. A horizontal stringer arm that tilts becomes Continuous. Manual Slice editing still applies its usual axes.
+
+**Slice scope.** Upper or Lower fits one surface. Only its own Apex handle can change length, but moving Apex Z affects both surfaces. **Fit both** uses both sets and counts the shared red point only once. The shared point contributes to the fit like other measurements and need not be matched exactly. Enabling a Side projection fixes that feature's Z in Slice even if the projection is unavailable for automatic fitting.
 
 **Smoothness α** ranges from 0.00 to 1.00 in steps of 0.01. The default 0.50 gives the same smoothing as the previous default λ of 0.1. Move towards **Accuracy** for closer agreement or **Smoothness** for less curvature variation. The midpoint is a strength setting, not a percentage of error. Set zero for measurement error alone. Increase it to reduce sharp changes in curvature. Inspect the ends and sparse regions as well as the error figures.
 
 #### Preview and apply
 
-1. Enter at least two measurements in total for the selected fit. For Top and Side, each projected X must lie within the board. Select **Preview fit**.
+1. Enter the key measurement anchors and any intermediate readings. For Top and Side, each projected X must lie within the board. Select **Preview fit**.
 2. A wait cursor and moving bar indicate that calculation is in progress. The bar gives no time estimate. The main editor, measurement table, surface selection and smoothness controls are locked during the calculation. **Cancel preview** or closing Guides discards the calculation and restores editing.
 3. Inspect the pink candidate against the existing curve. The table switches to candidate errors. The summary shows the original and proposed RMS and maximum absolute errors in mm. If the iteration limit was reached, check the result carefully before applying it.
 4. Choose **Apply fit** to commit one board edit. Ctrl+Z restores the previous geometry and Ctrl+Y reapplies it. **Cancel preview** or closing Guides keeps the original geometry. Both actions retain your measurements.
@@ -235,11 +250,11 @@ Changing a measurement, geometry, target, slice, surface scope or smoothness dis
 |---|---|
 | Top | Fitted half-width minus the absolute measured Y at the measured X |
 | Side | Fitted Z minus measured Z at the measured X |
-| Slice | Nearest distance to the chosen half-profile using the absolute measured Y |
+| Slice | Nearest distance to the selected half-profile. For the red point, distance to the named Apex or, on a folded rail extending beyond it, the widest point |
 
 Top and Side errors are signed. To find excursions on both sides of zero, inspect each end of the sorted error column. The maximum in the summary uses absolute values. With **Fit both**, the summary includes both surfaces and the table shows only the selected surface.
 
-**Persistence.** Native Save stores measurements in millimetres. Top and Side use the board GuidePoints block. Each Slice stores its own optional GuidePoints block. Old files lacking a station assignment load their shared pair on the middle design slice. They affect the unsaved-change check. Scaling the board leaves measured coordinates unchanged. Loading another file replaces the measurements with that file's sets. Sort direction, smoothness, residuals and unapplied previews stay outside the project. Plain Shape3D and FreeCAD exports include the applied geometry only. Along-stringer input is converted to projected X against the current rocker at entry. Subsequent rocker edits can change the displayed along-stringer reading at that fixed physical X.
+**Persistence.** Native Save stores measurements in millimetres. The board GuidePoints block stores Top, Stringer bottom (`Side`) and Stringer top (`SideTop`). Older files have a single unlabelled Side set, which opens as Stringer bottom. Each Slice stores its own optional GuidePoints block. Old files lacking a station assignment load their shared pair on the middle design slice. They affect the unsaved-change check. Scaling the board leaves measured coordinates unchanged. Loading another file replaces the measurements with that file's sets. Sort direction, smoothness, residuals and unapplied previews stay outside the project. Plain Shape3D and FreeCAD exports include the applied geometry only. Along-stringer input is converted to projected X against the current rocker at entry. Subsequent rocker edits can change the displayed along-stringer reading at that fixed physical X.
 
 ### Image underlays
 
@@ -388,7 +403,7 @@ Internal X is projected distance from the tail in mm. The display can instead me
 
 **Fixed Slice anchors.** Stringer top, Stringer bottom and Apex are locked in Y and Z. Stringer handles stay horizontal. Both Apex handles stay vertical. Drag along the indicated axis or edit the enabled handle coordinate to change length. The two Apex lengths are independent. Dragging through the anchor stops at zero. The tangent type selector and the perpendicular coordinate are disabled. These rules apply in Slice only. Change width in Top or enable Apex in Side to change its height.
 
-**Imported geometry.** Opening an existing board preserves its original shape, including legacy angled stringer handles. The disabled selector shows the required editing axis. Editing a handle aligns that anchor, pasting or inserting a slice applies the axes to that slice, and fitting applies them to the previewed surface. A previously angled bottom may therefore change shape and increase measurement error. Inspect the preview before applying. Cancel or undo to keep the original.
+**Imported geometry.** Opening an existing board preserves its original shape, including legacy angled stringer handles. The disabled selector shows the required editing axis. Manually editing a handle aligns that anchor. Pasting or inserting a slice applies the axes to that slice. Fitting can incline the stringer handles. A previously angled bottom may therefore change shape and increase measurement error. Inspect the preview before applying. Cancel or undo to keep the original.
 
 Enabling Top locks Y in Slice. Enabling Side locks Z in Slice. These locks apply to the anchor only. Active slice tangents remain directly editable. Guide anchors can move independently of stations. Evaluate the guide at each station X instead of matching point numbers.
 
@@ -870,7 +885,7 @@ The standard Shape3D Board uses centimetres. Its sibling BoardLab contains one M
 | LongitudinalCurve / Projection | Applicable Top or Side plane with explicit editable="true" or "false" |
 | Projection / Point | Ordered knots with handles, constraints, passive subdivision and tangent settings |
 | Slices / Slice / Point | Transverse anchor and handles linked by curveId |
-| GuidePoints / Set / Point | Optional native measurements. Each named set occurs at most once within its board or slice. Top uses x,y. Side uses x,z. Upper and Lower use y,z. |
+| GuidePoints / Set / Point | Optional native measurements. Each named set occurs at most once within its board or slice. Top uses x,y. Side and SideTop use x,z. Upper and Lower use y,z. |
 | FinBoxes / FinBox | One centre or paired group with its own ID and placement inputs |
 | CurveStyles / Style | Colour and width linked by curveId |
 
@@ -1246,7 +1261,7 @@ The objective is the mean squared distance in mm² plus λ times the mean square
 
 **Permitted changes.** `FitOptions(surface, target, station, smoothing=0.1)` has no constraint switches. `Variables` excludes fixed anchors and externally owned coordinates from the optimisation vector. `Variables.build` works from a fresh copy of the control chain at every evaluation. Nonzero handles may scale to between 5% and 300% of their original lengths, subject to the available span. Length multipliers start at 1 so an angle on its bound cannot leave the optimiser with a vanishing initial step. A zero-length handle may grow up to the adjacent chord length. An absent handle stays absent. A common rotation preserves Continuous joins. Angular rotations are independent. Longitudinal handles must point into the adjoining X interval.
 
-**Passive controls and propagation.** For a longitudinal passive knot the model solves the new parent cubic at the original projected X before subdividing it again. In Slice, a passive point with an externally owned coordinate holds that axis of its parent cubic fixed. A passive Apex fixes both axes of its parent span during fitting. The other axis can still move if the slice owns it. Installation samples a fitted projection at the interior design sections and updates affected slice-driven projections. A changed handle on an optional editable projection becomes manual. If a passive span cannot meet its ownership constraints, fitting reports the conflict and leaves the working board untouched. Inspect thickness and possible crossings before using a fitted shape for manufacture.
+**Passive controls and propagation.** For a longitudinal passive knot the model solves the new parent cubic at the original projected X before subdividing it again. Slice fitting holds the horizontal components of passive parent spans fixed and protects Side-owned heights. A stringer arm on such a span may still change its vertical component if the passive heights are free. Installation samples a fitted projection at every design section including tail and nose and updates affected slice-driven projections. If a passive span cannot meet its ownership constraints, fitting reports the conflict and leaves the working board untouched. Inspect thickness and possible crossings before using a fitted shape for manufacture.
 
 #### Fitting without Qt
 
@@ -1295,8 +1310,8 @@ Use Board methods for edits. Keep widget state out of the model and unit convers
 
 | Symptom | Likely explanation | Check first |
 |---|---|---|
-| Preview fit is unavailable | Missing measurements or a projected X outside the board | Check the target, units, X convention and both surface sets if Fit both is selected |
-| A large error remains at the nose or tail | Fitting keeps the endpoint fixed | Check the measurement and manually set the required endpoint before fitting |
+| Preview fit is unavailable | Missing key measurement anchors or a projected X outside the board | Check the target, units, X convention and both surface sets if Fit both is selected |
+| A large error remains at the nose or tail | Sparse measurements or smoothing | Include an endpoint measurement and compare previews at lower smoothness |
 | A point changes rows after an edit | Its sort key changed | Use the highlighted cross and column arrow to follow the measurement |
 | An error changes sign or position when previewing | The error now refers to the pink candidate | Cancel preview to see the original errors and order for that sort |
 | An editor control is disabled during preview calculation | An active worker owns a detached copy | Wait for the moving bar to disappear or choose Cancel preview |
@@ -1341,7 +1356,7 @@ For a quick check without Qt, run `python -m unittest discover -s tests/controll
 | test_scale.py | Geometry, fin hardware, passive handles, file round trips, keyboard entry, reset and undo |
 | test_ghost.py | Reference isolation, filters, scanning, dragging, nudging, rotation, plane cuts and unloading |
 | test_guides.py, test_guide_points.py | CSV, native persistence, separate history, numerical fits, shared Apex, preview and apply |
-| test_curve_fitting.py | Fixed endpoints and X, Slice ownership, tangent modes, vertical starting tangents, dependent passive spans and S3DX reload |
+| test_curve_fitting.py | Adjustable endpoints and fixed X, Slice ownership, tangent modes, vertical starting tangents, dependent passive spans and S3DX reload |
 | test_fit_preview.py | Background delivery, responsive event loop, editing lock, cancellation, stale replies, worker errors and cursor restoration |
 | test_guide_sampling.py | Folded surfaces, geometric maxima, smoothing map, ruler history and native storage |
 | test_guide_exchange.py | Mixed units and rulers, independent slices, structural undo, partial files, invalid rows, exact and nearest station selection, legacy CSV and atomic undo |
@@ -1372,10 +1387,10 @@ For a quick check without Qt, run `python -m unittest discover -s tests/controll
 ### Practical fitting check
 
 1. In the starter board, open Guides → Side and paste the [sample measurements](#measured-guides-and-fitting) in mm. Record the starting RMS and check the current tail and nose Z.
-2. Click Error twice. Confirm that the sign order reverses, the numbers run from 1 down the table and the entry row stays last. Select a measurement and check its yellow cross.
+2. Click Error twice. Confirm that the sign order reverses, the numbers run from 1 down the table and the entry row stays last. Select an interior measurement and check its yellow cross. Check the green tail and blue nose crosses and their matching bold rows.
 3. Preview. For a long calculation, check that the bar moves, the measurement controls are disabled and Cancel preview restores editing. Preview again, then sort by X and confirm that the pink candidate stays visible.
-4. Apply and check the original endpoint positions. Undo and redo, then save and reopen the native S3DX. Confirm the measurement tuples are still in entry order. Export a plain copy and compare the applied geometry separately.
-5. Repeat in Slice with both surfaces. Check that both stringers and the Apex keep their coordinates. Inspect the control point types and shared tangent. Change the target to invalidate the preview.
+4. Apply and check that endpoint X stays fixed and Z follows the measurements. Undo and redo, then save and reopen the native S3DX. Confirm the measurement tuples are still in entry order. Export a plain copy and compare the applied geometry separately.
+5. Repeat in Slice with both surfaces. Check both stringer positions and every Y. Drag the shared red point inward and undo. Verify Apex Z stays fixed when Side owns it. Inspect the control point types and shared tangent. Change the target to invalidate the preview.
 
 ### Comparing implementations
 

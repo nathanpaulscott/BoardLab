@@ -32,6 +32,7 @@ class Fitting:
 
     def start(self, options: FitOptions) -> tuple[int, Board]:
         self.cancel()
+        options.require_anchors(self.editing.board)
         self.options = options
         return self.revision, deepcopy(self.editing.board)
 

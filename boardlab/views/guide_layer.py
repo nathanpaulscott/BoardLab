@@ -3,13 +3,30 @@
 from PySide6.QtCore import QLineF, QPointF, Qt
 from PySide6.QtGui import QColor, QPen
 
-from boardlab.model.entities import APEX, SECTION, SIDE
-from boardlab.model.guides import LOWER, UPPER, plane
+from boardlab.model.entities import SECTION, SIDE
+from boardlab.model.geometry import section_extents
+from boardlab.model.guides import LOWER, UPPER, longitudinal_end, plane
+
+GREEN = "#74e59a"
+BLUE = "#448cff"
+ANCHOR_COLORS = {"Tail": GREEN, "Nose": BLUE, UPPER: GREEN, LOWER: BLUE}
+SHARED_COLOR = "#ff4242"
 
 
 def guide_color(key):
     """Use the same surface colours in the canvas and the measurement selector."""
     return "#ff8426" if key == LOWER else "#ffe434"
+
+
+def anchor_color(guides, key, point, shared):
+    """Use the same anchor colours on the canvas and in the measurement table."""
+    if key in (UPPER, LOWER):
+        if point == shared:
+            return SHARED_COLOR
+        if not guides.locked(key, point):
+            return None
+        return ANCHOR_COLORS[key]
+    return ANCHOR_COLORS.get(longitudinal_end(point.real, guides.document.board.length))
 
 
 def draw_guides(frame):
@@ -29,18 +46,32 @@ def draw_guides(frame):
     painter.save()
     painter.setBrush(Qt.NoBrush)
     area = frame.canvas.rect().adjusted(-8, -8, 8, 8)
+    shared = model.shared() if view == SECTION else None
+    drawn = False
     for key, points in model.visible_sets().items():
         if plane(key) != view:
             continue
         for i, point in enumerate(points):
+            if point == shared:
+                if drawn:
+                    continue
+                drawn = True
             p = frame.canvas.screen(point)
             if not area.contains(p.toPoint()):
                 continue
-            for color, width in (("#172130", 3.8), (guide_color(key), 1.9)):
+            anchor = anchor_color(model, key, point, shared)
+            stroke = 2.3 if anchor else 1.9
+            for color, width in (("#172130", stroke + 1.9), (anchor or guide_color(key), stroke)):
                 painter.setPen(QPen(QColor(color), width))
                 for diagonal in (QPointF(4, 4), QPointF(4, -4)):
                     painter.drawLine(QLineF(p - diagonal, p + diagonal))
-            if model.selected == (key, i):
+            selected = model.selected
+            if selected == (key, i) or (
+                point == shared
+                and selected
+                and selected[0] in (UPPER, LOWER)
+                and shared in model.points(selected[0])[selected[1] : selected[1] + 1]
+            ):
                 painter.drawEllipse(p, 8, 8)
     painter.restore()
 
@@ -51,7 +82,7 @@ def reading(canvas, pos):
     end = (
         canvas.e.board.length
         if canvas.view != SECTION
-        else canvas.e.board.slices[canvas.e.station].points[APEX].p.real
+        else section_extents(canvas.e.board.slices[canvas.e.station]).half_width
     )
     for x in (0, end):
         if abs(canvas.screen(complex(x, 0)).x() - pos.x()) <= 0.5:
@@ -80,12 +111,12 @@ def press(canvas, event):
     point = reading(canvas, event.position())
     endpoint = model.endpoint(active, point.real)
     candidates = [
-        (QLineF(event.position(), canvas.screen(p)).length(), key != dialog.key, key, i)
+        (QLineF(event.position(), canvas.screen(p)).length(), key != active, key, i)
         for key, pts in model.visible_sets().items()
         if plane(key) == canvas.view
         and (endpoint is None or key == active or active in model.hidden)
         for i, p in enumerate(pts)
-        if endpoint is None or abs(p - endpoint) < 1e-8
+        if endpoint is None or abs(p.real - endpoint.real) < 1e-8
     ]
     if not candidates or min(candidates)[0] > 9:
         if active in model.hidden:

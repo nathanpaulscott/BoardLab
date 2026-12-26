@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 
 from boardlab.model.curve_fitting import FitOptions, residuals, smoothing_weight, solve, statistics
 from boardlab.model.entities import SECTION
-from boardlab.model.guides import BOTH, plane
+from boardlab.model.guides import BOTH, LOWER, plane
 from boardlab.views.widgets import button, label
 
 
@@ -81,6 +81,7 @@ class FitPanel(QWidget):
         self.weight.setAccessibleName("Smoothness alpha")
         grid.addWidget(self.weight, 0, 2, Qt.AlignTop)
         self.stats = label("")
+        self.stats.setWordWrap(True)
         grid.addWidget(self.stats, 1, 0, 1, 3)
         self.progress = QProgressBar()
         self.progress.setAccessibleName("Calculating preview fit")
@@ -121,19 +122,28 @@ class FitPanel(QWidget):
         self.apply_button.setEnabled(candidate is not None and not self.busy)
         self.cancel.setEnabled(candidate is not None or self.busy)
         self.preview.setEnabled(False)
-        self.stats.setText("Enter two or more measurements to fit.")
+        missing = opt.anchor_error(d.editor.board)
+        self.stats.setText(missing)
         if not d.guides.points(d.key):
             return []
         try:
+            # Keep row errors available while entering the other surface's anchors.
+            if missing and opt.surface == BOTH:
+                opt = FitOptions(d.key, "", opt.station)
             errors = residuals(d.editor.board, opt)
             rms, peak = statistics(errors)
             message = f"RMS {rms:.3f}   Max {peak:.3f} mm"
             if candidate is not None:
-                errors = residuals(candidate, opt)
+                errors = residuals(candidate, opt, reference=d.editor.board)
                 rms, peak = statistics(errors)
                 message += f"   →   RMS {rms:.3f}   Max {peak:.3f} mm"
-            self.stats.setText(message)
-            self.preview.setEnabled(not self.busy and sum(map(len, errors.values())) >= 2)
+            self.stats.setText(missing or message)
+            self.preview.setEnabled(not self.busy and not missing)
+            if opt.surface == BOTH and d.key == LOWER and d.guides.shared() is not None:
+                # Fit both counts the common row once, but both tables display its error.
+                lower = FitOptions(LOWER, "", opt.station)
+                rows = residuals(candidate or d.editor.board, lower, reference=d.editor.board)
+                return abs(rows[LOWER])
             return abs(errors[d.key]) if opt.view == SECTION else errors[d.key]
         except (ValueError, KeyError) as ex:
             self.stats.setText(str(ex))

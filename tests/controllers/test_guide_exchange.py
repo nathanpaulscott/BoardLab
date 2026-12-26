@@ -16,9 +16,9 @@ class GuideExchange(unittest.TestCase):
 
     def test_all_sets_and_one_undo(self):
         g = self.g
-        g.units.update({SIDE: Units(3, 32), TOP: Units(1)})
-        g.along[SIDE] = True
-        g.targets[SIDE] = DECK
+        g.select_target(SIDE, DECK)
+        g.units.update({g.ref(SIDE): Units(3, 32), TOP: Units(1)})
+        g.along[g.ref(SIDE)] = True
         self.app.selection.station(1)
         for key in (TOP, SIDE, UPPER, LOWER):
             g.replace(key, (45.12345678 + 20j, 100 + 19j))
@@ -31,7 +31,7 @@ class GuideExchange(unittest.TestCase):
         self.assertEqual(dest.selection.state.station, 1)
         self.assertEqual(other.along, g.along)
         self.assertEqual(other.targets, g.targets)
-        self.assertEqual(other.units[SIDE], Units(3, 32))
+        self.assertEqual(other.units[other.ref(SIDE)], Units(3, 32))
         for key in (TOP, SIDE, UPPER, LOWER):
             expected = g.points(key)
             if key == SIDE:
@@ -51,6 +51,65 @@ class GuideExchange(unittest.TestCase):
         )
         self.assertEqual(len(other.visible_sets()), 4)
         self.assertEqual(other.targets[SIDE], DECK)
+
+    def test_two_side_targets_csv_history_and_partial_import(self):
+        g = self.g
+        bottom = (100 + 15j, 900 + 3j)
+        deck = (100 + 85j, 900 + 72j)
+        g.replace(SIDE, bottom)
+        g.select_target(SIDE, DECK)
+        g.replace(SIDE, deck)
+        g.select_target(SIDE, BASE)
+        g.travel()
+        self.assertEqual(g.points(SIDE), bottom)
+        g.select_target(SIDE, DECK)
+        self.assertFalse(g.points(SIDE))
+        g.travel(True)
+        self.assertEqual(g.points(SIDE), deck)
+        text = g.export_csv(Units(), SIDE, [1, 0])
+        other = BoardLabApplication().guides
+        other.import_csv(text, SIDE, Units())
+        self.assertEqual(other.points(SIDE), bottom)
+        other.select_target(SIDE, DECK)
+        self.assertEqual(other.points(SIDE), deck[::-1])
+        other.travel()
+        self.assertFalse(other.points(SIDE))
+        other.select_target(SIDE, DECK)
+        self.assertFalse(other.points(SIDE))
+        other.travel(True)
+        partial = text.splitlines()[0] + "\nSide,,cm,False,Stringer top,10,,9"
+        other.import_csv(partial, SIDE, Units())
+        self.assertEqual(other.points(SIDE), (100 + 90j,))
+        other.select_target(SIDE, BASE)
+        self.assertEqual(other.points(SIDE), bottom)
+
+    def test_shared_boundary_conflict_and_drag_cancellation_are_atomic(self):
+        g = self.g
+        station = self.app.selection.state.station
+        edge = g.endpoint(UPPER, float("inf")).real
+        common = complex(edge, 19)
+        g.place(UPPER, common)
+        original = g.visible_sets()
+        history = len(g.past)
+        for cancel in (True, False):
+            g.begin(LOWER, 0)
+            g.move(common - 12)
+            self.assertFalse(g.points(UPPER))
+            if cancel:
+                g.finish(True)
+            else:
+                self.app.selection.station(1)
+                self.app.selection.station(station)
+            self.assertEqual(g.visible_sets(), original)
+        x = self.board.slices[station].x
+        text = (
+            "View,Surface,Units,XAlongStringer,TargetCurve,X,Y,Z\n"
+            f"Slice,Upper,mm,,,{x},{edge},20\nSlice,Lower,mm,,,{x},{edge},22"
+        )
+        with self.assertRaisesRegex(ValueError, "disagree"):
+            g.import_csv(text, LOWER, Units())
+        self.assertEqual(g.visible_sets(), original)
+        self.assertEqual(len(g.past), history)
 
     def test_partial_import_and_plain_pairs(self):
         g = self.g

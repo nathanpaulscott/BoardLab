@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 
 from boardlab.controllers.events import Change
 from boardlab.model.entities import SECTION, SIDE, TOP
-from boardlab.model.guides import LOWER, UPPER, plane
+from boardlab.model.guides import FIT_TARGETS, LOWER, UPPER, plane
 from boardlab.views.dialogs.guide_fit import FitPanel
 from boardlab.views.dialogs.guide_table import GuideTable
 from boardlab.views.guide_layer import guide_color
@@ -173,8 +173,7 @@ class GuideDialog(QDialog):
         self.invalidate()
 
     def choose_target(self, name):
-        self.targets[self.key] = name
-        self.invalidate()
+        self.guides.select_target(self.key, name)
 
     def ruler_choice(self, along):
         """Make the physical consequence of each choice explicit before editing."""
@@ -211,7 +210,7 @@ class GuideDialog(QDialog):
             except ValueError as exc:
                 QMessageBox.warning(self, "Cannot change X convention", str(exc))
         with QSignalBlocker(self.along):
-            self.along.setChecked(self.guides.along[key])
+            self.along.setChecked(self.guides.along[self.guides.ref(key)])
 
     def visible_changed(self):
         controls = (
@@ -252,7 +251,7 @@ class GuideDialog(QDialog):
             box.setVisible(section)
             box.setChecked(key not in self.guides.hidden)
         with QSignalBlocker(self.along):
-            self.along.setChecked(self.guides.along.get(self.key, False))
+            self.along.setChecked(self.guides.along.get(self.guides.ref(self.key), False))
         self.along.setVisible(not section)
         self.both.setVisible(section)
         self.surface.setVisible(section)
@@ -272,9 +271,7 @@ class GuideDialog(QDialog):
         else:
             with QSignalBlocker(self.target):
                 self.target.clear()
-                self.target.addItems(
-                    [name for name in b.names if view in b.longitudinal[name].editable]
-                )
+                self.target.addItems(FIT_TARGETS[view])
                 self.target.setCurrentText(self.targets[view])
                 self.targets[view] = self.target.currentText()
         self.undo.setEnabled(self.guides.can_travel())
@@ -285,7 +282,8 @@ class GuideDialog(QDialog):
 
     def show_hint(self):
         self.status.setText(
-            "Click the view or enter a value, min or max. Tab for a suggestion. "
+            ("Red marks the shared maximum Y. " if self.key in (UPPER, LOWER) else "")
+            + "Click the view or enter a value, min or max. Tab for a suggestion. "
             "CSV covers all populated sets. Paste replaces this set."
         )
 

@@ -4,8 +4,8 @@ import csv
 from dataclasses import dataclass
 from io import StringIO
 
-from boardlab.model.entities import SECTION
-from boardlab.model.guides import AXES, plane
+from boardlab.model.entities import SECTION, SIDE
+from boardlab.model.guides import AXES, SIDE_TOP, plane
 
 FIELDS = ("View", "Surface", "Units", "XAlongStringer", "TargetCurve", "X", "Y", "Z")
 
@@ -17,6 +17,13 @@ class Context:
     target: str
     station: float | None
     legacy_mm: bool = False
+
+
+def group_key(key: str, meta: Context) -> tuple[str, float | None, str]:
+    """Separate both Side targets even when their ruler and units are identical."""
+    if key == SIDE:
+        return key, None, meta.target
+    return key, meta.station, meta.units if meta.station is not None else ""
 
 
 def encode(groups: dict[tuple[str, float | None, str], tuple[Context, list[complex]]]) -> str:
@@ -65,6 +72,7 @@ def decode(text: str) -> dict[tuple[str, float | None, str], tuple[Context, list
             key = d["Surface"] or d["View"]
             if (
                 key not in AXES
+                or key == SIDE_TOP
                 or plane(key) != d["View"]
                 or bool(d["Surface"]) != (plane(key) == SECTION)
             ):
@@ -81,9 +89,7 @@ def decode(text: str) -> dict[tuple[str, float | None, str], tuple[Context, list
             meta = Context(
                 d["Units"], d["XAlongStringer"].lower(), d["TargetCurve"], station, legacy
             )
-            group, points = result.setdefault(
-                (key, station, meta.units if station is not None else ""), (meta, [])
-            )
+            group, points = result.setdefault(group_key(key, meta), (meta, []))
             if group != meta:
                 raise ValueError(f"Conflicting {key} settings on row {i}.")
             if any(d.get(a) for a in "XYZ" if a not in AXES[key]):

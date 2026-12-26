@@ -25,7 +25,7 @@ from boardlab.model.curve_fitting import (
     statistics,
     surface_points,
 )
-from boardlab.model.entities import APEX, BASE, SIDE, TOP
+from boardlab.model.entities import APEX, BASE, DECK, SIDE, TOP
 from boardlab.model.guides import BOTH, LOWER, UPPER
 from boardlab.views.main_window import Editor
 
@@ -39,7 +39,7 @@ class Solver(unittest.TestCase):
         b = self.b
         b.guides[SIDE] = tuple(
             complex(x, value(b.curve(BASE, SIDE), x) + 4 * np.sin(x / 500))
-            for x in range(0, 1801, 100)
+            for x in (*range(0, 1801, 100), b.length)
         )
         original = save_s3dx(b)
         o = FitOptions(SIDE, BASE, 3)
@@ -66,21 +66,42 @@ class Solver(unittest.TestCase):
         with self.assertRaises(ValueError):
             f.apply()
 
+    def test_side_fit_uses_requested_target_even_when_inactive(self):
+        b, g = self.b, self.a.guides
+        for name, offset in ((BASE, -1), (DECK, 2)):
+            g.select_target(SIDE, name)
+            curve = b.curve(name, SIDE)
+            points = tuple(
+                complex(x, value(curve, x) + offset) for x in np.linspace(0, b.length, 21)
+            )
+            g.replace(SIDE, points)
+        for name, other in ((BASE, DECK), (DECK, BASE)):
+            g.select_target(SIDE, other)
+            options = FitOptions(SIDE, name, 3, 0)
+            fitted = fit(b, options)
+            self.assertLess(statistics(residuals(fitted, options))[1], 0.001)
+            self.assertEqual(fitted.curve(other, SIDE), b.curve(other, SIDE))
+            self.assertEqual(fitted.guides, b.guides)
+
     def test_top_smoothing_and_locks(self):
         b = self.b
         pts = b.curve(APEX, TOP)
         b.guides[TOP] = tuple(
             complex(x, value(pts, x) + (-1) ** i * 3) for i, x in enumerate(range(100, 1801, 150))
         )
+        b.guides[TOP] += (pts[0].p, pts[-1].p)
         smooth = []
         for weight in [0, 2]:
             opt = FitOptions(TOP, APEX, 3, smoothing=weight)
             board = fit(b, opt)
             chain = opt.chain(board)
-            self.assertEqual((chain[0].p, chain[-1].p), (pts[0].p, pts[-1].p))
+            for j in (0, -1):
+                self.assertEqual(chain[j].p.real, pts[j].p.real)
+                self.assertEqual(board.slices[j].points[APEX].p.real, chain[j].p.imag)
             smooth.append(np.linalg.norm(fairness(chain)))
             save_s3dx(board)
         self.assertLess(smooth[1], smooth[0])
+        b.set_projection_editable("Rail", TOP, True)
         with self.assertRaises(ValueError):
             fit(b, FitOptions(TOP, "Rail", 3))
         b.guides[TOP] = (0j, 99999 + 2j)
@@ -92,15 +113,15 @@ class Solver(unittest.TestCase):
         original = b.slices[3].curve
         for key in (UPPER, LOWER):
             c = controls(surface_points(original, b, key))
-            b.slices[3].guides[key] = tuple(
-                evaluate(c, np.linspace(0, 1, 6)[:, None]).T.ravel() + 1j
-            )
+            samples = evaluate(c, np.linspace(0, 1, 6)[:, None]).T.ravel()
+            b.slices[3].guides[key] = tuple(p + 1j if p.real else p for p in samples)
         for key in (UPPER, LOWER, BOTH):
             opt = FitOptions(key, "", 3)
             board = fit(b, opt)
             pts = board.slices[3].curve
             apex = b.names.index(APEX)
-            self.assertEqual(pts[apex].p, original[apex].p)
+            self.assertEqual([p.p.real for p in pts], [p.p.real for p in original])
+            self.assertGreater(pts[apex].p.imag, original[apex].p.imag)
             self.assertEqual((pts[0].p, pts[-1].p), (original[0].p, original[-1].p))
             if key != BOTH:
                 self.assertEqual(
@@ -108,12 +129,9 @@ class Solver(unittest.TestCase):
                     original[:apex] if key == LOWER else original[apex + 1 :],
                 )
             expected = [p.mode for p in original]
-            if key != UPPER:
-                expected[-1] = "Horizontal"
-                self.assertEqual(pts[-1].incoming.imag, 0)
+            if key != LOWER:
+                expected[0] = "Continuous"
             self.assertEqual(expected, [p.mode for p in pts])
-            # A horizontal bottom cannot reproduce the imported angled bottom.
-            # Measure optimisation against the same feasible initial geometry.
             variables = Variables(b, opt)
             initial = variables.build(variables.initial)
             self.assertLess(
@@ -205,7 +223,9 @@ class GuideWindow(unittest.TestCase):
 
     def test_preview_shortcuts(self):
         d = self.d
-        d.table.replace_text("0,60\n300,25\n800,2\n1200,8\n1500,30\n1800,100")
+        d.table.replace_text(
+            f"0,60\n300,25\n800,2\n1200,8\n1500,30\n1800,100\n{self.e.board.length},111"
+        )
         orig = self.e.app.documents.signature()
         for i in range(2):
             d.fit.preview.click()

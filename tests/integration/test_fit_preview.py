@@ -30,7 +30,7 @@ class FitPreview(unittest.TestCase):
         self.e.guide_tools.open()
         self.d = self.e.guide_tools.dialog
         self.f = self.d.fit
-        self.d.table.replace_text("100,55\n600,10\n1200,16")
+        self.d.table.replace_text(f"0,60\n100,55\n600,10\n1200,16\n{self.e.board.length},111")
         self.app.processEvents()
 
     def wait_until(self, condition):
@@ -91,6 +91,7 @@ class FitPreview(unittest.TestCase):
         self.assertFalse(f.progress.isVisible())
         self.assertEqual(self.app.overrideCursor().shape(), Qt.CrossCursor)
         self.assertTrue(f.apply_button.isEnabled() and f.preview.isEnabled())
+        self.assertNotIn("Missing", f.stats.text())
         self.assertTrue(d.table.isEnabled() and self.e.views[SIDE].isEnabled())
         self.assertFalse(d.redo.isEnabled())
         self.assertFalse(self.e.undo.isEnabled())

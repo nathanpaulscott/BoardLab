@@ -6,7 +6,7 @@ from math import isfinite
 from boardlab.io import guide_csv
 from boardlab.model.board import Board
 from boardlab.model.entities import SECTION
-from boardlab.model.guides import checked, plane
+from boardlab.model.guides import FIT_TARGETS, checked, plane, series_key
 from boardlab.model.measurements import stringer
 from boardlab.units import DENOMINATORS, Units
 
@@ -64,11 +64,12 @@ def prepare(board: Board, text: str) -> Entry | None:
             if meta.ruler not in ("true", "false", "1", "0"):
                 raise ValueError(f"Check {key} XAlongStringer.")
             curve = board.longitudinal.get(meta.target)
-            if curve is None or key not in curve.editable:
+            if curve is None or key not in curve.editable or meta.target not in FIT_TARGETS[key]:
                 raise ValueError(f"Unavailable {key} target: {meta.target}")
-            entry.targets[key] = meta.target
-            entry.rulers[key] = meta.ruler in ("true", "1")
-            if entry.rulers[key]:
+            ref = series_key(key, meta.target)
+            entry.targets.setdefault(key, meta.target)
+            entry.rulers[ref] = meta.ruler in ("true", "1")
+            if entry.rulers[ref]:
                 ruler = stringer(board)
                 values = checked(
                     key, tuple(complex(ruler.projected(p.real), p.imag) for p in values)

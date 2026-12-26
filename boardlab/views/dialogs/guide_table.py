@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from PySide6.QtCore import QSignalBlocker, Qt, QTimer
-from PySide6.QtGui import QKeySequence
+from PySide6.QtGui import QBrush, QColor, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
     QFileDialog,
@@ -14,9 +14,10 @@ from PySide6.QtWidgets import (
 )
 
 from boardlab.model.guide_sampling import ordinate
-from boardlab.model.guides import AXES
+from boardlab.model.guides import AXES, LOWER, UPPER
 from boardlab.views.dialogs.guide_entry import GuideEntry
 from boardlab.views.file_menu import write_file
+from boardlab.views.guide_layer import anchor_color
 
 
 class MeasurementItem(QTableWidgetItem):
@@ -77,6 +78,9 @@ class GuideTable(QTableWidget):
         if self.first_mm is None:
             return None
         d = self.d
+        edge = d.guides.endpoint(d.key, self.first_mm)
+        if edge is not None:
+            return edge.imag
         return ordinate(
             d.editor.board, d.key, d.target.currentText(), d.editor.station, self.first_mm
         )
@@ -90,25 +94,30 @@ class GuideTable(QTableWidget):
         d = self.d
         self.first_mm = None
         pts = d.guides.points(d.key)
+        shared = d.guides.shared() if d.key in (UPPER, LOWER) else None
         a, b = AXES[d.key]
         with QSignalBlocker(self):
             header = self.horizontalHeader()
             self.setSortingEnabled(False)
-            if self._key != d.key:
+            ref = d.guides.ref(d.key) if d.key not in (UPPER, LOWER) else d.key
+            if self._key != ref:
                 if self._key is not None:
                     self._sorts[self._key] = (
                         header.sortIndicatorSection(),
                         header.sortIndicatorOrder(),
                     )
-                self._key = d.key
-                header.setSortIndicator(*self._sorts.get(d.key, (-1, Qt.AscendingOrder)))
+                self._key = ref
+                header.setSortIndicator(*self._sorts.get(ref, (-1, Qt.AscendingOrder)))
             self.setHorizontalHeaderLabels(
                 [a + " (" + d.units.symbol + ")", b + " (" + d.units.symbol + ")", "Error (mm)"]
             )
             self.setRowCount(len(pts) + 1)
+            bold = self.font()
+            bold.setBold(True)
             for i in range(len(pts) + 1):
                 p = self.convert(pts[i]) if i < len(pts) else None
                 locked = p is not None and d.guides.locked(d.key, pts[i])
+                ink = anchor_color(d.guides, d.key, pts[i], shared) if p is not None else None
                 values = [None, None] if p is None else [p.real, p.imag]
                 values.append(float(errors[i]) if i < len(errors) else None)
                 for j, number in enumerate(values):
@@ -116,6 +125,8 @@ class GuideTable(QTableWidget):
                     if item is None:
                         item = MeasurementItem()
                         self.setItem(i, j, item)
+                    item.setForeground(QBrush(QColor(ink)) if ink else QBrush())
+                    item.setData(Qt.FontRole, bold if ink else None)
                     item.setFlags(
                         item.flags() & ~Qt.ItemIsEditable
                         if locked or j == 2
@@ -175,6 +186,12 @@ class GuideTable(QTableWidget):
                 if self.first_mm is None:
                     return
                 point = d.guides.endpoint(d.key, self.first_mm)
+                if point is not None and not d.guides.locked(d.key, point):
+                    self.first_mm = point.real
+                    if d.key in (UPPER, LOWER) and d.guides.shared() is not None:
+                        d.refresh()
+                        return
+                    point = None
                 if point is None:
                     if not second and suggested is None:
                         return

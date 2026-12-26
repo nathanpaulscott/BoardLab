@@ -10,10 +10,21 @@ import numpy as np
 
 from boardlab.model.bezier import cubic, passive_runs, rebuild_run, unit
 from boardlab.model.constraints import align_slice_point, limit
-from boardlab.model.entities import APEX, SECTION, TOP
+from boardlab.model.entities import APEX, BASE, DECK, SECTION, TOP
 from boardlab.model.fit_geometry import rebuild_at_fixed_x, update_dependents
+from boardlab.model.geometry import extrema_candidates
 from boardlab.model.guide_sampling import surface_points
-from boardlab.model.guides import BOTH, LOWER, UPPER, plane
+from boardlab.model.guides import (
+    BOTH,
+    FIT_TARGETS,
+    LOWER,
+    UPPER,
+    at_stringer,
+    longitudinal_end,
+    plane,
+    series_key,
+    shared_point,
+)
 
 
 def smoothing_weight(alpha: float) -> float:
@@ -39,7 +50,31 @@ class FitOptions:
     def chain(self, board):
         if self.view == SECTION:
             return board.slices[self.station].curve
+        if self.target not in FIT_TARGETS.get(self.view, ()):
+            raise ValueError("Fit Top Apex or a Side stringer.")
         return board.editable_curve(self.target, self.view)
+
+    def anchor_error(self, board) -> str:
+        """Check physical measurements, independent of sorting, visibility and display units."""
+        missing = []
+        if self.view == SECTION:
+            section = board.slices[self.station]
+            for key, name in ((UPPER, DECK), (LOWER, BASE)):
+                if key in self.groups():
+                    if not any(at_stringer(section, key, p) for p in section.guides.get(key, ())):
+                        missing.append(name)
+            if shared_point(section) is None:
+                missing.append("Apex")
+        else:
+            points = board.guides.get(series_key(self.view, self.target), ())
+            ends = {longitudinal_end(p.real, board.length) for p in points}
+            missing.extend(name for name in ("Tail", "Nose") if name not in ends)
+        return "Missing key measurement anchors: " + ", ".join(missing) if missing else ""
+
+    def require_anchors(self, board) -> None:
+        error = self.anchor_error(board)
+        if error:
+            raise ValueError(error)
 
     def groups(self):
         return (UPPER, LOWER) if self.surface == BOTH else (self.surface,)
@@ -102,12 +137,16 @@ def nearest_errors(c, targets):
     return np.concatenate(results)
 
 
-def residuals(board, options, chain=None):
+def residuals(board, options, chain=None, *, reference=None):
     chain = options.chain(board) if chain is None else chain
     result = {}
     sets = board.slices[options.station].guides if options.view == SECTION else board.guides
+    shared = None
+    if options.view == SECTION:
+        section = (reference or board).slices[options.station]
+        shared = shared_point(section)
     for key in options.groups():
-        targets = np.asarray(sets.get(key, ()), dtype=complex)
+        targets = np.asarray(sets.get(series_key(key, options.target), ()), dtype=complex)
         if not targets.size:
             raise ValueError(f"Enter measurements for {key} first.")
         c = controls(surface_points(chain, board, key))
@@ -116,6 +155,22 @@ def residuals(board, options, chain=None):
             if options.view == SECTION
             else projected_errors(c, targets, key == TOP)
         )
+        if shared is not None and shared in sets[key]:
+            index = sets[key].index(shared)
+            if key == LOWER and options.surface == BOTH:
+                # A single physical observation gets one vote in the objective and RMS.
+                result[key] = np.delete(result[key], index)
+            else:
+                apex = chain[board.names.index(APEX)].p
+                if abs(section.points[APEX].p.real - shared.real) < 1e-8:
+                    measured = apex
+                else:
+                    # A folded rail can extend beyond the named Apex.
+                    measured = max(
+                        extrema_candidates(chain),
+                        key=lambda p: (abs(p.real), -abs(p.imag - apex.imag)),
+                    )
+                result[key][index] = measured - shared
     return result
 
 
@@ -142,8 +197,8 @@ class Variables:
     """Parameterise only the permitted anchor displacements and handle edits.
 
     A longitudinal chain uses (X, Y) or (X, Z). Only its ordinate is adjustable.
-    A section uses (Y, Z), with ownership decided independently on each axis.
-    End anchors are always fixed, while their handles may still change.
+    A section keeps every Y and any Side-driven Z. The stringers stay fixed.
+    Only the selected surface's handles participate in a one-sided fit.
     """
 
     def __init__(self, board, options):
@@ -163,41 +218,41 @@ class Variables:
         if self.section:
             # Align only the fitted surface on a detached chain.
             self.base = [copy(p) for p in self.base]
-            for i in range(lo, hi + 1):
-                align_slice_point(board.names[i], self.base[i])
+            align_slice_point(APEX, self.base[apex])
         end_slice = self.section and board.slices[options.station].x in (0, board.length)
-        # On a passive span, a projection lock constrains that component of
-        # the parent cubic. The other component can still move independently.
-        self.fixed_y, self.fixed_z = set(), set()
+        # A passive subdivision inherits its parent's horizontal controls. Freeze
+        # those arms to keep each Y exact, and protect Side-owned heights as well.
+        self.fixed_z = set()
         fixed_arms = set()
         if self.section:
             for left, right in self.runs:
+                fixed_arms.update(((left, "outgoing"), (right, "incoming")))
                 for j in range(left + 1, right):
-                    y, z = board.projection_locks(SECTION, board.names[j], options.station)
-                    if y or end_slice or j == apex:
-                        self.fixed_y.update(range(left, right + 1))
-                    if z or end_slice or j == apex:
+                    _, owned = board.projection_locks(SECTION, board.names[j], options.station)
+                    if end_slice or owned:
                         self.fixed_z.update(range(left, right + 1))
-                    if y or z or end_slice or j == apex:
-                        fixed_arms.update(((left, "outgoing"), (right, "incoming")))
         fixed_directions = {i for i, _ in fixed_arms}
         for i in self.active:
             if not lo <= i <= hi:
                 continue
             p = self.base[i]
-            if 0 < i < last and not end_slice and not (self.section and i == apex):
-                if self.section:
-                    lock_y, lock_z = board.locks(SECTION, board.names[i], options.station)
-                    if not lock_y and i not in self.fixed_y:
-                        self.add(i, "horizontal", -p.p.real, board.length)
-                    if not lock_z and i not in self.fixed_z:
-                        self.add(i, "vertical", -board.length, board.length)
-                else:
-                    lower = -p.p.imag if options.view == TOP else -board.length
-                    self.add(i, "vertical", lower, board.length)
+            if self.section:
+                owned = board.projection_locks(SECTION, board.names[i], options.station)[1]
+                if 0 < i < last and not end_slice and not owned and i not in self.fixed_z:
+                    self.add(i, "vertical", -board.length, board.length)
+            else:
+                lower = -p.p.imag if options.view == TOP else -board.length
+                self.add(i, "vertical", lower, board.length)
             for part, allowed in (("incoming", i > lo), ("outgoing", i < hi)):
                 arm = getattr(p, part)
-                if not allowed or arm is None or (i, part) in fixed_arms:
+                if not allowed or arm is None:
+                    continue
+                fixed = (i, part) in fixed_arms
+                if fixed and not (i == apex and i not in self.fixed_z and p.mode == "Vertical"):
+                    # A stringer can still tilt without shifting passive Y positions.
+                    free = p.mode in ("Angular", "Horizontal", "Continuous")
+                    if i in (0, last) and i not in self.fixed_z and arm and free:
+                        self.add(i, part + "_z", -abs(arm), abs(arm))
                     continue
                 if arm:
                     # Use the actual length multiplier. Starting every parameter
@@ -212,7 +267,8 @@ class Variables:
                     self.add(i, part, 0.0, 3.0)
                 if p.mode == "Angular":
                     self.rotation(i, part + "_angle", arm if part == "outgoing" else -arm)
-            if p.mode == "Continuous" and i not in fixed_directions:
+            stringer = self.section and i in (0, last) and p.mode == "Horizontal"
+            if (p.mode == "Continuous" or stringer) and i not in fixed_directions:
                 forward = p.outgoing or -(p.incoming or 0)
                 if not forward:
                     forward = self.collapsed.get((i, "outgoing")) or -self.collapsed.get(
@@ -265,12 +321,17 @@ class Variables:
             changes.setdefault(i, {})[kind] = float(value)
         for i, params in changes.items():
             p = pts[i]
-            p.p += complex(params.get("horizontal", 0), params.get("vertical", 0))
+            p.p += 1j * params.get("vertical", 0)
+            tilted = params.get("angle") or params.get("incoming_z") or params.get("outgoing_z")
+            if self.section and p.mode == "Horizontal" and tilted:
+                # An inclined single arm can no longer be labelled horizontal.
+                p.mode = "Continuous"
             for part in ("incoming", "outgoing"):
                 v = getattr(p, part)
                 angle = params.get("angle", params.get(part + "_angle", 0))
                 if v:
-                    setattr(p, part, v * rect(params.get(part, 1.0), angle))
+                    vector = v * rect(params.get(part, 1.0), angle)
+                    setattr(p, part, vector + 1j * params.get(part + "_z", 0))
                 elif (i, part) in self.collapsed:
                     setattr(p, part, self.collapsed[i, part] * rect(params[part], angle))
         if not self.section:
@@ -294,7 +355,7 @@ class Variables:
                     for j in range(lo + 1, hi):
                         old, new = self.base[j].p, pts[j].p
                         pts[j].p = complex(
-                            old.real if j in self.fixed_y else new.real,
+                            old.real,
                             old.imag if j in self.fixed_z else new.imag,
                         )
                 else:
@@ -330,10 +391,9 @@ def solve(board, options, *, cancelled=None):
 
     if not 0 <= options.smoothing <= 10000:
         raise ValueError("Smoothness must be between 0 and 10000.")
+    options.require_anchors(board)
     data = residuals(board, options)
     count = sum(map(len, data.values()))
-    if count < 2:
-        raise ValueError("Enter at least two measurements to fit a curve.")
     variables = Variables(board, options)
 
     def objective(x):

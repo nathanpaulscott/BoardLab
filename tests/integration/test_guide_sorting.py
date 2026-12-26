@@ -139,6 +139,7 @@ class GuideSorting(unittest.TestCase):
     def test_sort_does_not_change_fit_or_invalidate_preview(self):
         curve = self.e.board.curve(BASE, SIDE)
         points = tuple(complex(x, value(curve, x) + 0.2) for x in range(100, 1801, 100))
+        points += (curve[0].p, curve[-1].p)
         self.g.replace(SIDE, points)
         options = self.d.fit.options()
         fitting = self.e.app.fitting
@@ -150,9 +151,9 @@ class GuideSorting(unittest.TestCase):
         rows = self.rows()[:-1]
         self.assertEqual(rows, sorted(rows, key=lambda row: float(row[2])))
         errors = residuals(candidate, options)[SIDE]
-        by_x = {p.real: f"{error:.3f}" for p, error in zip(points, errors)}
+        by_x = {self.d.units.show(p.real, True): f"{error:.3f}" for p, error in zip(points, errors)}
         for x, _, error in rows:
-            self.assertEqual(error, by_x[float(x)])
+            self.assertEqual(error, by_x[x])
         self.click(2, Qt.DescendingOrder)
         self.assertIs(fitting.preview, candidate)
         self.assertTrue(self.d.fit.apply_button.isEnabled())

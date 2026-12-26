@@ -75,10 +75,10 @@ def _rebuild_section(board, index, points, lo, hi, view):
 
 
 def _sample_projection(board, options):
-    """Transfer only the fitted axis to interior sections and retain passive parents."""
+    """Transfer only the fitted axis to all sections and retain passive parents."""
     chain = options.chain(board)
     target = board.names.index(options.target)
-    for i, section in enumerate(board.slices[1:-1], 1):
+    for i, section in enumerate(board.slices):
         p = section.points[options.target]
         ordinate = value(chain, section.x)
         dest = complex(ordinate, p.p.imag) if options.view == TOP else complex(p.p.real, ordinate)

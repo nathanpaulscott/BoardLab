@@ -6,7 +6,7 @@ from boardlab.application import BoardLabApplication
 from boardlab.io.guide_points import pairs_text, parse_pairs
 from boardlab.io.s3dx import load_s3dx, save_s3dx
 from boardlab.io.shape3d import export_shape
-from boardlab.model.entities import SIDE, TOP
+from boardlab.model.entities import BASE, DECK, SIDE, TOP
 from boardlab.model.guides import LOWER, UPPER
 from boardlab.units import Units
 
@@ -49,6 +49,28 @@ class Measurements(TestCase):
             self.assertTrue(app.documents.dirty)
             app.guides.travel()
             self.assertFalse(app.documents.dirty)
+
+    def test_native_stringer_series_and_legacy_side(self):
+        app = BoardLabApplication()
+        g, b = app.guides, app.document.board
+        bottom = (50j, 900 + 4j)
+        top = (80j, 900 + 69j)
+        g.replace(SIDE, bottom)
+        legacy = save_s3dx(b)
+        g.select_target(SIDE, DECK)
+        g.replace(SIDE, top)
+        data = save_s3dx(b)
+        for raw, expected in ((legacy, ()), (data, top)):
+            loaded, styles, warning = load_s3dx(raw)
+            self.assertIsNone(warning)
+            self.assertEqual(save_s3dx(loaded, styles), raw)
+            restored = BoardLabApplication(initial_board=loaded).guides
+            self.assertEqual(restored.points(SIDE), bottom)
+            restored.select_target(SIDE, DECK)
+            self.assertEqual(restored.points(SIDE), expected)
+            self.assertFalse(load_s3dx(raw, standard_only=True)[0].guides)
+        g.select_target(SIDE, BASE)
+        self.assertEqual(g.points(SIDE), bottom)
 
     def test_guide_and_board_history(self):
         a = BoardLabApplication()

@@ -27,7 +27,7 @@ def modes(board):
 
 
 class FitConstraints(TestCase):
-    def test_fixed_x_including_passive_knot_and_conflicting_end_measurements(self):
+    def test_fixed_x_including_passive_knot_and_moving_end_measurements(self):
         for view, name in ((SIDE, BASE), (TOP, APEX)):
             with self.subTest(view=view):
                 b = Board()
@@ -43,7 +43,10 @@ class FitConstraints(TestCase):
                 self.assertEqual(candidate.guides, b.guides)
                 self.assertEqual(modes(candidate), modes(b))
                 self.assertEqual([p.p.real for p in old], [p.p.real for p in pts])
-                self.assertEqual((pts[0].p, pts[-1].p), (old[0].p, old[-1].p))
+                for j in (0, -1):
+                    self.assertLess(abs(pts[j].p - old[j].p - 4j), 0.5)
+                    anchor = candidate.slices[j].points[name].p
+                    self.assertEqual(anchor.real if view == TOP else anchor.imag, pts[j].p.imag)
                 self.assertNotEqual(pts[i].passive_u, old[i].passive_u)
                 self.assertNotEqual(pts[i + 1].p.imag, old[i + 1].p.imag)
                 self.assertLess(statistics(residuals(candidate, o))[0], 2)
@@ -60,11 +63,14 @@ class FitConstraints(TestCase):
         o = FitOptions(TOP, APEX, 3)
         b.guides[TOP] = (200 + 130j, 500 + 225j, 800 + 256j, 1200 + 232j, 1600 + 109j)
         original = o.chain(b)
+        b.guides[TOP] += (original[0].p, original[-1].p)
         self.assertEqual(original[0].outgoing.real, 0)
         result = fit(b, o)
         self.assertLess(statistics(residuals(result, o))[0], 1.0)
         fitted = o.chain(result)
-        self.assertEqual((fitted[0].p, fitted[-1].p), (original[0].p, original[-1].p))
+        for j in (0, -1):
+            self.assertGreaterEqual(fitted[j].p.imag, 0)
+            self.assertEqual(result.slices[j].points[APEX].p.real, fitted[j].p.imag)
         self.assertEqual([p.p.real for p in original], [p.p.real for p in fitted])
         self.assertEqual(modes(b), modes(result))
 
@@ -77,11 +83,13 @@ class FitConstraints(TestCase):
             b.set_projection_editable("Rail", SIDE, locked)
             b.set_projection_editable(APEX, SIDE, locked)
             candidate = trial(b, o)
-            self.assertEqual(modes(candidate), modes(b))
+            expected = modes(b)
+            expected[SECTION, 2][0] = expected[SECTION, 2][-1] = "Continuous"
+            self.assertEqual(modes(candidate), expected)
             for name, old, new in zip(b.names, original, o.chain(candidate)):
-                y, z = b.locks(SECTION, name, 2)
-                self.assertEqual(old.p.real == new.p.real, y, name)
-                self.assertEqual(old.p.imag == new.p.imag, z or name == APEX, name)
+                _, z = b.projection_locks(SECTION, name, 2)
+                self.assertEqual(old.p.real, new.p.real, name)
+                self.assertEqual(old.p.imag == new.p.imag, z, name)
             self.assertNotEqual(original[0].outgoing, o.chain(candidate)[0].outgoing)
             self.assertNotEqual(original[-1].incoming, o.chain(candidate)[-1].incoming)
 
@@ -95,7 +103,7 @@ class FitConstraints(TestCase):
                     old = b.slices[3].points[name]
                     new = result.slices[3].points[name]
                     self.assertEqual(new.mode, old.mode)
-                    self.assertEqual(new.p.real == old.p.real, view == TOP)
+                    self.assertEqual(new.p.real, old.p.real)
                     self.assertEqual(new.p.imag == old.p.imag, view == SIDE)
                 save_s3dx(result)
 
@@ -106,7 +114,11 @@ class FitConstraints(TestCase):
                 candidate = trial(b, o)
                 self.assertEqual([p.p for p in o.chain(candidate)], [p.p for p in o.chain(b)])
                 expected = modes(b)
-                expected[SECTION, index % len(b.slices)][-1] = "Horizontal"
+                modes_here = expected[SECTION, index % len(b.slices)]
+                for i in (0, -1):
+                    neighbor = 1 if i == 0 else -2
+                    if modes_here[i] == "Horizontal" and modes_here[neighbor] != "Passive":
+                        modes_here[i] = "Continuous"
                 self.assertEqual(modes(candidate), expected)
                 self.assertNotEqual(o.chain(candidate), o.chain(b))
 
@@ -137,7 +149,7 @@ class FitConstraints(TestCase):
             old = b.slices[2].points[APEX]
             new = trial(b, FitOptions(surface, "", 2)).slices[2].points[APEX]
             self.assertEqual(new.p.real, old.p.real)
-            self.assertEqual(new.p.imag, old.p.imag)
+            self.assertAlmostEqual(new.p.imag, old.p.imag + 0.1)
             self.assertEqual(new.mode, "Vertical")
             self.assertEqual(getattr(new, other), getattr(old, other))
             self.assertAlmostEqual(abs(getattr(new, other)), abs(getattr(old, other)))
@@ -164,7 +176,12 @@ class FitConstraints(TestCase):
             for part in ("incoming", "outgoing"):
                 arm = getattr(old[i], part)
                 if arm:
-                    self.assertAlmostEqual(getattr(new[i], part) / arm, 1.1)
+                    ratio = getattr(new[i], part) / arm
+                    self.assertAlmostEqual(abs(ratio), 1.1)
+                    if i in (0, 4):
+                        self.assertNotEqual(ratio.imag, 0)
+                    else:
+                        self.assertAlmostEqual(ratio, 1.1)
 
     def test_zero_handle_can_grow_and_absent_handles_stay_absent(self):
         b = Board()
@@ -175,7 +192,7 @@ class FitConstraints(TestCase):
         self.assertIsNone(new[0].incoming)
         self.assertIsNone(new[-1].outgoing)
         self.assertGreater(new[0].outgoing.real, 0)
-        self.assertEqual(new[0].outgoing.imag, 0)
+        self.assertGreater(new[0].outgoing.imag, 0)
         self.assertAlmostEqual((new[1].incoming / new[1].outgoing).imag, 0)
         self.assertLess((new[1].incoming / new[1].outgoing).real, 0)
         self.assertEqual(new[2].outgoing.real, 0)
