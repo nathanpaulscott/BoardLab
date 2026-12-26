@@ -7,7 +7,7 @@ from tempfile import NamedTemporaryFile
 from boardlab.controllers.events import Change
 from boardlab.controllers.history import History
 from boardlab.io.s3dx import digest, load_s3dx, save_s3dx, snapshot
-from boardlab.io.shape3d import export_shape, load_shape
+from boardlab.io.shape3d import export_shape, load_shape, remember_geometry
 from boardlab.model.board import Board
 from boardlab.model.entities import APEX, SECTION
 from boardlab.state.workspace import Preferences
@@ -18,6 +18,12 @@ DEFAULT_BOARD = Path(__file__).resolve().parents[2] / "examples" / "NFB-v4.s3dx"
 def default_board() -> Board:
     """Read fresh geometry from the bundled plain Shape3D template."""
     return load_shape(DEFAULT_BOARD.read_bytes())
+
+
+def prepare_import(history: History, board: Board) -> None:
+    """Complete missing curves before establishing the export baseline."""
+    history.finalize(board)
+    remember_geometry(board)
 
 
 def atomic_write(path: Path, data: bytes) -> None:
@@ -59,6 +65,7 @@ class DocumentController:
         if confirm is not None and not confirm():
             return None
         h, d = self.history, self.state
+        prepare_import(h, b)
         w = h.workspace
         h.clear()
         w.hidden.clear()

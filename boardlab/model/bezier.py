@@ -45,7 +45,6 @@ class ControlPoint:
     anchor.
 
     mode constrains handle motion. direction supplies the axis for a constrained drag.
-    tangent_auto controls recalculation on optional guides.
 
     A passive knot has a parameter passive_u on a larger cubic. Its active neighbours
     retain the parent handles. The split vectors describe the individual spans used for
@@ -58,7 +57,6 @@ class ControlPoint:
     outgoing: complex | None = None
     mode: str = "Continuous"
     direction: complex = 1
-    tangent_auto: bool = True
 
     # Only spans with passive knots have subdivided controls. Keep the
     # supplied precision until their parent cubic is actually edited.
@@ -80,7 +78,6 @@ class ControlPoint:
         """Transfer relative handles and their constraints without moving the anchor."""
         self.incoming, self.outgoing = source.incoming, source.outgoing
         self.mode, self.direction = source.mode, source.direction
-        self.tangent_auto = source.tangent_auto
 
     def at(self, part):
         """Return an absolute edit target, or None for a hidden or absent handle."""

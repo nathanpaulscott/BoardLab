@@ -77,7 +77,7 @@ class Geometry(unittest.TestCase):
     def test_project(self):
         b = Board()
         b.set_projection_editable("Rail", TOP, True)
-        b.set_tangent_auto(TOP, "Rail", 2, False)
+        b.set_tangent_auto(TOP, "Rail", False)
         b.set_projection_editable("Rail", TOP, False)
         new = load_s3dx(save_s3dx(b))[0]
         self.assertEqual(new.slices, b.slices)

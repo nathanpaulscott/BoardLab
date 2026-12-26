@@ -90,7 +90,7 @@ def make_passive(board, key):
     a.outgoing, b.incoming = left.outgoing, right.incoming
     for j, t in enumerate(params, lo + 1):
         pt = chain[j]
-        pt.mode, pt.passive_u, pt.tangent_auto = "Passive", t, False
+        pt.mode, pt.passive_u = "Passive", t
         pt.incoming = pt.outgoing = None
     rebuild_run(chain, lo, hi)
     if view == SECTION:
@@ -98,6 +98,8 @@ def make_passive(board, key):
             for v in board.longitudinal[n].locked_views():
                 board.refresh_locked(n, v)
     else:
+        if board.can_toggle(name, view):
+            board.set_tangent_auto(view, name, False)
         board.sync(name, view)
 
 
@@ -138,6 +140,7 @@ def change(board, key, part, target, *, baseline=None):
     points = [chain[j] for j in indices]
     i = indices.index(selected)
     before = a.p
+    handles = a.incoming, a.outgoing
     long = view != SECTION
     _edit_active(board, key, points, i, part, target, baseline)
     for (lo, hi), old in originals.items():
@@ -163,7 +166,14 @@ def change(board, key, part, target, *, baseline=None):
                 board.refresh_locked(n, SIDE)
     if long:
         board.sync(name, view)
-    elif a.p != before:
+    else:
+        # The plan fit also uses the transverse handles to estimate clearance.
+        projection = board.longitudinal[name].projections.get(TOP)
+        if (
+            projection and projection.tangent_auto and not projection.editable
+            and handles != (a.incoming, a.outgoing)
+        ):
+            projection.pending = True
         if a.p.real != before.real:
             board.refresh_locked(name, TOP)
         if a.p.imag != before.imag:
@@ -178,7 +188,7 @@ def _edit_active(board, key, points, i, part, target, baseline):
     optional = board.can_toggle(name, view)
     if part == "mode":
         if optional and target != a.mode:
-            a.tangent_auto = False
+            board.set_tangent_auto(view, name, False)
         set_mode(points, i, target, long)
     elif not isfinite(abs(target)) or abs(target) > 1e6:
         raise ValueError("Invalid coordinates")
@@ -193,11 +203,7 @@ def _edit_active(board, key, points, i, part, target, baseline):
         else:
             edit_handle(points, i, part, target, long, baseline)
         if optional and old_handles != (a.incoming, a.outgoing):
-            a.tangent_auto = bool(
-                baseline
-                and baseline.tangent_auto
-                and (a.incoming, a.outgoing) == (baseline.incoming, baseline.outgoing)
-            )
+            board.set_tangent_auto(view, name, False)
     else:
         move_anchor(board, key, points, i, target)
 

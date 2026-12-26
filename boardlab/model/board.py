@@ -164,23 +164,19 @@ class Board:
         return projections.reference_projection(self, name, view)
 
     def calculate_tangents(self, pts, view):
-        """Calculate only automatic handles on the supplied longitudinal knots."""
+        """Initialise reference handles on the supplied longitudinal knots."""
         return projections.calculate_tangents(self, pts, view)
 
     def refresh_locked(self, name, view):
-        """Rebuild a slice-driven projection and restore manual tangents by X."""
+        """Reconcile station anchors, respecting the projection's tangent ownership."""
         return projections.refresh_locked(self, name, view)
 
-    def reset_tangents(self, points, view, index):
-        """Use this projection's own knot spacing and leave unrelated points alone."""
-        return projections.reset_tangents(self, points, view, index)
-
-    def set_tangent_auto(self, view, name, index=None, automatic=True):
-        """Change one point or reset the entire projection, including locked projections."""
-        return projections.set_tangent_auto(self, view, name, index, automatic)
+    def set_tangent_auto(self, view, name, automatic=True, *, defer=False):
+        """Set tangent ownership for one projection. Transactions defer the numerical fit."""
+        return projections.set_tangent_auto(self, view, name, automatic, defer=defer)
 
     def refresh_dependents(self, view):
-        """Refresh all slice-driven curves after a reference changes in this view."""
+        """Refresh locked automatic curves after a reference changes in this view."""
         return projections.refresh_dependents(self, view)
 
     def editable_curve(self, name, view):

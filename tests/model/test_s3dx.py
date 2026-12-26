@@ -8,6 +8,25 @@ from boardlab.model.entities import SECTION, TOP
 
 
 class NativeFiles(TestCase):
+    def test_mixed_legacy_ownership_freezes_entire_projection(self):
+        root = ET.fromstring(save_s3dx(Board()))
+        ext = root.find("BoardLab")
+        model = ext.find("Model")
+        for row in model.findall(".//Projection"):
+            row.attrib.pop("auto")
+        rail = model.find(".//LongitudinalCurve[@name='Rail']")
+        rail.find("Projection[@view='Top']/Point[2]").set("auto", "0")
+        ext.set("modelHash", digest(model))
+        b, _, warning = load_s3dx(ET.tostring(root))
+        self.assertIsNone(warning)
+        self.assertFalse(b.projection("Rail", TOP).tangent_auto)
+        self.assertTrue(b.projection("Deck 1", TOP).tangent_auto)
+        raw = save_s3dx(b)
+        row = ET.fromstring(raw).find(".//LongitudinalCurve[@name='Rail']/Projection[@view='Top']")
+        self.assertEqual(row.get("auto"), "0")
+        self.assertEqual({p.get("auto") for p in row.findall("Point")}, {"0"})
+        self.assertEqual(load_s3dx(raw)[0].longitudinal, b.longitudinal)
+
     def test_deletion_flag_scope_and_validation(self):
         b = Board()
         with self.assertRaises(AttributeError):
@@ -83,7 +102,7 @@ class NativeFiles(TestCase):
     def test_exact_model_and_clean_copy(self):
         b = Board()
         b.set_projection_editable("Rail", TOP, True)
-        b.set_tangent_auto(TOP, "Rail", 2, False)
+        b.set_tangent_auto(TOP, "Rail", False)
         b.set_projection_editable("Rail", TOP, False)
         b.insert_longitudinal_curve("Deck 1", "D & B")
         style = {"Rail": {"color": "#abcdef", "width": 1.25}}

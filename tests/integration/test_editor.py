@@ -5,7 +5,7 @@ from copy import deepcopy
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QCheckBox
 
 from boardlab.model.bezier import value
 from boardlab.model.board import Board
@@ -146,34 +146,76 @@ class GuiTests(unittest.TestCase):
 
     def test_tangent_ownership_gui(self):
         e = self.e
-        self.assertTrue(e.auto_tangents.isHidden())
+        self.assertNotIn("Automatic tangents", [box.text() for box in e.findChildren(QCheckBox)])
         e.toggle(APEX, SIDE, True)
         key = (SIDE, APEX, 2)
         e.select(key, "outgoing")
         c = e.views[SIDE]
-        self.assertTrue(e.auto_tangents.isChecked())
+        self.assertTrue(e.board.projection(APEX, SIDE).tangent_auto)
         QTest.keyClick(c, Qt.Key_Down)
-        self.assertFalse(e.auto_tangents.isChecked())
-        manual = deepcopy(e.board.curve(APEX, SIDE)[2])
-        e.auto_tangents.click()
-        self.assertTrue(e.auto_tangents.isChecked())
-        e.undo.click()
-        self.assertEqual(e.board.curve(APEX, SIDE)[2], manual)
+        self.assertFalse(e.board.projection(APEX, SIDE).tangent_auto)
+        manual = deepcopy(e.board.projection(APEX, SIDE))
         e.toggle(APEX, SIDE, False)
-        self.assertEqual(e.board.curve(APEX, SIDE)[2], manual)
+        self.assertEqual(e.board.curve(APEX, SIDE), manual.curve)
         self.app.processEvents()
-        pos = c.screen(manual.p).toPoint()
+        pos = c.screen(manual.curve[2].p).toPoint()
         menu, actions = self.open_picker(c, pos, Qt.RightButton)
-        self.choose_action(menu, actions["auto", SIDE, APEX, 2])
-        self.assertTrue(e.board.curve(APEX, SIDE)[2].tangent_auto)
+        self.assertFalse(any(a.text().startswith("Reset point") for a in menu.actions()))
+        self.assertTrue(actions["manual", SIDE, APEX].isChecked())
+        self.assertFalse(actions["auto", SIDE, APEX].isChecked())
+        self.choose_action(menu, actions["auto", SIDE, APEX])
+        self.assertTrue(e.board.projection(APEX, SIDE).tangent_auto)
+        self.assertFalse(e.board.projection(APEX, SIDE).editable)
         e.undo.click()
         e.toggle(APEX, SIDE, True)
+        self.assertEqual(e.board.projection(APEX, SIDE), manual)
         self.app.processEvents()
         menu, actions = self.open_picker(c, pos, Qt.RightButton)
-        self.choose_action(menu, actions["auto", SIDE, APEX, None])
-        self.assertTrue(all(p.tangent_auto for p in e.board.curve(APEX, SIDE)))
-        e.auto_tangents.click()
-        self.assertFalse(e.board.curve(APEX, SIDE)[2].tangent_auto)
+        self.choose_action(menu, actions["auto", SIDE, APEX])
+        self.assertTrue(e.board.projection(APEX, SIDE).tangent_auto)
+        self.assertTrue(e.board.projection(APEX, SIDE).editable)
+
+    def test_freeze_curve_from_context_menu(self):
+        e = self.e
+        canvas = e.views[TOP]
+        for editable in (False, True):
+            e.toggle("Rail", TOP, editable)
+            self.app.processEvents()
+            plan = deepcopy(e.board.curve("Rail", TOP))
+            side = deepcopy(e.board.projection("Rail", SIDE))
+            slices = deepcopy(e.board.slices)
+            pos = canvas.screen(plan[2].p).toPoint()
+            menu, actions = self.open_picker(canvas, pos, Qt.RightButton)
+            self.assertTrue(actions["auto", TOP, "Rail"].isChecked())
+            self.assertFalse(actions["manual", TOP, "Rail"].isChecked())
+            self.choose_action(menu, actions["manual", TOP, "Rail"])
+            self.assertFalse(e.board.projection("Rail", TOP).tangent_auto)
+            self.assertEqual(e.board.curve("Rail", TOP), plan)
+            self.assertEqual(e.board.projection("Rail", SIDE), side)
+            self.assertEqual(e.board.slices, slices)
+            e.history.undo()
+            self.assertTrue(e.board.projection("Rail", TOP).tangent_auto)
+            self.assertEqual(e.board.curve("Rail", TOP), plan)
+            e.history.redo()
+            self.assertFalse(e.board.projection("Rail", TOP).tangent_auto)
+            self.assertEqual(e.board.curve("Rail", TOP), plan)
+            menu, actions = self.open_picker(canvas, pos, Qt.RightButton)
+            self.assertTrue(actions["manual", TOP, "Rail"].isChecked())
+            self.assertFalse(actions["manual", TOP, "Rail"].isEnabled())
+            self.choose_action(menu, actions["auto", TOP, "Rail"])
+            self.assertTrue(e.board.projection("Rail", TOP).tangent_auto)
+            self.assertEqual(e.board.projection("Rail", SIDE), side)
+
+    def test_overlapping_curves_have_independent_tangent_choices(self):
+        canvas, pos = self.clustered_nose()
+        menu, actions = self.open_picker(canvas, pos, Qt.RightButton)
+        self.assertNotIn(("manual", TOP, APEX), actions)
+        self.assertNotIn(("auto", TOP, APEX), actions)
+        self.assertTrue(actions["auto", TOP, "Rail"].isChecked())
+        self.assertTrue(actions["auto", TOP, "Deck 1"].isChecked())
+        self.choose_action(menu, actions["manual", TOP, "Deck 1"])
+        self.assertFalse(self.e.board.projection("Deck 1", TOP).tangent_auto)
+        self.assertTrue(self.e.board.projection("Rail", TOP).tangent_auto)
 
     def test_reselect_manual_apex_by_x(self):
         e = self.e
@@ -187,7 +229,7 @@ class GuiTests(unittest.TestCase):
             pts, i = e.selected_geometry()
             self.assertEqual(pts[i].p, old.p)
             self.assertEqual(pts[i].outgoing, old.outgoing)
-            self.assertFalse(pts[i].tangent_auto)
+            self.assertFalse(e.board.projection(APEX, SIDE).tangent_auto)
 
     def test_nose_tangent_toggle(self):
         e = self.e

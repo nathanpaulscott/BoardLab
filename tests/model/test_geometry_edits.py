@@ -4,6 +4,7 @@ from copy import deepcopy
 from boardlab.model.bezier import cubic, value
 from boardlab.model.board import Board
 from boardlab.model.entities import APEX, BASE, DECK, SECTION, SIDE, TOP
+from boardlab.model.longitudinal.registry import calculate
 
 
 def bez(a, b, t):
@@ -84,7 +85,8 @@ class ModelTests(unittest.TestCase):
         for name in (BASE, DECK):
             previous = deepcopy(b.curve(APEX, SIDE))
             b.change((SIDE, name, 1), "outgoing", 1300 + 43j)
-            self.assertNotEqual(previous, b.curve(APEX, SIDE))
+            self.assertFalse(b.projection(APEX, SIDE).tangent_auto)
+            self.assertEqual(previous, b.curve(APEX, SIDE))
         b.change(key, "anchor", old + 1j)
         self.assertEqual(a.p, old + 3j)
         auto = deepcopy(b.curve(APEX, SIDE))
@@ -233,12 +235,11 @@ class ModelTests(unittest.TestCase):
                 b.set_projection_editable(n, v, False)
                 auto = deepcopy(b.curve(n, v))
                 self.assertEqual(manual, auto)
-                self.assertFalse(manual[-1].tangent_auto)
+                self.assertFalse(b.projection(n, v).tangent_auto)
                 b.change((v, ref, 2), "incoming", 1913 + 121j)
                 current = b.curve(n, v)
                 self.assertEqual(current[-1], manual[-1])
-                self.assertNotEqual(current[-2], auto[-2])
-                self.assertEqual(current[:-1], b.reference_projection(n, v)[:-1])
+                self.assertEqual(current, manual)
                 b.set_projection_editable(n, v, True)
                 self.assertEqual(b.curve(n, v)[-1], manual[-1])
 
@@ -505,8 +506,14 @@ class ModelTests(unittest.TestCase):
                 b.change((view, n, 2), "outgoing", 1100 + 15j)
                 b.set_projection_editable(n, view, False)
         b.insert_slice(745)
-        # Insertion subdivides manual spans exactly. Rebuilding then uses
-        # the current references at the new automatic point.
+        # Insertion subdivides manual spans exactly. The entire projection,
+        # including the new point, stays manual as references change.
+        frozen = {
+            (n, v): deepcopy(p.curve)
+            for n, feature in b.longitudinal.items()
+            for v, p in feature.projections.items()
+            if not p.editable and not p.tangent_auto
+        }
         for view in (TOP, SIDE):
             b.refresh_dependents(view)
 
@@ -514,20 +521,20 @@ class ModelTests(unittest.TestCase):
             for n in b.names:
                 for v in b.longitudinal[n].projections:
                     if v not in b.longitudinal[n].editable:
-                        for actual, ref in zip(b.curve(n, v), b.reference_projection(n, v)):
-                            if actual.tangent_auto:
-                                self.assertEqual(actual, ref)
-                            else:
-                                self.assertEqual(actual.mode, "Angular")
-                                self.assertEqual(actual.p.real, 975)
-                                self.assertEqual(actual.at("outgoing"), 1100 + 15j)
+                        if b.projection(n, v).tangent_auto:
+                            self.assertEqual(b.curve(n, v), b.reference_projection(n, v))
+                        else:
+                            self.assertEqual(b.curve(n, v), frozen[n, v])
+                            corner = next(p for p in b.curve(n, v) if p.p.real == 975)
+                            self.assertEqual(corner.mode, "Angular")
+                            self.assertEqual(corner.at("outgoing"), 1100 + 15j)
 
         check()
         for ref, v in ((APEX, TOP), (BASE, SIDE), (DECK, SIDE)):
             old = deepcopy(b.curve("Shoulder", v))
             b.change((v, ref, 1), "mode", "Continuous")
             b.change((v, ref, 1), "incoming", b.curve(ref, v)[1].at("incoming") + 16j)
-            self.assertNotEqual(old, b.curve("Shoulder", v))
+            self.assertEqual(old, b.curve("Shoulder", v))
             check()
         b.set_projection_editable("Shoulder", TOP, True)
         manual = deepcopy(b.curve("Shoulder", TOP))
@@ -636,13 +643,13 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(fitted, b.curve(APEX, SIDE))
         for j, part, dx in ((2, "outgoing", 140), (3, "incoming", -140)):
             b.change((SIDE, APEX, j), part, fitted[j].p + dx)
-        self.assertTrue(all(p.tangent_auto for p in fitted))
+        self.assertFalse(b.projection(APEX, SIDE).tangent_auto)
         corrected = deepcopy(b.curve(APEX, SIDE))
         for on in (False, True, False):
             b.set_projection_editable(APEX, SIDE, on)
             self.assertEqual(b.curve(APEX, SIDE), corrected)
         b.set_tangent_auto(SIDE, APEX)
-        self.assertEqual(b.curve(APEX, SIDE), original)
+        self.assertEqual(b.curve(APEX, SIDE), calculate(b, APEX, SIDE, "original"))
 
     def test_tangent_flags_and_resets(self):
         for view, name in (
@@ -656,10 +663,10 @@ class ModelTests(unittest.TestCase):
             b.set_projection_editable(name, view, True)
             pts = b.curve(name, view)
             b.change((view, name, 1), "anchor", pts[1].p + 2j)
-            self.assertTrue(pts[1].tangent_auto)
+            self.assertTrue(b.projection(name, view).tangent_auto)
             b.change((view, name, 1), "mode", "Angular")
             b.change((view, name, 2), "outgoing", pts[2].p + 93 - 51j)
-            self.assertEqual([a.tangent_auto for a in pts], [True, False, False, True, True])
+            self.assertFalse(b.projection(name, view).tangent_auto)
             manual = deepcopy(pts[2])
             b.set_projection_editable(name, view, False)
             anchor = b.slices[2].points[name].p
@@ -667,12 +674,12 @@ class ModelTests(unittest.TestCase):
             moved = b.curve(name, view)[2]
             self.assertEqual(moved.p, manual.p + (0j if name == APEX else 3j))
             self.assertEqual((moved.incoming, moved.outgoing), (manual.incoming, manual.outgoing))
-            b.set_tangent_auto(view, name, 1)
-            self.assertEqual(b.curve(name, view)[1], b.reference_projection(name, view)[1])
-            self.assertEqual(b.curve(name, view)[2], moved)
+            corner = deepcopy(b.curve(name, view)[1])
             b.set_tangent_auto(view, name)
             b.set_projection_editable(name, view, True)
-            self.assertEqual(b.curve(name, view), b.reference_projection(name, view))
+            self.assertTrue(b.projection(name, view).tangent_auto)
+            self.assertEqual(b.curve(name, view)[1], corner)
+            self.assertEqual(b.curve(name, view), calculate(b, name, view, "original"))
 
     def test_no_ownership_from_structural_edits(self):
         b = self.b
@@ -680,12 +687,12 @@ class ModelTests(unittest.TestCase):
         i = b.insert_projection_knot("Rail", TOP, 685)
         b.change((TOP, "Rail", i), "anchor", 685 + 110j)
         b.remove_projection_knot("Rail", TOP, i)
-        self.assertTrue(all(p.tangent_auto for p in b.curve("Rail", TOP)))
+        self.assertTrue(b.projection("Rail", TOP).tangent_auto)
         fitted = deepcopy(b.curve("Rail", TOP))
         b.set_projection_editable("Rail", TOP, False)
         self.assertEqual(b.curve("Rail", TOP), fitted)
         b.set_tangent_auto(TOP, "Rail")
-        self.assertEqual(b.curve("Rail", TOP), b.reference_projection("Rail", TOP))
+        self.assertEqual(b.curve("Rail", TOP), calculate(b, "Rail", TOP, "original"))
 
     def test_removal_fit_is_local_to_current_geometry(self):
         b = self.b

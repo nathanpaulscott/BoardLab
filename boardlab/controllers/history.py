@@ -1,5 +1,6 @@
 """Snapshot history for geometry and selection, excluding display preferences."""
 
+from collections.abc import Callable
 from copy import deepcopy
 from typing import NamedTuple
 
@@ -25,6 +26,7 @@ class History:
         self.past: list[Snapshot] = []
         self.future: list[Snapshot] = []
         self.pending: Snapshot | None = None
+        self.finalize: Callable[[Board], None] = lambda board: None
 
     def clear(self) -> None:
         self.past.clear()
@@ -53,6 +55,11 @@ class History:
         self, old: Snapshot, compare: bool = True, view: str | None = None, structural: bool = False
     ) -> None:
         b = self.document.board
+        try:
+            self.finalize(b)
+        except Exception:
+            self.restore(old)
+            raise
         w = self.workspace
         if (
             old.board.slices != b.slices

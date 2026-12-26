@@ -28,6 +28,9 @@ class Projection:
     view: str
     curve: BezierCurve
     editable: bool = False
+    # Editing controls who owns the coordinates. Tangent ownership is independent.
+    tangent_auto: bool = False
+    pending: bool = field(default=False, compare=False, repr=False)
 
 
 @dataclass
@@ -42,11 +45,11 @@ class LongitudinalCurve:
         """A symmetric stringer lies on Y=0 and needs no plan curve."""
         return view == SIDE or (view == TOP and self.name not in (DECK, BASE))
 
-    def define(self, view, points, editable=False):
+    def define(self, view, points, editable=False, *, tangent_auto=False):
         """Install the projection during import or after rebuilding its geometry."""
         if not self.supports(view):
             raise ValueError("Inapplicable projection")
-        self.projections[view] = Projection(view, BezierCurve(points), editable)
+        self.projections[view] = Projection(view, BezierCurve(points), editable, tangent_auto)
 
     @property
     def editable(self):

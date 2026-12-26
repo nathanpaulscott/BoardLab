@@ -1,7 +1,7 @@
 """Shape3D box templates in cm and BoardLab hardware records in mm."""
 
 from dataclasses import replace
-from math import atan, isclose
+from math import atan, isclose, isfinite
 from xml.etree import ElementTree as ET
 
 from boardlab.model.fins import FinBox, half_width
@@ -16,16 +16,83 @@ SIZES = {
     "dy": "PointRefDy",
 }
 NUMBERS = ("x", "offset", "toe", *SIZES)
+SUPPORTED = {
+    "Style": "3",
+    "Style2": "3",
+    "Face": "1",
+    "FixedTail": "1",
+    "RefPointCenter": "0",
+    "SymNoseTail": "0",
+    "AutoAjusteSurface": "1",
+}
 
 
-def wrappers(b):
-    return [e for e in b if e.tag.startswith("Box_") and e.tag[4:].isdigit()]
+def wrappers(b, prefix="Box_"):
+    return [e for e in b if e.tag.startswith(prefix) and e.tag[len(prefix) :].isdigit()]
+
+
+def legacy_reference(e):
+    """The parser normalises the old Ref. point tag to Ref_point."""
+    ref = e.find("Ref_point/Point3d")
+    return ref if ref is not None else e.find("PointRef/Point3d")
+
+
+def legacy_groups(board, b):
+    """Read legacy rear references. The system count can count both hands of a pair."""
+    for w in wrappers(b, "Fin_System_"):
+        e = w.find("Box")
+        if e is None:
+            continue
+        flags = e.findtext("Even"), e.findtext("Central")
+        if flags not in (("1", "0"), ("0", "1")):
+            continue
+        if any(e.findtext(k, v) != v for k, v in SUPPORTED.items()):
+            continue
+        ref = legacy_reference(e)
+        if ref is None:
+            continue
+        try:
+            pair = flags[0] == "1"
+            x, y = (10 * float(ref.findtext(axis)) for axis in "xy")
+            if not isfinite(float(ref.findtext("z", "0"))):
+                continue
+            length, width, height = (
+                10 * float(e.findtext(k)) for k in ("Length", "Width", "Height")
+            )
+            # The old Angle also occurs on centre boxes. Use the plan convergence
+            # distance for toe, or an explicit modern yaw if one is available.
+            toe = 0.0
+            if pair:
+                distance = 10 * float(e.findtext("PtConvergence", "0"))
+                toe = atan(y / distance) if distance > 0 else float(e.findtext("AngleOz", "0"))
+            diameter = float(e.findtext("Diameter", str(width / 10))) * 10
+            run = float(e.findtext("C1C2", str((length - width) / 10))) * 10
+            f = FinBox(
+                e.findtext("Name", "Fin"),
+                pair,
+                x,
+                y,
+                toe=toe,
+                length=length,
+                width=width,
+                height=height,
+                radius=diameter / 2,
+                fin_length=run,
+                dx=0.0,
+            )
+            # Conversion needs an underside for the new centre and tilt fields.
+            # Leave unprojectable groups opaque so an unchanged file can still save.
+            f.surface(board)
+        except (ValueError, TypeError, OverflowError):
+            continue
+        yield w, f
 
 
 def read_boxes(board, b):
     """Recognise bottom-mounted style 3 groups. Leave other plugs in source XML."""
     result = []
-    for i, w in enumerate(wrappers(b)):
+    items = wrappers(b)
+    for i, w in enumerate(items):
         e = w.find("Box")
         if e is None:
             continue
@@ -36,16 +103,7 @@ def read_boxes(board, b):
         try:
             flags = (e.findtext("Even"), e.findtext("Central"))
             if flags not in (("1", "0"), ("0", "1")) or any(
-                e.findtext(k, v) != v
-                for k, v in {
-                    "Style": "3",
-                    "Style2": "3",
-                    "Face": "1",
-                    "FixedTail": "1",
-                    "RefPointCenter": "0",
-                    "SymNoseTail": "0",
-                    "AutoAjusteSurface": "1",
-                }.items()
+                e.findtext(k, v) != v for k, v in SUPPORTED.items()
             ):
                 continue
             pair = flags[0] == "1"
@@ -73,6 +131,17 @@ def read_boxes(board, b):
             result.append(f)
         except (ValueError, TypeError, OverflowError):
             continue
+    # Indices in the two families are independent. Prefer the modern definition
+    # only when it describes the same physical reference, regardless of its name.
+    modern = result.copy()
+    for i, (_, f) in enumerate(legacy_groups(board, b), len(items)):
+        if not any(
+            f.pair == g.pair
+            and isclose(f.x, g.x, abs_tol=1e-5)
+            and isclose(f.offset, g.lateral(board), abs_tol=1e-5)
+            for g in modern
+        ):
+            result.append(replace(f, source_index=i))
     return result
 
 
@@ -152,10 +221,12 @@ def write_boxes(board, b, original, same_geometry):
     """Reuse unedited groups and preserve opaque fittings through renumbering."""
     old = {f.source_index: f for f in original.fin_boxes} if original else {}
     items = wrappers(b)
-    if not old and not board.fin_boxes:
+    legacy = list(legacy_groups(original, b)) if original else []
+    if not old and not board.fin_boxes and not legacy:
         return False
     if (
-        same_geometry
+        not legacy
+        and same_geometry
         and len(old) == len(board.fin_boxes)
         and all(
             f.source_index == i and equivalent(f, g)
@@ -163,15 +234,40 @@ def write_boxes(board, b, original, same_geometry):
         )
     ):
         return False
+    # Migrate managed legacy records exactly once, even on deletion. Keep
+    # unknown fittings in their original family and preserve their relative order.
+    if legacy:
+        for w, _ in legacy:
+            b.remove(w)
+        remaining = wrappers(b, "Fin_System_")
+        for i, w in enumerate(remaining):
+            w.tag = f"Fin_System_{i}"
+        count = sum(1 + (w.findtext("Box/Even") == "1") for w in remaining)
+        put(b, "Nb_of_fins_systems", count)
     groups = []
     for f in board.fin_boxes:
         g = old.get(f.source_index)
-        w = items[f.source_index] if g else ET.Element("Box_0")
-        if same_geometry and g and equivalent(replace(f, name=g.name), g):
+        modern = g is not None and 0 <= f.source_index < len(items)
+        w = items[f.source_index] if modern else ET.Element("Box_0")
+        unchanged = same_geometry and g is not None and equivalent(replace(f, name=g.name), g)
+        if unchanged and modern:
             if f.name != g.name:
                 put(w.find("Box"), "Name", f.name)
         else:
             project(board, f, w)
+            if g and not modern:
+                source = legacy[f.source_index - len(items)][0].find("Box")
+                target = w.find("Box")
+                if unchanged:
+                    # Migration adds a centre and tilt. Keep the source reference
+                    # height rather than shifting it to the interpolated underside.
+                    height = legacy_reference(source).findtext("z")
+                    if height is not None:
+                        put(target.find("PointRef/Point3d"), "z", height)
+                obsolete = {"Ref_point", "Angle", "C1C2", "Diameter", "PtConvergence", "DistRail"}
+                for child in source:
+                    if child.tag not in obsolete and target.find(child.tag) is None:
+                        target.append(child)
         groups.append(w)
     # Fill existing managed slots first. Unknown plug types retain their order.
     it = iter(groups)
@@ -204,12 +300,19 @@ def store(model, boxes):
         )
 
 
-def restore(model, standard):
+def restore(model, standard, modern_slots):
     """Reconnect native identities to the current standard XML slots after deletions."""
     if model.find("FinBoxes") is None:
         raise ValueError("Missing native FinBoxes section")
+    rows = model.findall("FinBoxes/FinBox")
+    # Older native snapshots only knew about Box_N. Their source can still
+    # contain legacy systems, which read_boxes appends after all modern groups.
+    extra = []
+    if len(rows) < len(standard):
+        extra = [f for f in standard if f.source_index >= modern_slots]
+        standard = [f for f in standard if f.source_index < modern_slots]
     result = []
-    for e, g in zip(model.findall("FinBoxes/FinBox"), standard, strict=True):
+    for e, g in zip(rows, standard, strict=True):
         f = FinBox(
             e.attrib["name"],
             bool(int(e.attrib["pair"])),
@@ -223,4 +326,4 @@ def restore(model, standard):
         if any(other.id == f.id for other in result):
             raise ValueError("Duplicate fin box ID")
         result.append(f)
-    return result
+    return result + extra

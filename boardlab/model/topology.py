@@ -11,6 +11,7 @@ from boardlab.model.bezier import (
 from boardlab.model.constraints import align_slice_point
 from boardlab.model.entities import APEX, CORE, EPS, SECTION, SIDE, TOP, LongitudinalCurve
 from boardlab.model.fitting import joined_handles
+from boardlab.model.longitudinal.registry import join_automatic
 
 
 def insert_slice(board, x):
@@ -33,7 +34,7 @@ def insert_slice(board, x):
             if existing is not None:
                 # A knot that predates the section must survive its removal.
                 existing.preserveOnSliceDeletion = True
-            elif all(pt.tangent_auto for pt in pts):
+            elif feature.projections[view].tangent_auto:
                 board.refresh_locked(name, view)
             else:
                 split_at_x(pts, x)
@@ -57,18 +58,14 @@ def remove_slice(board, index):
             if i is None or pts[i].preserveOnSliceDeletion:
                 continue
             release_runs(pts, i)
-            region = pts[i - 1 : i + 2]
+            a, mid, b = pts[i - 1 : i + 2]
             pts.pop(i)
-            board.refresh_locked(name, view)
-            points = feature.projections[view].curve
-            j = next(j for j, a in enumerate(points) if a.p.real > x)
-            a, b = points[j - 1 : j + 1]
-            if not (a.tangent_auto and b.tangent_auto):
-                continue
-            if region[0].p == a.p and region[-1].p == b.p:
-                a.outgoing, b.incoming = joined_handles(
-                    a, region[1], b, plan=view == TOP, source=region
-                )
+            projection = feature.projections[view]
+            # This is a local fit to the pre-deletion curve. A global refresh
+            # here or at transaction close would immediately discard the fit.
+            if projection.tangent_auto:
+                a.outgoing, b.incoming = join_automatic(board, name, view, a, mid, b)
+            projection.pending = False
 
 
 def section_options(board, index, y, z):

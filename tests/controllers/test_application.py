@@ -110,13 +110,15 @@ class ControllerTests(unittest.TestCase):
 
     def test_scaling_and_hardware_share_history(self):
         a = self.app
+        original = list(a.document.board.fin_boxes)
+        self.assertEqual(len(original), 2)
         a.editing.update_fin_boxes([starter(a.document.board, True)])
         a.editing.scale_board(1.1)
         self.assertEqual(len(a.history.past), 2)
         a.history.undo()
         self.assertEqual(len(a.document.board.fin_boxes), 1)
         a.history.undo()
-        self.assertFalse(a.document.board.fin_boxes)
+        self.assertEqual(a.document.board.fin_boxes, original)
         self.assertFalse(a.documents.dirty)
 
     def test_bounded_history_and_no_op(self):

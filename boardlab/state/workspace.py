@@ -43,3 +43,4 @@ class Preferences:
     show_fins: bool = True
     fin_guides: bool = True
     default_styles: dict = field(default_factory=dict)
+    interpolation: str = "original"

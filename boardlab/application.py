@@ -1,32 +1,48 @@
 """Composition root. Each instance has its own document, history and workspace."""
 
-from boardlab.controllers.document import DocumentController, default_board
+from boardlab.controllers.document import DocumentController, default_board, prepare_import
 from boardlab.controllers.editing import EditingController
 from boardlab.controllers.events import Changes
 from boardlab.controllers.fitting import Fitting
 from boardlab.controllers.ghost import GhostController
 from boardlab.controllers.guides import Guides
 from boardlab.controllers.history import History
+from boardlab.controllers.interpolation import Interpolation
 from boardlab.controllers.selection import SelectionController
 from boardlab.controllers.underlays import Underlays
 from boardlab.model.board import Board
 from boardlab.model.entities import APEX, SECTION
+from boardlab.model.longitudinal.registry import METHODS
 from boardlab.state.document import Document
 from boardlab.state.workspace import Preferences, Workspace
 
 
 class BoardLabApplication:
-    def __init__(self, *, initial_board: Board | None = None) -> None:
+    def __init__(
+        self, *, initial_board: Board | None = None, interpolation: str = "original"
+    ) -> None:
+        if interpolation not in METHODS:
+            raise ValueError("Unknown interpolation method")
         self.changes = Changes()
         self.document = Document(initial_board if initial_board is not None else default_board())
-        self.preferences = Preferences()
+        self.preferences = Preferences(interpolation=interpolation)
         self.workspace = Workspace()
         self._select_middle_slice()
         self.history = History(self.document, self.workspace, self.changes)
+        self.interpolation = Interpolation(self.history, self.preferences)
+        self.history.finalize = self.interpolation.resolve
+        if initial_board is None:
+            prepare_import(self.history, self.document.board)
+        else:
+            # An injected board is already constructed. Adopting it must not
+            # reshape it or leave construction work queued for the first edit.
+            for feature in initial_board.longitudinal.values():
+                for projection in feature.projections.values():
+                    projection.pending = False
         self.documents = DocumentController(self.history, self.preferences)
         self.selection = SelectionController(self.document, self.workspace, self.changes)
         self.editing = EditingController(self.history, self.selection, self.preferences)
-        self.ghost = GhostController(self.changes)
+        self.ghost = GhostController(self.changes, self.interpolation.resolve_ghost)
         self.images = Underlays(self.changes)
         self.guides = Guides(self.document, self.changes, self.selection)
         self.fitting = Fitting(self.editing)
@@ -59,6 +75,7 @@ class BoardLabApplication:
 
     def reset(self) -> None:
         board = default_board()
+        prepare_import(self.history, board)
         old = self.history.snapshot()
         self.document.path, self.document.stem = None, "BoardLab"
         self.workspace.hidden.clear()

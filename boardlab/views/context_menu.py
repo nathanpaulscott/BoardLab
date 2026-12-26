@@ -1,7 +1,7 @@
 """Context menus and the overlap chooser."""
 
 from PySide6.QtCore import QLineF, Qt
-from PySide6.QtGui import QColor, QIcon, QPixmap
+from PySide6.QtGui import QActionGroup, QColor, QIcon, QPixmap
 from PySide6.QtWidgets import QMenu
 
 from boardlab.model.bezier import value
@@ -84,7 +84,7 @@ def insertion_actions(canvas, menu, pos):
 
 
 def tangent_actions(canvas, menu, pos, hits):
-    """Offer resets for editable handles and locked markers without making them draggable."""
+    """Offer tangent ownership actions on editable and locked projections."""
     view, editor = canvas.view, canvas.e
     if view == SECTION:
         return
@@ -94,27 +94,32 @@ def tangent_actions(canvas, menu, pos, hits):
     for name in board.names:
         if (view, name) in editor.hidden or not board.can_toggle(name, view):
             continue
-        points = board.curve(name, view)
-        touched = {key[2] for key, _, _ in hits if key[1] == name}
-        for i, point in enumerate(points):
-            if QLineF(pos, canvas.screen(point.p)).length() < 9:
-                touched.add(i)
-        y = value(points, x)
+        projection = board.projection(name, view)
+        touched = any(key[1] == name for key, _, _ in hits) or any(
+            QLineF(pos, canvas.screen(point.p)).length() < 9 for point in projection.curve
+        )
+        y = value(projection.curve, x)
         if view == TOP and world.imag < 0:
             y = -y
         if not touched and QLineF(pos, canvas.screen(complex(x, y))).length() >= 9:
             continue
         menu.addSeparator()
-        for i in [*sorted(touched), None]:
-            title = (
-                "Reset curve tangents to automatic"
-                if i is None
-                else f"Reset point {i + 1} tangents to automatic"
-            )
+        group = QActionGroup(menu)
+        for key, title, automatic in (
+            ("auto", "Reset curve tangents to automatic", True),
+            ("manual", "Set curve tangents to manual", False),
+        ):
             action = menu.addAction(f"{title}   ·   {name}".replace("&", "&&"))
-            action.setData(("auto", view, name, i))
+            group.addAction(action)
+            action.setData((key, view, name))
+            action.setCheckable(True)
+            action.setChecked(projection.tangent_auto == automatic)
+            # Reset is useful even when the curve already has automatic tangents.
+            action.setEnabled(automatic or projection.tangent_auto)
             action.triggered.connect(
-                lambda checked=False, n=name, j=i: editor.reset_tangents(view, n, j)
+                lambda checked=False, n=name, auto=automatic: editor.set_tangent_ownership(
+                    view, n, auto
+                )
             )
 
 

@@ -74,7 +74,7 @@ def read_curve(e, view):
     for j, (a, i, o) in enumerate(zip(*(group(k) for k in GROUPS), strict=True)):
         code = int(c.findtext(f"Tangent_type_point_{j}", "0"))
         mode = codes(view).get(code, "Angular")
-        pts.append(point_type(a, i - a, o - a, mode, unit((o - a) or (a - i)), tangent_auto=False))
+        pts.append(point_type(a, i - a, o - a, mode, unit((o - a) or (a - i))))
     if any(pt.mode == "Passive" for pt in pts):
         anchors = c.findall("Control_points/Polygone3d/Point3d")
         inc, out = (list(group(k + "_Passifs")) for k in GROUPS[1:])
@@ -206,8 +206,6 @@ def read_shape(root, raw):
             # used by projection rebuilds without snapping imported geometry.
             for point in pts:
                 point.preserveOnSliceDeletion = point.p.real not in slice_x
-                if not editable:
-                    point.tangent_auto = True
     rocker = board.curve(BASE, SIDE)
     # Some older sections use local bottom height zero. Restore absolute Z only when
     # the rocker supplies a measurable offset.
@@ -338,6 +336,36 @@ def measures(board, b):
         field(b, k, f"{val:.6f}")
 
 
+def _geometry_key(board):
+    """Snapshot the standard geometry fields, excluding local tangent ownership."""
+
+    def chain(points):
+        return tuple(
+            (p.p, p.incoming, p.outgoing, p.mode, p.passive_u, p.split_incoming, p.split_outgoing)
+            for p in points
+        )
+
+    return (
+        board.length,
+        tuple(
+            (name, view, p.editable, chain(p.curve))
+            for name, feature in board.longitudinal.items()
+            for view, p in feature.projections.items()
+        ),
+        tuple((s.x, chain(s.curve)) for s in board.slices),
+    )
+
+
+def remember_geometry(board):
+    """Use the completed import as the comparison point for unedited exports.
+
+    A raw parse only knows the initial handles for missing curves. The selected
+    interpolator or a native snapshot can supply different handles on opening
+    without the user changing any part of the design or its fin placements.
+    """
+    board.source_geometry = _geometry_key(board)
+
+
 def export_shape(board, *, along_stringer=None):
     """A caller without UI preferences retains the source measurement setting.
 
@@ -359,15 +387,11 @@ def export_shape(board, *, along_stringer=None):
         flag_changed = b.findtext("StringerMeasurement", "").strip() != flag
         if flag_changed:
             field(b, "StringerMeasurement", flag)
+    baseline = getattr(board, "source_geometry", None)
+    if original and baseline is None:
+        baseline = _geometry_key(original)
     same_geometry = (
-        original
-        and original.has_primary_definitions
-        and original.slices == board.slices
-        and original.names == board.names
-        and all(
-            original.longitudinal[n].projections == board.longitudinal[n].projections
-            for n in board.names
-        )
+        original and original.has_primary_definitions and _geometry_key(board) == baseline
     )
     from boardlab.io.fin_exchange import write_boxes
 

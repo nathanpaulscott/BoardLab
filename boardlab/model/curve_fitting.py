@@ -368,9 +368,11 @@ def install(board, options, pts):
     candidate = deepcopy(board)
     if options.view != SECTION:
         if candidate.can_toggle(options.target, options.view):
-            for p, old in zip(pts, options.chain(board)):
-                if (p.incoming, p.outgoing) != (old.incoming, old.outgoing):
-                    p.tangent_auto = False
+            if any(
+                (p.incoming, p.outgoing) != (old.incoming, old.outgoing)
+                for p, old in zip(pts, options.chain(board))
+            ):
+                candidate.set_tangent_auto(options.view, options.target, False)
         options.chain(candidate)[:] = pts
     else:
         section = candidate.slices[options.station]

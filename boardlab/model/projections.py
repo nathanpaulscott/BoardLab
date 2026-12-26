@@ -1,14 +1,10 @@
 """Reconcile projections and slices in the direction specified by ownership."""
 
-from boardlab.model.bezier import (
-    LongitudinalPoint,
-    reference_span,
-    release_runs,
-    slope_blend,
-    value,
-)
+from boardlab.model.bezier import LongitudinalPoint, release_runs, split_at_x, value
 from boardlab.model.constraints import limit
-from boardlab.model.entities import APEX, BASE, DECK, SIDE, TOP
+from boardlab.model.entities import TOP
+from boardlab.model.longitudinal.reference import calculate_tangents as calculate_tangents
+from boardlab.model.longitudinal.registry import fit_projection
 
 
 def samples(board, name, view):
@@ -23,8 +19,7 @@ def reference_projection(board, name, view):
     """Reconcile slice ordinates with existing knots only on a real edit.
 
     Merge by exact X so section samples take precedence while extra projection positions
-    survive. Return new points with calculated tangents. refresh_locked restores
-    manual handles afterwards.
+    survive. Return reference handles as the initial estimate for an automatic fit.
     """
     existing = board.knots(name, view)
     anchors = {
@@ -41,99 +36,69 @@ def reference_projection(board, name, view):
     return pts
 
 
-def calculate_tangents(board, pts, view):
-    """Calculate only automatic handles on the supplied longitudinal knots.
-
-    In Top, scale the Apex handle height by the local fraction of half-width. In
-    Side, interpolate the two stringer slopes by height within the local thickness.
-    Reference spans use the target projection's own knot spacing.
-    """
-    primary = board.curve(APEX if view == TOP else DECK, view)
-    bottom = board.curve(BASE, SIDE)
-    for i, (a, b) in enumerate(zip(pts, pts[1:])):
-        xs = a.p.real, b.p.real
-        upper = reference_span(primary, *xs)
-        lower = reference_span(bottom, *xs) if view == SIDE else None
-        for k, (pt, part) in enumerate(((a, "outgoing"), (b, "incoming"))):
-            if not pt.tangent_auto:
-                continue
-            if view == TOP:
-                width = value(primary, pt.p.real)
-                fraction = pt.p.imag / width if width > 1e-9 else 0
-                vector = complex(upper[k].real, upper[k].imag * max(0, min(1, fraction)))
-            else:
-                base = value(bottom, pt.p.real)
-                thickness = value(primary, pt.p.real) - base
-                fraction = (pt.p.imag - base) / thickness if abs(thickness) > 1e-9 else 0.5
-                vector = slope_blend(lower[k], upper[k], max(0, min(1, fraction)))
-            setattr(pt, part, vector)
-    for pt in pts:
-        if pt.tangent_auto:
-            pt.mode, pt.direction = "Continuous", 1
-            if (
-                pt.incoming
-                and pt.outgoing
-                and abs((pt.incoming.conjugate() * pt.outgoing).imag) > 1e-7
-            ):
-                pt.mode = "Angular"
-
-
 def refresh_locked(board, name, view):
-    """Rebuild a slice-driven projection and restore manual tangents by X.
-
-    Leave editable projections alone. Rebuilding replaces the knot list, so callers
-    holding a selection should resolve it again through chain.
-    """
+    """Reconcile changed stations. Manual curves keep their current handle vectors."""
     feature = board.longitudinal[name]
     if not feature.supports(view) or view in feature.editable:
         return
-    release_runs(board.knots(name, view))
+    projection = feature.projections.get(view)
+    if projection is not None and not projection.tangent_auto:
+        points = projection.curve
+        knots = {p.p.real: i for i, p in enumerate(points)}
+        for sample in board.samples(name, view):
+            i = knots.get(sample.real)
+            if i is None:
+                # An editable knot may have moved off its original station.
+                # Only subdivide if the section actually moved away from the curve.
+                if abs(value(points, sample.real) - sample.imag) < 1e-8:
+                    continue
+                i = split_at_x(points, sample.real)
+                knots = {p.p.real: j for j, p in enumerate(points)}
+            if points[i].p != sample:
+                release_runs(points, i)
+                points[i].p = sample
+        return
+
+    previous = board.knots(name, view)
+    release_runs(previous)
+    saved = {p.p.real: p for p in previous if p.mode == "Angular"}
     pts = board.reference_projection(name, view)
-    saved = {a.p.real: a for a in board.knots(name, view) if not a.tangent_auto}
     for i, pt in enumerate(pts):
         if pt.p.real not in saved:
             continue
         pt.copy_tangents(saved[pt.p.real])
         for part in ("incoming", "outgoing"):
             vector = getattr(pt, part)
-            if vector is not None:
+            neighbour = i + (1 if part == "outgoing" else -1)
+            if vector is not None and 0 <= neighbour < len(pts):
                 setattr(pt, part, limit(pts, i, part, vector))
-    feature.define(view, pts)
+    feature.define(view, pts, tangent_auto=True)
+    feature.projections[view].pending = True
 
 
-def reset_tangents(board, points, view, index):
-    """Use this projection's own knot spacing and leave unrelated points alone."""
-    release_runs(points, index)
-    if index is None:
-        for pt in points:
-            pt.tangent_auto = True
-        board.calculate_tangents(points, view)
-    else:
-        reference = [LongitudinalPoint(pt.p) for pt in points]
-        board.calculate_tangents(reference, view)
-        points[index].copy_tangents(reference[index])
-
-
-def set_tangent_auto(board, view, name, index=None, automatic=True):
-    """Change one point or reset the entire projection, including locked projections."""
+def set_tangent_auto(board, view, name, automatic, *, defer=False):
+    """Manual freezes current handles. Explicit Auto can also refit an editable guide."""
     if not board.can_toggle(name, view):
         raise ValueError("This curve has no automatic tangent reference")
-    feature = board.longitudinal[name]
-    pts = board.curve(name, view)
+    if not isinstance(automatic, bool):
+        raise TypeError("Choose automatic or manual for the whole projection")
+    projection = board.projection(name, view)
+    projection.tangent_auto = automatic
+    projection.pending = automatic
     if automatic:
-        board.reset_tangents(pts, view, index)
-    elif view in feature.editable and index is not None:
-        pts[index].tangent_auto = False
-    else:
-        raise ValueError("Select an editable projection point first")
-    if view in feature.editable:
-        board.sync(name, view)
+        release_runs(projection.curve)
+        if not defer:
+            fit_projection(board, name, view, "original")
+            if projection.editable:
+                board.sync(name, view)
 
 
 def refresh_dependents(board, view):
-    """Refresh all slice-driven curves after a reference changes in this view."""
+    """A reference edit cannot change the shape of a manual projection."""
     for n in board.names:
-        board.refresh_locked(n, view)
+        projection = board.projection(n, view)
+        if projection and projection.tangent_auto:
+            board.refresh_locked(n, view)
 
 
 def sync(board, name, view):

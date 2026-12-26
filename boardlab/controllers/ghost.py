@@ -1,5 +1,6 @@
 """Qt-free reference board and its independent comparison transforms."""
 
+from collections.abc import Callable
 from pathlib import Path
 
 from boardlab.controllers.events import Change, Changes
@@ -12,8 +13,9 @@ from boardlab.model.ghost_geometry import Pitch, RotatedSkin, sample_rows
 class GhostController:
     """Reference state, rigid pose, display policy and temporary previews."""
 
-    def __init__(self, changes: Changes) -> None:
+    def __init__(self, changes: Changes, resolve: Callable[[Board], None]) -> None:
         self.changes = changes
+        self.resolve = resolve
         self.board: Board | None = None
         self.display_board: Board | None = None
         self.path: Path | None = None
@@ -38,6 +40,7 @@ class GhostController:
         """Replace the reference only after successful native or standard import."""
         path = Path(path)
         board, _, warning = load_s3dx(path.read_bytes())
+        self.resolve(board)
         self.board, self.path = board, path
         self.display_board = board
         self.percent, self.preview_ratio = 100.0, 1.0

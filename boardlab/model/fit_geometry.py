@@ -139,5 +139,6 @@ def update_dependents(original, candidate, options):
             reference = options.view
     for name, feature in candidate.longitudinal.items():
         for view in feature.locked_views():
-            if view == reference or original.samples(name, view) != candidate.samples(name, view):
+            follows_reference = view == reference and feature.projections[view].tangent_auto
+            if follows_reference or original.samples(name, view) != candidate.samples(name, view):
                 _refresh_locked(original, candidate, name, view)

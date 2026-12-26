@@ -17,12 +17,14 @@ from boardlab import __version__
 from boardlab.application import BoardLabApplication
 from boardlab.controllers.events import Change
 from boardlab.model.entities import APEX, BASE, DECK, SECTION, SIDE, TOP
+from boardlab.model.longitudinal.registry import METHODS
 from boardlab.model.measurements import stringer
 from boardlab.units import Units
 from boardlab.views import sidebar, toolbar
 from boardlab.views.canvas import Canvas
 from boardlab.views.dialogs import preferences
 from boardlab.views.dialogs.scale import ScaleDialog
+from boardlab.views.interpolation import run_fit
 from boardlab.views.overlays import CurveOverlays
 from boardlab.views.palette import COLORS
 from boardlab.views.widgets import STYLE, label
@@ -38,7 +40,12 @@ class Editor(QWidget):
         self.resize(1400, 900)
         self.setStyleSheet(STYLE)
         self.settings = settings
-        self.app = BoardLabApplication(initial_board=initial_board)
+        method = settings.value("interpolation", "solver", type=str) if settings else "solver"
+        if method == "improved":
+            method = "original"
+        self.app = BoardLabApplication(
+            initial_board=initial_board, interpolation=method if method in METHODS else "solver"
+        )
         self.prefs = self.app.preferences
         self.ghost = self.app.ghost
         self.editing = self.app.editing
@@ -79,6 +86,7 @@ class Editor(QWidget):
         outer = QVBoxLayout(self)
         outer.setContentsMargins(9, 6, 9, 8)
         toolbar.build(self, outer)
+        self.app.interpolation.run = lambda work: run_fit(self, work)
         body = QHBoxLayout()
         outer.addLayout(body, 1)
         split = QSplitter(Qt.Vertical)
@@ -241,6 +249,7 @@ class Editor(QWidget):
         """Persist application preferences independently of the open board."""
         if self.settings is not None:
             for key, val in dict(
+                interpolation=self.prefs.interpolation,
                 unit=self.prefs.units.kind,
                 alongStringer=self.prefs.along_stringer,
                 denominator=self.prefs.units.denominator,
@@ -315,15 +324,9 @@ class Editor(QWidget):
         """Resolve the selection against the current board after any list replacement."""
         return self.board.chain(*self.key)
 
-    def change_tangent_ownership(self, automatic):
-        """Switch the selected knot between calculated and manual handles."""
-        v, n, i = self.key
-        self.run_edit(self.editing.auto_tangents, v, n, i, automatic)
-        self.views[v].setFocus()
-
-    def reset_tangents(self, view, name, index=None):
-        """Restore automatic handles for one knot or a whole optional projection."""
-        self.run_edit(self.editing.auto_tangents, view, name, index)
+    def set_tangent_ownership(self, view, name, automatic):
+        """Set tangent ownership for the entire curve in the clicked view."""
+        self.run_edit(self.editing.auto_tangents, view, name, automatic=automatic)
         self.views[view].setFocus()
 
     def refresh(self):

@@ -10,10 +10,13 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox,
     QFormLayout,
     QHBoxLayout,
+    QRadioButton,
     QStackedWidget,
+    QVBoxLayout,
 )
 
 from boardlab.model.entities import SECTION, SIDE
+from boardlab.model.longitudinal.registry import METHODS
 from boardlab.units import DENOMINATORS, NAMES, Units
 from boardlab.views.palette import COLORS
 from boardlab.views.widgets import button, label
@@ -91,6 +94,24 @@ def preferences(window):
     form.addRow("", label("Curves and tangents in all views"))
 
     form.addRow("", reset_widths)
+    choices = QVBoxLayout()
+    choices.setSpacing(3)
+    methods = {}
+    for key, (title, _) in METHODS.items():
+        option = QRadioButton(title)
+        option.setObjectName("interpolation_" + key)
+        option.setChecked(window.prefs.interpolation == key)
+        choices.addWidget(option)
+        methods[key] = option
+    form.addRow("Tangent interpolation", choices)
+    explanation = (
+        "Applies to non-editable Top and Side curves with automatic tangents. "
+        "Right-click a curve to choose automatic or manual tangents for that view."
+    )
+    summary = window.app.interpolation.summary
+    info = label(explanation + ("\n\n" + summary if summary else ""))
+    info.setWordWrap(True)
+    form.addRow("", info)
 
     def preview_lines():
         """Apply temporary stroke settings to all canvases while the dialog is open."""
@@ -105,10 +126,17 @@ def preferences(window):
     scale.valueChanged.connect(preview_lines)
     points.valueChanged.connect(preview_lines)
     buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+    recalculate = buttons.addButton("Recalculate", QDialogButtonBox.ActionRole)
+    recalculate.setToolTip("Apply preferences and refit non-editable curves with automatic tangents")
+    recalculate.clicked.connect(lambda: d.done(2))
     buttons.accepted.connect(d.accept)
     buttons.rejected.connect(d.reject)
     form.addRow(buttons)
-    if d.exec():
+    result = d.exec()
+    if result:
+        method = next(key for key, option in methods.items() if option.isChecked())
+        if result == 2 or method != window.prefs.interpolation:
+            window.app.interpolation.select(method)
         window.prefs.along_stringer = bool(basis.currentIndex())
         window.prefs.follow_bottom = follow.isChecked()
         if reset_widths.isChecked():

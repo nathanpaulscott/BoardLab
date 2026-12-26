@@ -66,7 +66,7 @@ python main.py
 
 | Resource | Role |
 |---|---|
-| `examples/NFB-v4.s3dx` | Source for startup and Reset. Each creates an untitled working copy with seven design slices, projected length 1,839.76 mm and calculated volume approximately 38.39 L |
+| `examples/NFB-v4.s3dx` | Source for startup and Reset. Each creates an untitled copy with seven design slices, three fin boxes, projected length 1,839.76 mm and calculated volume approximately 38.38 L with Superset solver |
 | `boardlab/io/blank.xml` | Standard XML template for boards without retained source XML |
 | `examples/BoardLab_demo.s3dx` and `examples/BoardLab_demo_plain.s3dx` | Paired native and standard examples. Both contain the same standard Board data. The native file also records the orange 2.5 pt Rail style and a manual tangent on an inactive projection |
 
@@ -82,7 +82,7 @@ python main.py
 | Import standard geometry only | Ctrl+I | Deliberately ignores native editing data |
 | Export plain Shape3D copy | Ctrl+E | Writes the standard representation without the BoardLab extension |
 | Export FreeCAD | File menu | Writes a separate FCStd document |
-| Preferences | Ctrl+, | Changes local display and measurement settings |
+| Preferences | Ctrl+, | Changes display, measurements and the interpolation method for automatic Top and Side curves |
 
 ### Document state and persistence
 
@@ -425,11 +425,31 @@ Internal X is projected distance from the tail in mm. The display can instead me
 
 Enabling Top locks Y in Slice. Enabling Side locks Z in Slice. These locks apply to the anchor only. Active slice tangents remain directly editable. Guide anchors can move independently of stations. Evaluate the guide at each station X instead of matching point numbers.
 
-**Tangent ownership is separate.** Only optional projections offer Automatic tangents. Each longitudinal point has one `tangent_auto` flag shared by its incoming and outgoing handles. Top and Side have separate points. Apex Top, both Side stringers and all transverse handles use direct editing.
+**Tangent ownership is separate.** Each optional curve has one automatic or manual setting for Top and another for Side. The setting covers all handles in that view. Apex Top, both Side stringers and all transverse Slice handles use direct editing.
 
 ### Control points
 
 Each longitudinal curve has one Bézier curve per applicable view. Both stringers have Side only. A checkbox changes edit permission and which view controls the corresponding slice coordinate. Toggling never rebuilds the path, changes the number of points or resets handles. With editing enabled, all the original knots are available, including the intermediate points of imported calculated curves. Locked projections show a grey dot at every actual control point. A dashed slice line alone never creates a dot. Closely spaced controls may overlap at normal zoom. A selected control stays highlighted read-only when locked.
+
+### Comparing longitudinal interpolation
+
+Open **Preferences → Tangent interpolation**, choose a method and press **OK**. This refits locked Top and Side curves with automatic tangents. Changing the method leaves manual and editable curves alone. Switching editing off preserves the current shape until a relevant edit or recalculation.
+
+**Recalculate** applies the dialog and repeats the fit even if the method is unchanged. Reopen Preferences to see the last calculation time and any fallbacks. An explicit fit also reports litres and the largest section protrusion beyond Apex sampled at 32 subdivisions per slice interval. A zero reading is a sampling result, not a guarantee of clearance everywhere.
+
+| Method | How it determines automatic handles |
+|---|---|
+| Original | Uses a shape-preserving cubic (PCHIP) for the change in relative width or height. This was previously called Improved. |
+| Slice blending | Interpolates relative positions at intervals of at most 10 mm in projected X, then fits handles through the real knots. |
+| Superset solver (best but slower) | Splits the references virtually at the combined target and reference knots, solves for a smooth curve influenced by nearby reference curvature, then fits back to the original knots. |
+
+Superset solver is the desktop default. The desktop remembers your last choice across launches. Saved Improved and Original choices both select the proportional method. Headless scripts start with Original and can select any of the three methods explicitly.
+
+For a plain Shape3D file, BoardLab uses the supplied handles, even on locked curves. A missing projection starts automatic and takes its anchors from the slices. On NFB-v4 the automatic curves are Rail in both views, Deck 1 in Top and Bot 1 and Bot 2 in Side. Apex and Deck 1 in Side retain their supplied handles, including their angular joins.
+
+The numerical fits use NumPy and SciPy. An unavailable or failed solver or slice blend falls back to Original for that projection. Original can use proportional slopes alone when its Top fit is unavailable. The Top fit limits handles at the centreline and penalises excursions beyond Apex, allowing for transverse handles and existing folds. In Side the Rail can go below the bottom and the deck above the top. For a quick comparison with Shape3D, use straight-line X on NFB-v4, scan between slices 2 and 3 and compare Rail against the bottom near 82 mm and the section against Apex near 110 mm.
+
+Drags preview with Original. The selected method runs once on release for affected automatic curves. The editor waits for the fit before accepting another edit or export. Changing method can change geometry, volume and CAD output. Undo restores geometry while the local preference remains selected. Use Recalculate to reapply it. Native saves retain fitted handles and the curve setting. Plain Shape3D files lack this setting and Shape3D may recompute locked curves.
 
 ### Projection ownership transitions
 
@@ -446,12 +466,13 @@ Moving a Top knot along X changes the cubic sampled at the station. The station 
 
 ### Automatic and manual tangents
 
-Select a guide point in Top or Side. **Automatic tangents** appears beneath Tangent Type for Apex Side, Deck 1, Rail and added longitudinal curves. The permanent references (Apex Top and both Side stringers) and transverse Slice handles are edited directly.
+Right-click an optional curve or one of its markers in Top or Side. The check mark shows the current setting for that view. Both commands work with editing on or off. Ctrl+Z undoes the command.
 
-- Start with automatic tangents. Dragging, nudging or typing a handle coordinate, changing its type, or clearing the checkbox makes both handles at that point manual. Moving an anchor leaves its ownership unchanged.
-- Turn off editing to return anchor positions to the slices. Manual vectors move with their anchors. Automatic neighbours follow the current references. Top and Side are independent.
-- Tick the checkbox to reset both handles. Right-click a guide point to reset that point or its entire curve in the current view. This works on locked grey markers too. Right-click near a curve to reset the whole projection. Ctrl+Z undoes a reset.
-- A fit after removal never marks a point manual. When removing a slice, spans touching manual handles keep those handles in preference to fitting. Inserting a slice into a manually shaped guide subdivides the cubic, which can shorten handles while preserving shape.
+- **Set curve tangents to manual** keeps every current handle. Moving an anchor in Slice carries its handle vectors with it. Changing a reference curve leaves the manual handles alone.
+- **Reset curve tangents to automatic** immediately refits the whole curve using the selected method, even if editing is on. It replaces manual adjustments, preserves angular joins and makes passive subdivisions explicit. Use it again to repeat the fit.
+- Editing a handle or changing its tangent type makes the entire curve manual in that view. Moving an anchor or toggling editing leaves the setting alone.
+- While editing is on, the curve drives the slices and ordinary automatic updates are suspended. With editing off, a change to the curve’s slice positions or a reference can trigger a new automatic fit.
+- Inserting a slice into a manual curve subdivides its cubic. This can shorten handles while preserving the path. Removing a slice keeps the surviving manual vectors.
 
 ### Passive points
 
@@ -466,10 +487,10 @@ Changing an active point to Passive can change the shape. BoardLab recovers the 
 | State transition | Expected result |
 |---|---|
 | Enable Apex Side on the initial board | The displayed profile is unchanged |
-| Rotate the outgoing arm of a Continuous point | The incoming arm rotates at constant length. Both arms acquire manual ownership |
+| Rotate the outgoing arm of a Continuous point | The incoming arm rotates at constant length. The whole Side curve becomes manual |
 | Disable Apex Side | Manual handles persist. Manual Slice editing still locks the Apex anchor |
-| Reset a locked Apex point to automatic | The handles follow the stringer references. Undo restores the manual vectors |
-| Remove a station after editing Apex Side and disabling it | The local removal fit does not assign manual ownership. Toggling editability preserves the fitted profile until an explicit tangent reset |
+| Reset locked Apex Side to automatic | The curve follows the stringer references. Undo restores the manual vectors |
+| Remove a station after editing Apex Side and disabling it | The surviving manual handles stay in place. Toggling editability preserves the profile |
 
 [Back to contents](#contents)
 
@@ -492,7 +513,7 @@ Locked anchors in all views are solid grey circles without outlines. Locked Top 
 - In Top or Side, right-click anywhere along the board. The menu shows X in the selected measurement mode. Add slice creates and selects a design section using the continuous preview at X. Existing stations are excluded. The original named stations keep their names. Additional slices are numbered in X order.
 - A new slice has one point per longitudinal curve. Slice-driven projections receive an anchor at that X, including when later made editable. Already editable projections keep their independent anchor lists and supply the new section by evaluation.
 - Under Add control point, select a visible editable curve. The menu orders them by distance to the click at that X, accounting for the reflected Top outline. Choosing one splits its cubic without adding a station. Existing anchors on that curve are excluded. Clicks within half a screen pixel of a station or guide anchor snap to that X. Zoom for finer placement.
-- An extra guide anchor remains associated with its projection when editing is disabled. Each point retains its own tangent ownership. Re-enabling restores the manual guide, reconciled with any subsequent slice edits.
+- An extra guide anchor remains associated with its projection when editing is disabled. Re-enabling restores the guide, reconciled with any subsequent slice edits. Tangent ownership stays with the projection.
 - In Slice, right-click at the desired Y on either half. The menu lists deck and bottom intersections in order of proximity to the clicked Z. Choose a surface and name the new longitudinal curve. Each slice is split at the same segment parameter, preserving its section. The requested Y applies to the selected slice. No new station is added.
 - Left-click empty drawing space to deselect the active point or handle. Its controls disappear and arrow keys stop editing. A click on a station line selects that station without activating a point. Ctrl+Z and Ctrl+Y undo and redo insertions.
 
@@ -500,7 +521,7 @@ Locked anchors in all views are solid grey circles without outlines. Locked Top 
 
 Right-click a station line in Top or Side, or right-click the current section in Slice. Choose **Remove slice** by number and X. The tail, nose and at least one interior slice must remain.
 
-This deletes the section and all of its points. The editor refits the affected spans of locked curves by adjusting handle lengths while keeping automatic directions tied to the Apex or stringers. This approximate fit applies once. The next automatic rebuild of that projection uses the current slice coordinates and reference curves, without reapplying earlier length adjustments. Switching editing off preserves the fit. Editable longitudinal curves and protected longitudinal points at the same X survive. Press Ctrl+Z to restore the original geometry.
+This deletes the section and all its points. For a locked automatic curve, the editor joins the two affected spans with a local fit to the existing shape. In Top, the numerical fit checks clearance against Apex and can adjust the two facing handles without moving adjacent spans. The join is an approximation. Check the section near the tail and nose after removing a station. A locked manual curve retains the surviving handles. Editable longitudinal curves and protected longitudinal points at the same X survive. Press Ctrl+Z to restore the original geometry.
 
 ### Removing points and retaining selections
 
@@ -553,6 +574,8 @@ Overlays are read-only. They disappear while a point moves and refresh on releas
 [Back to contents](#contents)
 
 ## Fin boxes
+
+BoardLab reads both current `Box_N` and legacy `Fin_System_N` groups. The default NFB-v4 board opens with one centre box and one mirrored pair. On save, recognised legacy groups become standard `Box_N` groups with CNC cutting off. Completing missing curves during import preserves existing box heights and leaves modern CNC settings intact. Check placement and tilt in Shape3D before machining.
 
 Open **Fin boxes…** in the top toolbar. Add a centre box for a single, a side pair for a twin, both for a thruster or two pairs for a quad. Each pair is mirrored automatically. The starter dimensions and positions are editable examples. Check each placement in the tail preview. **OK** commits the complete edit as one undo step. **Cancel** discards it.
 
@@ -697,11 +720,11 @@ The two launch commands above work from the project root. Scripts that used flat
 |---|---|
 | Board | Owns the ordered longitudinal curves, projected length and design slices. Entry point for edits. |
 | LongitudinalCurve | Holds a persistent ID, display name and applicable projections. |
-| Projection | Holds one Bézier curve and the flag that determines whether it controls Y or Z. |
+| Projection | Holds a Bézier curve, its editable flag and one automatic tangent setting for this view. |
 | Slice | Holds projected X and an ordered set of transverse controls bound to longitudinal IDs. |
 | BezierCurve | Sequence of ControlPoints. Each neighbouring pair defines one cubic. |
 | LongitudinalPoint | A ControlPoint with a deletion setting for a Top or Side projection. |
-| ControlPoint | Anchor, relative handles, tangent constraints, automatic status and passive subdivision data. |
+| ControlPoint | Anchor, relative handles, tangent constraints and passive subdivision data. |
 | Point2D | Immutable horizontal and vertical coordinates in mm. |
 | FinBox | Immutable centre or mirrored hardware group attached to the underside. |
 | Dimensions | Derived dimensions, area and volume. Calculated on request. |
@@ -760,12 +783,12 @@ With Rail Y owned by Top and Rail Z owned by the slice, a diagonal drag on the S
 
 1. `Canvas.world` converts the cursor position and grab offset to Y/Z. `EditingController.update_drag` passes the selection, target and original drag point to `Board.change`.
 2. `Board.locks` checks passive status and `projection_locks` checks ownership. Top keeps Y fixed. The model applies the requested Z.
-3. `refresh_locked("Rail", SIDE)` rebuilds the Side curve from slice samples and existing knot positions. Manual tangents at matching X positions are restored within the new span limits.
-4. `Editor.refresh` updates the fields and views. On release, `History.end_drag` saves one undo entry for the entire drag if geometry changed.
+3. `refresh_locked("Rail", SIDE)` updates the station. It preserves manual vectors or queues the automatic projection for fitting.
+4. `Editor.refresh` updates the fields and views. On release, `History.end_drag` runs the selected fit and saves one undo entry for the entire drag if geometry changed.
 
 After a knot moves on the editable Top Rail curve, `Board.sync` evaluates that curve at every slice X and supplies Y while retaining Z. Switching ownership via `Board.set_projection_editable` alone leaves the existing geometry intact.
 
-**Tangent ownership is separate.** A manually adjusted handle can survive locking its projection. Resetting a tangent uses the projection's own X spacing. Top uses the named Apex as its reference. Side blends the deck and bottom slopes according to local height.
+**Tangent ownership is separate.** `Projection.tangent_auto` controls the whole curve. The controller collects pending curves when a transaction ends. `model/longitudinal/registry.py` reconciles locked anchors with the slices and dispatches the fit to Original, Slice blending or Superset solver. The same entry point handles live preview and explicit resets.
 
 [Back to contents](#contents)
 
@@ -802,12 +825,16 @@ A passive point marks a position on a parent cubic. Its parameter is measured on
 
 ### Automatic projection behaviour
 
+The rules below describe the shared reference handles used to initialise each fit. Original accounts for the changing fraction of width or height along X. Side adds the local thickness times the derivative of that fraction to the reference slope. Top fits the product of Apex width and the interpolated fraction. Live Top drags use a smaller sample grid and a limited number of iterations. The selected method runs in full on release.
+
+Use `app.interpolation.select("solver")` on a `BoardLabApplication` for the same undoable calculation as Preferences. The other keys are `original` and `blending`. Direct model edits bypass the controller’s final fit. Native reopening restores saved geometry. Opening a plain file as a board or ghost fits missing projections with the selected method. Passing a constructed board via `initial_board` preserves its current geometry until a relevant edit or an explicit calculation.
+
 - Apex always controls Y in Top. Enabling Apex Side transfers Z and tangent control to Side, starting from the visible profile. Disabling it retains the current Z at every slice and preserves independent guide anchors. Manual Slice editing permits only vertical handle length changes at Apex. A [Slice fit](#fitting-rules) can vary Apex Z when Side does not own it.
 
-- Rail and Deck 1 start with one anchor per slice. At each station, Top uses the Apex slope multiplied by the local half-width fraction Y / Y_apex. Side blends bottom and top stringer slopes by the local height fraction (Z - Z_bottom) / (Z_top - Z_bottom). Fractions are limited to 0 through 1. The calculated Apex side profile uses the same height rule. The same rule applies to custom curves, including previously edited ones. Each projection is independent. If a reference handle has zero length the next distinct control supplies its limiting direction.
+- Missing projections start with one anchor per slice. Top uses the Apex slope multiplied by the local half-width fraction Y / Y_apex. Side blends bottom and top stringer slopes by the local height fraction (Z - Z_bottom) / (Z_top - Z_bottom). Initial fractions are limited to 0 through 1. The same rules apply to custom curves. If a reference handle has zero length the next distinct control supplies its limiting direction.
 - Reference handles are restricted to each station interval. A single cubic crossing an interior reference join approximates that join. These are editor defaults, with no claim of matching a Shape3D fitting algorithm.
 - While a projection is locked, a change to its slice coordinates or reference curves recalculates automatic handles. Intermediate points retain their X positions and ordinates. BoardLab does not assume that an intermediate point is permanently attached to a nearby Apex or stringer point. Manual tangent vectors stay attached to their anchor, limited by the available span.
-- When a real slice or reference edit requires a locked curve to pass through a station without an anchor, the station becomes a knot. New slices subdivide curves with manual handles or recalculate automatic ones. Undo restores the prior geometry.
+- Recalculating a locked automatic curve restores any missing station anchors before fitting. If a slice moves away from a locked manual curve at an X without a knot, the editor first subdivides the curve there. Undo restores the prior geometry.
 
 Continuous keeps opposing handles collinear. Each handle has its own length. Angular allows independent directions. Vertical and Horizontal use the current view axes. Fixed angle captures the tangent line in model coordinates. Passive points follow the parent curve.
 
@@ -884,7 +911,7 @@ Shape3d_design
     Model  units="mm"  length=…
       LongitudinalCurves
         LongitudinalCurve  id=…  name=…
-          Projection  view="Top" or "Side"  editable="true" or "false"
+          Projection  view="Top" or "Side"  editable="true" or "false"  auto="1" or "0"
             Point
       Slices
         Slice  x=…
@@ -908,8 +935,8 @@ The standard Shape3D Board uses centimetres. Its sibling BoardLab contains one M
 | Element under Model | Meaning |
 |---|---|
 | LongitudinalCurves / LongitudinalCurve | Ordered named feature with a permanent id |
-| LongitudinalCurve / Projection | Applicable Top or Side plane with explicit editable="true" or "false" |
-| Projection / Point | Ordered knots with handles, constraints, passive subdivision and tangent settings |
+| LongitudinalCurve / Projection | Top or Side with independent `editable` (true or false) and `auto` (1 for automatic or 0 for manual) settings |
+| Projection / Point | Ordered knots with handles, constraints and passive subdivision data |
 | Slices / Slice / Point | Transverse anchor and handles linked by curveId |
 | GuidePoints / Set / Point | Optional native measurements. Each named set occurs at most once within its board or slice. Top uses x,y. Side and SideTop use x,z. Upper and Lower use y,z. |
 | FinBoxes / FinBox | One centre or paired group with its own ID and placement inputs |
@@ -925,7 +952,7 @@ Stringers carry only Side. Use Board.projection to query whether a plane exists.
 | `incoming`, `outgoing` | Relative vectors in the same plane, mm | Add to p for editable handle positions. Missing and zero-length are different states |
 | `direction` | Two components of the tangent axis | Dimensionless. Used by direction constraints. A default of 1 0 is horizontal |
 | `mode` | Continuous, Angular, Horizontal, Vertical, Fixed angle or Passive | Restricts the permitted handle motion |
-| `auto` | 1 delegates tangent recalculation where supported, 0 retains manual control | Separate from the projection's editable flag |
+| `auto` | Compatibility copy of the projection setting, always 0 for Slice | Older snapshots without `Projection.auto` load as automatic only if all knots were automatic. Mixed curves load as manual to protect hand-edited handles |
 | `preserveOnSliceDeletion` | 1 protects a longitudinal knot when removing a slice at its X | Required on Top and Side points only. Slice points cannot carry it |
 | `u` | Parameter of a passive knot within the unsplit parent | Unitless and measured in BoardLab traversal order |
 | `split_incoming`, `split_outgoing` | Effective relative handles after subdivision | Can appear on active neighbours as well as passive points |
@@ -1039,7 +1066,7 @@ The example uses section order to find k. For other designs start with the file'
 2. Index the projected definitions by k and view. Reject an out-of-range k. The two endpoints become stringers. On interior points flag bit 2 identifies Apex and bit 1 identifies Rail, with Apex tested first. Fill missing labels according to their side of Apex. Require an Apex and unique names.
 3. Supply missing permanent definitions from the corresponding root copies when possible. Read projected length from the last X of Apex Top. Build an empty layout rather than starting from the demonstration board.
 4. Reverse section traversal and swap incoming and outgoing geometry. Require stringer Y within 0.001 mm of the centre. Longitudinal sequences must be strictly increasing with projected endpoints within 0.05 mm of the board ends. Snap accepted endpoints to 0 and length.
-5. Keep supported supplied projections, including their extra knots. Build missing optional ones from sections. Standard curve reads start with manual tangents. Slice-driven longitudinal projections are marked automatic on import. Exact native tangent ownership requires a BoardLab snapshot.
+5. Keep supplied projections, including their extra knots and handles, as manual regardless of editability. Build missing optional projections from sections and mark them automatic. The native BoardLab snapshot restores saved ownership when valid.
 6. For older local-height sections, if every bottom section height is within 0.00001 mm of zero while rocker at a station exceeds 0.05 mm in magnitude, add the local bottom rocker to each section's anchor heights. Relative handles remain unchanged.
 7. Reject an editable projection whose sampled ordinate differs from its corresponding section point by more than 0.5 mm. Read supported boxes and attach the source bytes for later reuse.
 
@@ -1134,6 +1161,8 @@ Hardware cant belongs to the handed fitting in the current design. There is no n
 A rigid tangent plane approximates a curved, possibly channelled surface. In the Step-Up file the original reference heights are about 44.66 and 26.05 mm. BoardLab's local underside evaluation gives about 42.85 and 24.85 mm. Preserving an original placement and recomputing one can therefore give different results. A preview overhang warning samples the rounded boundary against the Apex curve. It does not check pocket depth, overlap, rail thickness or collision with other hardware.
 
 ### Standard box dictionary
+
+Legacy `Fin_System_N/Box` groups use a rear reference (`Ref. point`, normalised to `Ref_point` on read). For supported style 3 boxes BoardLab uses zero local shift, half the diameter as corner radius and the centre spacing `C1C2` as the toe measurement run. These are import assumptions. Side toe comes from `atan(Y / PtConvergence)` for positive convergence distances. The legacy `Angle` can occur even on a centre box and is not interpreted as plan toe. The system count can include both hands of a pair, so the importer reads actual numbered groups. The two numbering schemes are independent. If the same placement appears in both, the modern definition wins.
 
 | Shape3D field | BoardLab interpretation or write policy |
 |---|---|
@@ -1236,6 +1265,8 @@ Paths are relative to `boardlab/` unless marked root.
 | model/bezier.py, model/fitting.py | Cubic control points, subdivisions, evaluation, intersections and joined handles |
 | model/constraints.py, model/editing.py | Locks, tangent policy, point motion and profile paste |
 | model/topology.py, model/projections.py | Structural changes, automatic tangents and cross-view propagation |
+| model/longitudinal/ | Method registry, reference frames, virtual stations and constrained handle fitting |
+| controllers/interpolation.py, views/interpolation.py | Resolve pending projections at transaction boundaries and run numerical work on a Qt worker |
 | model/interpolation.py, model/geometry.py | Section sampling, extrema, area, volume and calculated curves |
 | model/measurements.py, units.py | Ruler transformation and formatting |
 | model/ghost_geometry.py, model/fins.py, model/template.py | Rotated reference geometry, hardware and the five-slice test board |
@@ -1389,6 +1420,8 @@ The Qt-independent test commands are `python -m unittest discover -s tests/contr
 | test_guide_sorting.py | Header clicks, numeric ordering, selection and editing, missing errors, fractional display, CSV and identical fit results after sorting |
 | test_editor.py | Qt interaction, selection, history, display and viewport stability with pointer readings in all four unit formats |
 | test_geometry_edits.py, test_units.py | Geometry operations and ruler formatting without Qt |
+| test_interpolation.py (controllers and integration) | Per-curve tangent settings, method selection, ghost matching, station reconciliation, local deletion fits and drag history |
+| test_longitudinal_clearance.py | Folded sections, nonnegative Top widths and angular controls |
 | test_application.py | Transactions, undo, rollback, scaling, hardware, ghost isolation and file lifecycle |
 | test_architecture.py | Dependency direction, cycle detection and headless launch |
 | test_engine.py | Feature identities, projections, subdivisions and snapshot associations |
@@ -1402,7 +1435,7 @@ The Qt-independent test commands are `python -m unittest discover -s tests/contr
 ### Release verification procedure
 
 1. Open both supplied examples and confirm that their standard geometries agree. Compare the native and plain behaviour of styles and IDs.
-2. Exercise an optional Top and Side projection separately. Edit a manual tangent, switch ownership twice and check the retained shape.
+2. Edit a Top Rail handle, switch editing off and check the right-click menu shows manual for Top and automatic for Side. Recalculate, verify the manual handles survive, then reset the Top curve to automatic and undo.
 3. Insert and remove a slice, a projection knot and a longitudinal feature separately. Undo each operation. Inspect the passive controls of adjoining spans.
 4. Save, reopen, save again and compare native model data. Import the standard section independently. Inspect planes, section order, tangents, omitted roots, hardware and summary fields.
 5. Compare hardware at fixed Y and fixed rail offset. Change only the side toe and check that the centre group's geometry and all board curves stay unchanged.
@@ -1485,7 +1518,7 @@ Canvas is the thin Qt entry point. Camera methods delegate to camera.py. Picking
 | `Canvas.nearby(self, pos)` | Return nearby (key, part, pixel position) hits ordered by pointer distance. |
 | `Canvas.hit(self, pos)` | Return the nearest selectable part or None over empty space. |
 | `Canvas.insertion_actions(self, menu, pos)` | Populate insertion commands using the view and position of the click. |
-| `Canvas.tangent_actions(self, menu, pos, hits)` | Offer resets for editable handles and locked markers without making them draggable. |
+| `Canvas.tangent_actions(self, menu, pos, hits)` | Offer automatic and manual tangents for each nearby optional projection. |
 | `Canvas.choose_point(self, pos, hits, numeric)` | Let the user disambiguate overlapping parts before editing or entering values. |
 | `Canvas.pick(self, key, part, numeric)` | Select a part and optionally transfer focus to its numeric field. |
 | `Canvas.keyPressEvent(self, event)` | Handle slice copy/paste and constrained nudges in the focused view. |
@@ -1620,14 +1653,14 @@ Canvas is the thin Qt entry point. Camera methods delegate to camera.py. Picking
 
 | Symbol | Responsibility |
 |---|---|
-| `wrappers(b)` | Collect numbered Shape3D box wrappers in document order. |
+| `wrappers(b, prefix="Box_")` | Collect numbered Shape3D wrappers in document order. |
 | `read_boxes(board, b)` | Recognise bottom-mounted style 3 groups. |
 | `put(e, k, v)` | Create or update one XML child field. |
 | `project(board, f, w)` | Refresh placement and dimensions while retaining unrelated imported settings. |
 | `equivalent(f, g)` | Ignore native IDs and numerical noise from cm conversion. |
 | `write_boxes(board, b, original, same_geometry)` | Reuse unedited groups and preserve opaque fittings through renumbering. |
 | `store(model, boxes)` | Store inputs once per group. |
-| `restore(model, standard)` | Reconnect native identities to the current standard XML slots after deletions. |
+| `restore(model, standard, modern_slots)` | Reconnect native identities and recover legacy hardware omitted by older snapshots. |
 
 ### Module fin dialog
 
@@ -1809,11 +1842,10 @@ The refinement thresholds control sampling. They do not bound total intersection
 | `Board.section_at(self, x)` | Return a detached read-only preview at projected X in mm. |
 | `Board.samples(self, name, view)` | Project each section anchor into an X/Y or X/Z sample in section order. |
 | `Board.reference_projection(self, name, view)` | Reconcile slice ordinates with existing knots only on a real edit. |
-| `Board.calculate_tangents(self, pts, view)` | Calculate only automatic handles on the supplied longitudinal knots. |
-| `Board.refresh_locked(self, name, view)` | Rebuild a slice-driven projection and restore manual tangents by X. |
-| `Board.reset_tangents(self, points, view, index)` | Use this projection's own knot spacing and leave unrelated points alone. |
-| `Board.set_tangent_auto(self, view, name, index=None, automatic=True)` | Change one point or reset the entire projection, including locked projections. |
-| `Board.refresh_dependents(self, view)` | Refresh all slice-driven curves after a reference changes in this view. |
+| `Board.calculate_tangents(self, pts, view)` | Initialise reference handles on the supplied longitudinal knots. |
+| `Board.refresh_locked(self, name, view)` | Reconcile a slice-driven projection with its stations and preserve manual vectors. |
+| `Board.set_tangent_auto(self, view, name, automatic=True, *, defer=False)` | Freeze a projection or reset it with Original. The controller defers reset to use the selected method. |
+| `Board.refresh_dependents(self, view)` | Refresh locked automatic curves after a reference changes in this view. |
 | `Board.editable_curve(self, name, view)` | Return a writable projection or reject an edit to a locked projection. |
 | `Board.sync(self, name, view)` | Sample an editable projection at every section and update its owned axis. |
 | `Board.can_toggle(self, name, view)` | Check whether the user can transfer control of this axis to or from slices. |
@@ -1854,11 +1886,10 @@ The refinement thresholds control sampling. They do not bound total intersection
 |---|---|
 | `samples(board, name, view)` | Project each section anchor into an X/Y or X/Z sample in section order. |
 | `reference_projection(board, name, view)` | Reconcile slice ordinates with existing knots only on a real edit. |
-| `calculate_tangents(board, pts, view)` | Calculate only automatic handles on the supplied longitudinal knots. |
-| `refresh_locked(board, name, view)` | Rebuild a slice-driven projection and restore manual tangents by X. |
-| `reset_tangents(board, points, view, index)` | Use this projection's own knot spacing and leave unrelated points alone. |
-| `set_tangent_auto(board, view, name, index=None, automatic=True)` | Change one point or reset the entire projection, including locked projections. |
-| `refresh_dependents(board, view)` | Refresh all slice-driven curves after a reference changes in this view. |
+| `calculate_tangents(board, pts, view)` | Initialise reference handles on the supplied longitudinal knots. |
+| `refresh_locked(board, name, view)` | Reconcile a slice-driven projection with its stations and preserve manual vectors. |
+| `set_tangent_auto(board, view, name, automatic, *, defer=False)` | Change tangent ownership for one whole projection. |
+| `refresh_dependents(board, view)` | Refresh locked automatic curves after a reference changes in this view. |
 | `sync(board, name, view)` | Sample an editable projection at every section and update its owned axis. |
 
 ### Module scale dialog
@@ -1876,7 +1907,7 @@ The refinement thresholds control sampling. They do not bound total intersection
 | Symbol | Responsibility |
 |---|---|
 | `digest(node)` | Compute a canonical XML digest for detecting changes across saves. |
-| `write_point(parent, p)` | Store anchor and handle components in the snapshot's native mm coordinates. |
+| `write_point(parent, p, automatic=False)` | Store anchor and handle components in mm and a compatibility copy of the projection setting. |
 | `read_point(e, *, longitudinal=False)` | Read an anchor, relative handles and passive subdivision state in mm. |
 | `snapshot(board, styles)` | Store only the projections that exist in the geometry engine. |
 | `validate_spans(points)` | Each passive subspan must carry the two controls used for drawing. |

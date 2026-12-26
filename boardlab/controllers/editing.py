@@ -5,6 +5,7 @@ from copy import deepcopy
 
 from boardlab.controllers.events import Change
 from boardlab.controllers.history import History, Snapshot
+from boardlab.controllers.interpolation import preview
 from boardlab.controllers.selection import SelectionController
 from boardlab.model.board import Board
 from boardlab.model.constraints import slice_mode
@@ -84,6 +85,12 @@ class EditingController:
             chain, i = old.board.chain(*key)
             base = chain[i]
         self.board.change(key, part, target, baseline=base)
+        view, name, _ = key
+        if old and part in ("incoming", "outgoing") and self.board.can_toggle(name, view):
+            previous = old.board.projection(name, view)
+            current = self.board.projection(name, view)
+            if current.curve == previous.curve:
+                current.tangent_auto = previous.tangent_auto
 
     def update_drag(self, part: str, target: complex) -> None:
         old = self.history.pending
@@ -91,6 +98,7 @@ class EditingController:
             raise RuntimeError("No active drag")
         try:
             self._move_part(part, target, old)
+            preview(self.board)
         except Exception:
             self.history.cancel_drag()
             raise
@@ -109,10 +117,10 @@ class EditingController:
     def set_tangent_mode(self, mode: str) -> None:
         self.apply(lambda: self.board.change(self.current.key, "mode", mode))
 
-    def auto_tangents(
-        self, view: str, name: str, index: int | None = None, automatic: bool = True
-    ) -> None:
-        self.apply(lambda: self.board.set_tangent_auto(view, name, index, automatic), view=view)
+    def auto_tangents(self, view: str, name: str, automatic: bool = True) -> None:
+        self.apply(
+            lambda: self.board.set_tangent_auto(view, name, automatic, defer=True), view=view
+        )
 
     def commit_field(self, part: str, axis: int, text: str) -> None:
         """Preserve unrounded coordinates when accepting a rounded display field."""

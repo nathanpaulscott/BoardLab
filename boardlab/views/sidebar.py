@@ -110,13 +110,6 @@ def build(window, body):
     )
     window.mode.textActivated.connect(lambda m: window.run_edit(window.editing.set_tangent_mode, m))
     col.addWidget(window.mode)
-    window.auto_tangents = QCheckBox("Automatic tangents")
-    window.auto_tangents.setToolTip(
-        "Follow the Apex or stringers. Editing a handle or tangent type "
-        "makes both handles manual for this point."
-    )
-    window.auto_tangents.clicked.connect(window.change_tangent_ownership)
-    col.addWidget(window.auto_tangents)
     row = QHBoxLayout()
     window.add = button("+ Guide point", window.new_anchor)
     window.delete = button("Remove point", window.remove_anchor)
@@ -179,11 +172,12 @@ def rebuild(window):
             else:
                 cb.setChecked(v in b.longitudinal[n].editable)
                 cb.setEnabled(b.can_toggle(n, v))
-                cb.setToolTip(
-                    "Checked means this view controls "
-                    + AXES[v][1]
-                    + " in every slice. Untick for slice control. Manual tangents stay attached to their points."
-                )
+                if cb.isEnabled():
+                    cb.setToolTip(
+                        f"Checked means this view controls {AXES[v][1]} in every slice. "
+                        "Untick for slice control. Right-click the curve to set automatic "
+                        "or manual tangents for this view."
+                    )
                 cb.clicked.connect(lambda on, name=n, view=v: window.toggle(name, view, on))
             window.matrix.addWidget(cb, i, j, Qt.AlignCenter)
     for v in (TOP, SIDE):
@@ -212,9 +206,6 @@ def refresh(window):
     inactive = window.inactive_selection()
     fixed = slice_mode(v, n)
     window.mode.setEnabled(window.part is not None and not inactive and not fixed)
-    optional = window.part is not None and window.board.can_toggle(n, v)
-    window.auto_tangents.setVisible(optional)
-    window.auto_tangents.setEnabled(optional and not inactive)
     window.selector.setPlaceholderText(
         f"{v}   /   {n}   /   {k + 1}   (locked)" if inactive else "Select a control point"
     )
@@ -232,8 +223,6 @@ def refresh(window):
         return
     pts, i = window.selected_geometry()
     a = pts[i]
-    if a.mode == "Passive":
-        window.auto_tangents.setEnabled(False)
     locks = (True, True) if inactive else window.board.locks(*window.key)
     if inactive:
         detail = "Guide locked"
@@ -262,6 +251,5 @@ def refresh(window):
         )
     window.mode.model().item(MODES.index("Passive")).setEnabled(0 < i < len(pts) - 1)
     window.mode.setCurrentText(fixed or a.mode)
-    window.auto_tangents.setChecked(optional and a.tangent_auto)
     window.add.setEnabled(v != SECTION and not inactive)
     window.delete.setEnabled(window.board.can_remove(*window.key))

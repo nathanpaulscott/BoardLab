@@ -12,7 +12,7 @@ from xml.etree import ElementTree as ET
 
 from boardlab import __version__
 from boardlab.io import fin_exchange, guide_points
-from boardlab.io.shape3d import export_shape, parse, read_shape, xml
+from boardlab.io.shape3d import export_shape, parse, read_shape, remember_geometry, xml
 from boardlab.model.bezier import ControlPoint, LongitudinalPoint, passive_runs
 from boardlab.model.board import Board
 from boardlab.model.entities import APEX, BASE, DECK, MODES, SIDE, TOP
@@ -27,9 +27,10 @@ def digest(node):
     return sha256(text.encode()).hexdigest()
 
 
-def write_point(parent, p):
+def write_point(parent, p, automatic=False):
     """Store anchor and handle components in the snapshot's native mm coordinates."""
-    attrs = dict(mode=p.mode, auto=str(int(p.tangent_auto)))
+    # Schema 3 readers require this compatibility copy on every point.
+    attrs = dict(mode=p.mode, auto=str(int(automatic)))
     if isinstance(p, LongitudinalPoint):
         attrs["preserveOnSliceDeletion"] = str(int(p.preserveOnSliceDeletion))
     if p.passive_u is not None:
@@ -58,7 +59,6 @@ def read_point(e, *, longitudinal=False):
     fields = dict(
         **vectors,
         mode=a["mode"],
-        tangent_auto=a["auto"] == "1",
         passive_u=float(a["u"]) if "u" in a else None,
     )
     flag = a.get("preserveOnSliceDeletion")
@@ -86,9 +86,10 @@ def snapshot(board, styles):
                 "Projection",
                 view=view,
                 editable="true" if projection.editable else "false",
+                auto=str(int(projection.tangent_auto)),
             )
             for point in projection.curve:
-                write_point(row, point)
+                write_point(row, point, projection.tangent_auto)
     sections = ET.SubElement(model, "Slices")
     for s in board.slices:
         row = ET.SubElement(sections, "Slice", x=repr(float(s.x)))
@@ -151,7 +152,14 @@ def unpack(model):
             points = [read_point(p, longitudinal=True) for p in row.findall("Point")]
             check_positions([p.p.real for p in points], board.length)
             validate_spans(points)
-            feature.define(view, points, editable)
+            if "auto" in row.attrib:
+                automatic = {"1": True, "0": False}[row.attrib["auto"]]
+            else:
+                # For older native projects never overwrite a single manual arm.
+                automatic = all(p.get("auto") == "1" for p in row.findall("Point"))
+            feature.define(
+                view, points, editable, tangent_auto=automatic and board.can_toggle(feature.name, view)
+            )
         if set(feature.projections) != {v for v in (TOP, SIDE) if feature.supports(v)}:
             raise ValueError("Missing projection")
     for row in model.findall("Slices/Slice"):
@@ -246,8 +254,11 @@ def load_s3dx(raw, standard_only=False):
         elif ext.get("modelHash") == digest(model):
             try:
                 board, styles = unpack(model)
-                board.fin_boxes = fin_exchange.restore(model, basic.fin_boxes)
+                board.fin_boxes = fin_exchange.restore(
+                    model, basic.fin_boxes, len(fin_exchange.wrappers(standard))
+                )
                 board.source = source
+                remember_geometry(board)
                 return board, styles, None
             except (KeyError, TypeError, ValueError, IndexError, OverflowError):
                 pass

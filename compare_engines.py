@@ -76,7 +76,6 @@ def exercise(path, cad):
                 "outgoing",
                 "mode",
                 "direction",
-                "tangent_auto",
                 "passive_u",
                 "split_incoming",
                 "split_outgoing",
