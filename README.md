@@ -1,4 +1,4 @@
-# BoardLab 0.82
+# BoardLab 0.83
 
 BoardLab is a Python CAD application for designing and editing symmetric surfboards. It represents a board as longitudinal cubic Bézier curves and transverse design sections, with one half of each section reflected about the stringer plane. The PySide6 desktop editor and the headless Python API share the same geometry model and editing controllers.
 
@@ -598,7 +598,7 @@ Both save formats include standard Shape3D boxes. BoardLab also saves the editab
 
 Each group has a longitudinal position X, a lateral reference and a toe setting. Rail-relative positions follow outline changes. Stringer-relative positions retain their Y offsets. The reference dot identifies the positioning datum, which is offset from the footprint centre. The dashed axes show orientation.
 
-**Toe convention matters.** BoardLab 0.82 uses a projected measurement length. The Shape3D manual uses a length along the tilted fin. For an exact comparison enter the angle or the projected convergence distance. See [Fin geometry and XML](#fin-geometry-and-xml).
+**Toe convention matters.** BoardLab 0.83 uses a projected measurement length. The Shape3D manual uses a length along the tilted fin. For an exact comparison enter the angle or the projected convergence distance. See [Fin geometry and XML](#fin-geometry-and-xml).
 
 Hardware is edited through the dialog. The drawn slot is indicative. There is no editable fin foil, cant angle, routed pocket or interference analysis. Hiding the drawings leaves the hardware in the project.
 
@@ -907,7 +907,7 @@ The standard `Board` and native `BoardLab` elements are siblings. The former sup
 Shape3d_design
   Board
     Indexed longitudinal definitions, numbered transverse sections, hardware and metadata
-  BoardLab  version="0.82"  schema="3"  boardHash=…  modelHash=…
+  BoardLab  version="0.83"  schema="3"  boardHash=…  modelHash=…
     Model  units="mm"  length=…
       LongitudinalCurves
         LongitudinalCurve  id=…  name=…
@@ -1124,7 +1124,7 @@ For ordinary spans the writer adds relative vectors to their anchors. An absent 
 
 The standard adapter compares the model with a fresh reading of its retained source. It does not require a persistent edit log. An unchanged chain can be reused even when a different chain changed. Rebuilding a chain replaces its Bézier block, so arbitrary extra fields inside that block may disappear. Legacy relative heights are exported as absolute geometry on a rebuild. Both indexed definition counters `nbcdTop` and `nbcdSide` are kept at least three times the feature count on rebuild. They are not reliable counts of the visible curves.
 
-**Summary units deserve special attention.** Length, LengthDev, Width, Thickness, Tail_rocker and Nose_rocker are model mm divided by 10. SurfaceProj is mm² divided by 100. The v0.82 writer sets Volume to mm³ divided by **100,000**. A 39 L board therefore writes 390 in that field. This records the implementation's scaling, not a verified universal Shape3D unit. Check a known board in Shape3D before changing the conversion. In the Step-Up example the original field reads 391.821, consistent with 39.1821 L under this interpretation. BoardLab independently calculates about 39.226 L from the imported sections. A resave of untouched geometry can retain the original summary.
+**Summary units deserve special attention.** Length, LengthDev, Width, Thickness, Tail_rocker and Nose_rocker are model mm divided by 10. SurfaceProj is mm² divided by 100. The v0.83 writer sets Volume to mm³ divided by **100,000**. A 39 L board therefore writes 390 in that field. This records the implementation's scaling, not a verified universal Shape3D unit. Check a known board in Shape3D before changing the conversion. In the Step-Up example the original field reads 391.821, consistent with 39.1821 L under this interpretation. BoardLab independently calculates about 39.226 L from the imported sections. A resave of untouched geometry can retain the original summary.
 
 [Back to contents](#contents)
 
@@ -1154,7 +1154,7 @@ The side pair therefore points inward about 2.687°. The crossing lies at X ≈ 
 
 ### Toe, surface tilt and cant
 
-The [Shape3D X manual, plug positioning](https://www.shape3d.com/Support/User_Manual_V9.htm#:~:text=The%20tilt%20angle%20can%20also) uses **toe = fin length × sin θ** and the projected axis-distance relationship **Y / convergence = tan θ**. The v0.82 FinDialog instead uses **toe = measurement length × tan θ**. The two toe readings are about 4.7633 and 4.7685 mm for the example. They agree at typical fractional-inch display precision. The mathematical distinction is whether the specified run follows the angled line or its X projection. For comparison use θ or convergence. Do not silently reinterpret saved angles.
+The [Shape3D X manual, plug positioning](https://www.shape3d.com/Support/User_Manual_V9.htm#:~:text=The%20tilt%20angle%20can%20also) uses **toe = fin length × sin θ** and the projected axis-distance relationship **Y / convergence = tan θ**. The v0.83 FinDialog instead uses **toe = measurement length × tan θ**. The two toe readings are about 4.7633 and 4.7685 mm for the example. They agree at typical fractional-inch display precision. The mathematical distinction is whether the specified run follows the angled line or its X projection. For comparison use θ or convergence. Do not silently reinterpret saved angles.
 
 Hardware cant belongs to the handed fitting in the current design. There is no numeric cant field. The two surface angles describe how the box follows the underside. A centre box with zero hardware cant can still pitch with the rocker. For generated placement, BoardLab samples the lowest section intersection at the reference and centre. It estimates gradients at the centre using ±1 mm probes, shortened to at most one sixteenth of the smaller box dimension for miniature boxes. Ox uses the negative arctangent of the lateral gradient and Oy the arctangent of the longitudinal gradient. These signs and the centre transform describe the adapter, pending direct verification in Shape3D.
 
@@ -1452,7 +1452,7 @@ The Qt-independent test commands are `python -m unittest discover -s tests/contr
 
 ### Comparing implementations
 
-Run the following from the v0.82 directory with the original v0.63 source extracted to a separate directory. Use a trusted local source tree. The two implementations run in separate Python processes.
+Run the following from the v0.83 directory with the original v0.63 source extracted to a separate directory. Use a trusted local source tree. The two implementations run in separate Python processes.
 
 ```cmd
 python compare_engines.py ../BoardLab_v0.63 --demo examples/BoardLab_demo_plain.s3dx --cad
@@ -1969,7 +1969,7 @@ The following official references explain operations in Shape3D. Use the named s
 | Fittings and positioning | [Distance to convergence point](https://www.shape3d.com/Support/User_Manual_V9.htm#:~:text=Distance%20to%20convergence%20point) | Compare reference location, rail attachment, angle and toe conventions |
 | Feature vocabulary | [Shape3D X Design](https://shape3d.com/Products/Design.aspx) | Check which features belong to the reference application. A Shape3D feature is not automatically available in BoardLab |
 
-For BoardLab behaviour, the source and tests in this archive take precedence. For XML meanings outside the implemented subset, keep an original readable example and test a single change at a time. The file field tables describe the v0.82 adapter. They do not constitute a complete vendor specification.
+For BoardLab behaviour, the source and tests in this archive take precedence. For XML meanings outside the implemented subset, keep an original readable example and test a single change at a time. The file field tables describe the v0.83 adapter. They do not constitute a complete vendor specification.
 
 ### Selected milestones
 
@@ -1982,6 +1982,7 @@ For BoardLab behaviour, the source and tests in this archive take precedence. Fo
 | 0.27 | Straight and bottom-stringer X measurement |
 | 0.53 | Simplified standard output omits redundant root and reference blocks |
 | 0.54 | Centre and mirrored fin groups, linked toe controls, Top rendering and persistence |
+| 0.83 | Automatic or manual tangents per Top and Side curve, three interpolation methods with Superset solver as the desktop default, and support for legacy Shape3D fin boxes |
 | 0.82 | Independent Show Upper and Show Lower controls for Slice guide crosses |
 | 0.81 | Per-slice Upper and Lower measurements, multi-slice CSV and native storage, exact endpoint snaps that release on inward drag |
 | 0.80 | Slice CSV uses X in row units, with nearest-station matching and substitution feedback |
