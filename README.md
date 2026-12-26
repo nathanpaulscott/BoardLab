@@ -1,76 +1,70 @@
 # BoardLab 0.82
 
-**User manual, engineering reference and file format guide**
+BoardLab is a Python CAD application for modelling symmetric surfboards. It represents a board as longitudinal cubic Bézier curves and transverse design sections, with one half of each section reflected about the stringer plane. The PySide6 editor and the headless Python API share the same geometry model and editing controllers. BoardLab reads and writes unencrypted Shape3D S3DX files, stores additional editing state in a native XML extension and exports FreeCAD FCStd documents.
 
-BoardLab is a desktop editor for symmetric surfboards. It builds the board from longitudinal curves and transverse design slices. You can inspect the result in three views, exchange editable geometry with Shape3D and generate FreeCAD documents.
-
-**Start here.** To design a board, begin with [First session](#first-session). To understand why a point moves, read [Who controls a coordinate](#who-controls-a-coordinate). To trace a file through the program, jump to [Shape3D exchange](#shape3d-exchange). For a function or XML name, search this file with Ctrl+F. In VS Code use Ctrl+Shift+V to preview Markdown or Ctrl+K then V for a preview beside the source. The Outline pane lists the headings.
-
-Version 0.82 adds independent **Show Upper** and **Show Lower** controls for [Slice measurements](#measured-guides-and-fitting). The [source map](#source-map) and [verification chapter](#verification-and-maintenance) cover the implementation and tests. The last chapter records changes and open questions.
+The model uses millimetres. X is projected distance from the tail towards the nose, Y is lateral distance from the stringer and Z is height. Top (XY), Side (XZ) and Slice (YZ) are views of one design. An editable longitudinal projection determines the corresponding coordinate on every design slice. Where the slice owns that coordinate, the longitudinal projection is derived from the section data.
 
 ## Contents
 
-1. [First session](#first-session)
-2. [Working in the editor](#working-in-the-editor) · [Measured guides](#measured-guides-and-fitting) · [Image underlays](#image-underlays)
-3. [Who controls a coordinate](#who-controls-a-coordinate)
-4. [Adding and removing geometry](#adding-and-removing-geometry)
-5. [Inspecting the shape](#inspecting-the-shape)
+1. [Model and runtime](#model-and-runtime)
+2. [Editor controls and state](#editor-controls-and-state) · [Selection](#selection-and-navigation) · [Measured guides](#measured-guides-and-fitting) · [Fitting rules](#fitting-rules) · [Image underlays](#image-underlays)
+3. [Coordinate ownership](#coordinate-ownership) · [Projection transitions](#projection-ownership-transitions) · [Tangent invariants](#tangent-ownership-invariants)
+4. [Topology operations](#topology-operations)
+5. [Geometric analysis](#geometric-analysis)
 6. [Fin boxes](#fin-boxes)
-7. [Exporting and checking a board](#exporting-and-checking-a-board)
-8. [Architecture and terminology](#architecture-and-terminology)
+7. [Export representations](#export-representations)
+8. [Architecture and terminology](#architecture-and-terminology) · [Headless API](#headless-application-api) · [Rail edit](#rail-edit-through-the-model-api)
 9. [Geometry engine](#geometry-engine)
 10. [Rulers and measurements](#rulers-and-measurements)
 11. [Native project format](#native-project-format)
-12. [Shape3D exchange](#shape3d-exchange)
+12. [Shape3D exchange](#shape3d-exchange) · [Control codes](#tangent-and-control-codes) · [XML write policy](#standard-xml-write-policy)
 13. [Fin geometry and XML](#fin-geometry-and-xml)
-14. [FreeCAD and surface construction](#freecad-and-surface-construction)
-15. [Source map](#source-map)
+14. [FreeCAD and surface construction](#freecad-and-surface-construction) · [Export example](#headless-export-example)
+15. [Source map](#source-map) · [Controller and view lifecycle](#controller-and-view-lifecycle) · [Fitting algorithm](#fitting-algorithm) · [Fitting without Qt](#fitting-without-qt)
 16. [Troubleshooting](#troubleshooting)
 17. [Verification and maintenance](#verification-and-maintenance)
 18. [Code index](#code-index)
 19. [References and release notes](#references-and-release-notes)
 
-**Quick lookups**
+## Model and runtime
 
-[Fitting rules](#fitting-rules) · [Solver internals](#how-fitting-works) · [Mouse and keyboard](#selection-and-navigation) · [Tangent modes](#constraints-and-direction) · [Why a point has split handles](#why-a-point-has-two-sets-of-handles) · [Point XML attributes](#point-attributes) · [Rail walkthrough](#trace-a-rail-point-through-a-real-file) · [Tangent codes](#tangent-and-control-codes) · [Save behaviour](#what-saving-actually-changes) · [Step-Up fin example](#worked-step-up-example) · [Box fields](#standard-box-dictionary) · [Solid construction](#from-a-section-to-a-solid)
+### Geometric representation
 
-## First session
+| Entity | Definition | Consequence |
+|---|---|---|
+| Longitudinal feature | A named curve such as Rail, with one corresponding anchor on each design slice | Top and Side projections can have different knot counts and X positions |
+| Design slice | A stored transverse half-perimeter at a fixed projected X, ordered from Stringer top to Stringer bottom | Anchor positions locate features. Transverse handle vectors determine the shape between them |
+| Intermediate section | A section evaluated at an X between design slices | Longitudinal curves supply anchor positions. The [interpolation algorithm](#interpolating-an-intermediate-slice) derives transverse handles |
+| Calculated envelope | An extremum of the evaluated cross-section | The named Apex can lie inside the maximum half-width. The lowest point can lie off the bottom stringer |
+| Measured guide | A physical coordinate pair used for comparison or fitting | Entering a measurement leaves the board geometry unchanged. Applying a fit replaces the working geometry in one undoable edit |
 
-### What you are editing
+For a feature at station `x`, the two projections supply `(x, Y(x))` and `(x, Z(x))`. The corresponding Slice anchor is `(Y(x), Z(x))`. Identical anchor coordinates can produce different rail profiles, areas and volumes because the transverse handles are independent geometric data.
 
-Imagine cutting a board across its width at the midpoint. The resulting perimeter is a **transverse curve**. Now follow one named point on that perimeter, such as Rail, from tail to nose. That path is a **longitudinal curve**. Looking down gives its Top projection. Looking from the side gives its Side projection. At a given X these projections give the lateral position Y and height Z of the same physical point.
+### Runtime dependencies and entry points
 
-A saved slice tells BoardLab more than where these paths meet. Its handles describe how the skin bends *between* named points. Two boards can have identical outlines, rockers and even Rail coordinates while having quite different rail shapes. To see that difference, examine Slice.
-
-| Question | Where to look |
+| Component | Dependencies and entry point |
 |---|---|
-| How wide is the board at this X? | Top, compare Apex with Outline |
-| What is the rocker doing? | Side, Stringer bottom |
-| Is the lowest point off the stringer? | Side, compare Profile Bottom with Stringer bottom, then scan the section |
-| Can I change the tuck without moving the Apex? | Slice, edit Rail or the nearby handles and check ownership |
-| Why did my ruler reading change? | Preferences and the bottom stringer, then [Rulers and measurements](#rulers-and-measurements) |
-| Where is the source of a saved coordinate? | [Native project format](#native-project-format) and [Shape3D exchange](#shape3d-exchange) |
-| Which function do I change? | [Source map](#source-map) and [Code index](#code-index) |
+| Desktop editor | `main.py` creates the Qt application and editor. `editor.py` is the compatibility entry point. Desktop settings use `QSettings("BoardLab", "BoardLab")` |
+| Headless session | `boardlab.application.BoardLabApplication` owns the document, controllers and workspace. Core operations such as open, scale and undo run with the Python standard library |
+| Desktop and numerical fitting | `requirements.txt` specifies PySide6 Essentials ≥6.10 and <7, NumPy ≥1.24 and SciPy ≥1.11 |
+| FreeCAD export | `requirements-cad.txt` adds the OpenCascade Python bindings through `cadquery-ocp-novtk`. Export constructs FCStd data directly without launching FreeCAD |
+| Development checks | `requirements-dev.txt` includes the desktop requirements, Ruff and mypy. Static analysis targets Python 3.10. Recommended runtime versions are Python 3.12–3.14 |
 
-### Run on Windows
+The repository root is the working directory for the commands and code examples. In the Windows CMD examples, `python` denotes the interpreter in the configured environment.
 
-Extract the entire archive. Open the BoardLab folder in VS Code and activate your Python environment. Python 3.12 to 3.14 is recommended. Keep the entire boardlab directory together, including boardlab/io/blank.xml. Extract into a fresh directory to avoid mixing old and new imports.
-
-```powershell
-python -m pip install -r requirements.txt
-python -m pip install -r requirements-cad.txt
+```cmd
 python main.py
 ```
 
-NumPy and SciPy are required for measured guides and fitting. The dependencies are unchanged from v0.75. The previous command `python editor.py` also works. The second install is only needed for FreeCAD export. If the environment already runs the older Shape3D exporter with NumPy, SciPy and OCP, try that environment first. Avoid installing both OCP variants together. FreeCAD itself can remain closed during export.
+### Initial state and resources
 
-### First board in five minutes
+| Resource | Role |
+|---|---|
+| `examples/NFB-v4.s3dx` | Source for startup and Reset. Each creates an untitled working copy with seven design slices, projected length 1,839.76 mm and calculated volume approximately 38.39 L |
+| `boardlab/io/blank.xml` | Standard XML template for boards without retained source XML |
+| `examples/BoardLab_demo.s3dx` and `examples/BoardLab_demo_plain.s3dx` | Paired native and standard examples. Both contain the same standard Board data. The native file also records the orange 2.5 pt Rail style and a manual tangent on an inactive projection |
 
-1. Start the editor. Startup and Reset load a fresh, untitled copy of `examples/NFB-v4.s3dx`. Keep this file with the application. The board has seven design slices, a projected length of 1,839.76 mm (about 6′ 0 7/16″) and a calculated volume of 38.39 L. The first Save prompts for a destination. A stringer ruler shows different readings.
-2. Select Slice 4. In Slice select Rail. Move the anchor or one handle. Watch the corresponding projections change. Use Ctrl+Z to undo and Ctrl+Y to redo.
-3. Enable Top for Rail. Drag the same Slice anchor diagonally. Its height can change, but its lateral position now comes from Top. Move the Rail knot in Top and inspect the section again.
-4. Shift-click in Top, then move towards the nose. Observe the interpolated sections. Press Esc to return to the design slice.
-5. Save a new S3DX copy. Reopen it with Ctrl+O. Confirm the selection of editable projections, the curve shape and any changes to tangent settings. Export a separate plain copy only when testing interoperability.
+`BoardLabApplication()` loads the startup board and selects the middle slice. Direct construction of `Board()` creates the separate [model template](#template-and-model-assumptions). The two initial geometries differ.
 
 ### File commands
 
@@ -84,24 +78,26 @@ NumPy and SciPy are required for measured guides and fitting. The dependencies a
 | Export FreeCAD | File menu | Writes a separate FCStd document |
 | Preferences | Ctrl+, | Changes local display and measurement settings |
 
-**Preserve an original.** Use Save As after a plain import or recovery. A successful visual comparison cannot tell you whether native IDs, passive controls, manual tangent ownership and styles survived.
+### Document state and persistence
 
-### What a project retains
+| State | Storage and restoration |
+|---|---|
+| Interoperable geometry | The standard `Board` element contains the Shape3D representation. Standard import ignores the native extension |
+| Native editing state | The sibling `BoardLab` element uses schema 3. Its model includes feature IDs, slices, projections, permissions, relative handles, tangent ownership, hardware, measured guides and curve styles |
+| Document path | Startup, Reset, plain import and recovery produce a document without a native save destination. The first Save requests one |
+| Session state | Preferences, history, visibility, clipboard contents and comparison geometry remain outside the native model |
 
-- **Ctrl+O** opens unencrypted standard Shape3D and BoardLab S3DX files.
-- **Ctrl+S** saves one .s3dx. Opening a plain or recovered file prompts for a destination on first save. **Ctrl+Shift+S** saves a copy.
-- **Ctrl+I** imports only the standard geometry, ignoring the snapshot. **Ctrl+E** exports a plain copy with no BoardLab extension.
-- The standard Board element carries Shape3D geometry. A sibling BoardLab element with version="0.82" and schema="3" contains the full editable model in XML. It records fin box groups, slices, active and inactive projections, edit permissions, control points, relative handles, tangent settings and per-curve widths and colours. Coordinates are in mm. Styles from an opened snapshot apply to that document. Global preferences, undo history, visibility and clipboard stay outside the file.
-- A change to the standard Board section, including a metadata edit, can invalidate the snapshot. BoardLab then warns you and opens the standard geometry. Scene changes alone do not invalidate it. Each save verifies the snapshot and replaces the previous one.
-- For a quick Lite test open examples/BoardLab_demo.s3dx in Shape3D. Compare it with examples/BoardLab_demo_plain.s3dx. Both have identical standard Board data. The first also stores a 2.5 pt orange Rail and a manual tangent in an inactive guide. Check those in BoardLab. Keep the BoardLab original when using Lite for viewing. Encrypted geometry cannot be opened.
+A metadata or geometry change inside `Board` can invalidate the native snapshot. Scene changes outside that element leave the board digest unchanged. A rejected snapshot produces a warning and a standard-geometry import. Visual agreement alone cannot establish preservation of IDs, passive controls, tangent ownership or styles. See [validation and recovery](#validation-recovery-and-disk-writes).
 
 [Back to contents](#contents)
 
-## Working in the editor
+## Editor controls and state
 
 ### Measured guides and fitting
 
-Open **Guides…**. For a bottom rocker, use **Side**, select **Stringer bottom**, and leave **X along stringer** off for measurements taken horizontally on a bench. The headings show the current set’s units, initially the board units. Top and Side each have a **Show** checkbox. In Slice, use **Show Upper** and **Show Lower** independently to display either surface, both or neither. These settings apply across design slices for the current document. Hidden crosses cannot be picked or moved on the canvas. The table, CSV export and **Fit both** still use the measurements. Toggle visibility during a preview to inspect the curve without losing the proposed fit. Ordinary crosses are yellow in Top, Side and Slice Upper, and orange in Slice Lower. The Slice selector uses these same colours. They stay visible after you close the window. Open Guides and check **Edit points** to place, drag or nudge crosses.
+**Guides…** manages measurement sets, curve residuals and fit previews. Table headers use the active set’s units, initially the board units. **Show** controls visibility separately in Top and Side. **Show Upper** and **Show Lower** apply across the document’s design slices. Hidden measurements remain available to the table, CSV export and fitting. Visibility changes preserve a pending preview.
+
+Ordinary crosses are yellow in Top, Side and Slice Upper, and orange in Slice Lower. The Slice selector uses the same colours. Visible crosses remain on the canvas after the dialog closes. **Edit points** enables canvas placement, dragging and keyboard nudging.
 
 | Tab | Columns | What the fitter uses |
 |---|---|---|
@@ -109,17 +105,24 @@ Open **Guides…**. For a bottom rocker, use **Side**, select **Stringer bottom*
 | Side | X, Z | Separate sets of heights for Stringer bottom and Stringer top |
 | Slice | Y, Z | One Upper set and one Lower set per design slice. Select the design slice to fit. The two surfaces meet at its single Apex |
 
-Selecting a new slice shows empty tables until you enter measurements. Return to any measured slice to restore its rows and crosses. **Fit both** uses only that slice’s Upper and Lower sets. Only Top Apex and the two Side stringers are available for longitudinal fitting.
+**Set identity.** The Top set belongs to Apex. Side has independent Stringer bottom and Stringer top sets. Each design slice has its own Upper and Lower sets. **Fit both** combines only the current slice’s two surfaces.
 
-**Switching Side targets.** Choose Stringer bottom or Stringer top from the dropdown. The table, crosses, errors and fitting anchors belong to that stringer. An unmeasured stringer shows an empty entry row. Switching back restores the previous readings. Changing targets discards the preview and clears the selected cross. Clear and Paste affect only the selected set.
+**Target changes.** The active Side target determines the table, visible crosses, errors, ruler and fitting anchors. A target without measurements has one empty entry row. Switching targets restores the corresponding set, clears the selected cross and discards any pending fit. **Clear** and **Paste** affect the active set.
 
-**Enter measurements.** Click the final empty row or **+ Row**. Type the first coordinate and press Tab. You can accept or replace the suggested second coordinate. Click a row to identify its cross. With the canvas focused, drag the cross or use arrows for 0.1 mm, Ctrl+arrows for 0.01 mm and Shift+arrows for 1 mm. Delete removes selected rows. Esc cancels an unfinished gesture. **Undo points** and **Redo points** operate on measurements separately from geometry. A complete drag or import is one guide edit. While the window is open Ctrl+Z and Ctrl+Y follow recent point edits. After applying a fit they operate on the board.
+| Input | Effect |
+|---|---|
+| Final empty row or **+ Row** | Starts a coordinate pair. Tab advances to the suggested second coordinate |
+| Row selection | Identifies the corresponding canvas cross |
+| Arrow keys with canvas focus | Nudge by 0.1 mm, Ctrl by 0.01 mm, Shift by 1 mm |
+| Delete or Esc | Delete removes the selection. Esc cancels an unfinished gesture |
+| **Undo points** and **Redo points** | Operate on measurement history. A drag or import is one edit |
+| Ctrl+Z and Ctrl+Y | Follow recent measurement edits while Guides is open. After a fit is applied they operate on board history |
 
-#### Placing guides on the board
+#### Measurement placement
 
-With the desired guides visible and **Edit points** on, left-click an empty spot in a view. BoardLab opens the corresponding table and selects the new row, even if that table was empty or sorted. For Slice, select **Upper** or **Lower** first. Grab an existing cross to drag it. Switch **Edit points** off to resume normal board picking. Shift+click in Top retains the slice scan gesture.
+With **Edit points** enabled, a left-click in empty canvas space adds a measurement to the visible active set and selects the corresponding row, including in sorted tables. A press on a cross starts a drag. The Slice selector determines the active surface. Shift+click in Top retains its scan function. Disabling point editing restores normal geometry picking.
 
-**Top and Side.** Click or drag beyond the tail or nose to set X to zero or the board length. The cross keeps the Y (Top) or Z (Side) you measured. Each target allows one tail and one nose measurement. Clicking again leaves the existing reading unchanged. Edit or nudge it along the boundary, or move it inward to free that endpoint. The stringer ruler displays the corresponding distance along the rocker.
+**Top and Side.** X is clamped to the interval from zero to projected board length. The measured Y (Top) or Z (Side) is retained. Each target accepts one interactive measurement at each end. A repeated click leaves the existing value unchanged. The ordinate remains editable. Moving the point inward releases the endpoint. The stringer ruler displays the corresponding distance along the rocker.
 
 **Slice.** The outer boundary is the widest point of the entire section, including a folded rail that extends beyond the named Apex.
 
@@ -129,11 +132,11 @@ With the desired guides visible and **Edit points** on, left-click an empty spot
 | Between stringer and maximum width | Independent yellow measurement | Independent orange measurement |
 | `max`, maximum Y or beyond | Shared red measurement at the chosen Z | Same shared red measurement |
 
-The stringer snap completes the row and locks both cells. Drag it inward to release it. At maximum Y, one red cross appears in both tables and stays visible if either surface is shown. A second click beyond the boundary cannot add another. Edit its Z from either table or drag it vertically. Drag inward to keep the point on the active surface only. You can then create a new shared point. Delete removes a shared point from both tables. Each completed gesture is one guide undo step.
+A stringer snap completes the row and locks both cells until an inward drag. The single outer measurement appears in both tables and is drawn once in red whenever either surface is visible. Further clicks beyond the boundary leave it unchanged. A vertical drag or a Z edit in either table updates both rows. An inward drag transfers the point to the active surface and releases the shared position. Delete removes the shared point from both tables. Each gesture records one guide edit.
 
 #### Coordinate suggestions
 
-Use **Tab**, **Enter** or a click in the second cell to sample the current working curve. The suggested coordinate is selected. Type over it to supply your own measurement, or accept it by moving out of the cell. Tab or Enter advances directly to the next empty row, skipping the read-only error. One completed pair adds one measurement. Editing one coordinate preserves the other except when snapping to a Slice stringer.
+Tab, Enter or focus in the second cell requests the current curve ordinate. The selected suggestion can be overwritten. Leaving the cell accepts the value. Tab or Enter skips the read-only error column and advances to the next entry row. Editing one coordinate preserves the other except at a Slice stringer snap.
 
 | View | First column | Suggested second column | What `max` means |
 |---|---|---|---|
@@ -142,11 +145,11 @@ Use **Tab**, **Enter** or a click in the second cell to sample the current worki
 | Slice Upper | Y | Highest Z on the upper surface at that Y | Maximum section Y |
 | Slice Lower | Y | Lowest Z on the lower surface at that Y | Maximum section Y |
 
-Type `min` for zero or `max` for the applicable limit. These shortcuts ignore case and work in the first column of the table. Spreadsheet and CSV inputs still require numeric pairs. For example, type **max** and press Tab to see the nose height in Side. Type a measured height or press Tab again to accept the suggestion. Accepting the suggested value preserves the physical coordinates at full precision, including when fractional inches round the display.
+The first column accepts case-insensitive `min` and `max` for zero and the applicable limit. Tab after `max` in Side displays the nose height. A second Tab accepts the full-precision suggestion, independent of fractional display rounding. Spreadsheet and CSV inputs require numeric pairs.
 
 Suggestions always sample the working board, even while a pink preview is visible. Adding the pair discards that preview. For a folded rail, the geometric maximum Y can lie beyond the named Apex. For interior entries BoardLab searches only the selected surface, including when **Fit both** is on. If there is no intersection, the second field stays blank for manual entry. An imported longitudinal measurement outside the board disables **Preview fit** until corrected or removed.
 
-#### Correcting the X ruler
+#### Ruler conversion and reinterpretation
 
 **X along stringer** applies separately to Top and each Side stringer. Select it for measurements taken along the bottom rocker. Clear it for horizontal distances measured on a bench. An empty set changes immediately. When the active set contains measurements, choose what should remain fixed.
 
@@ -156,7 +159,7 @@ Suggestions always sample the working board, even while a pink preview is visibl
 | **Keep X values** | Recomputed from the original readings under the new ruler | Stay fixed | One edit restores the previous positions and ruler |
 | **Cancel** | Unchanged | Unchanged | No change |
 
-For example, if you imported 1,000 mm measured along the rocker with the box clear, tick it and choose **Keep X values**. The reading remains 1,000 mm. The cross moves to the projected location corresponding to 1,000 mm along the bottom stringer. **Undo points** reverses this correction. Either accepted choice discards a fit preview. Cancel leaves the preview available.
+For a 1,000 mm rocker measurement imported as projected X, enabling the stringer ruler with **Keep X values** retains the 1,000 mm reading and moves the cross to the corresponding projected position. **Undo points** reverses the correction. Either accepted choice discards a fit preview. Cancel preserves it.
 
 Ruler choices belong to the current session and reset to projected X on opening a board. The native file stores the actual projected coordinates. Changing the guide ruler leaves the main editor ruler, the other measurement set and the board geometry alone.
 
@@ -164,7 +167,7 @@ Ruler choices belong to the current session and reset to projected X on opening 
 
 **Export CSV** writes Top, both populated Side targets and every populated slice surface to one UTF-8 file, even when the active table is empty. **Import CSV** replaces only the sets present. For example, importing Stringer top leaves Stringer bottom, Top and all Slice tables untouched. The TargetCurve column distinguishes the two Side sets. One **Undo points** reverses the entire import, including the restored ruler, units, target and slice selection. A malformed row, inconsistent settings, unavailable target or conflicting Slice positions rejects the file before any change. An empty export cannot overwrite an existing file.
 
-Each row is self-contained, so you can filter the spreadsheet to a single set and save it with the header. This example uses two design slices at projected X = 900 and 1200 mm.
+Each row carries its measurement context. A subset of rows with the original header is a valid partial import. The following records include two projected stations at X = 900 and 1200 mm.
 
 ```csv
 View,Surface,Units,XAlongStringer,TargetCurve,X,Y,Z
@@ -203,7 +206,7 @@ X,Z
 
 Click **X**, **Y**, **Z** or **Error (mm)** to sort from smallest to largest. Click the same header again to reverse the order. The arrow marks the active column and direction. Each set remembers its own sort while the Guides window is in use.
 
-- Coordinates and error move together. Row numbers always run 1, 2, 3… from the top. The entry row stays last, even after you type the first coordinate.
+- Coordinates and error move together. Row numbers always run 1, 2, 3… from the top. The entry row stays last, including while the second coordinate is pending.
 - The comparison uses the full numeric values before display rounding, including negatives and fractional inches. Equal values keep their measurement order. Missing errors stay below numeric ones.
 - Clicking a cross selects the matching row. Editing a sorted value can move its row. **Delete** acts on the selected measurements. Ctrl+C and **Export CSV** follow the visible order for the active table. Other sets export in measurement order.
 - Sorting leaves the measurements, undo history, saved project order and solver input unchanged. It preserves a pending preview. When errors change after preview or cancellation, an active error sort updates with them.
@@ -227,7 +230,7 @@ Choose the curve or slice and the measurements to use. BoardLab determines which
 | Slice Lower | Stringer bottom and shared red Apex |
 | Fit both | Both stringers and the shared red Apex |
 
-Use `min` and `max` to enter exact boundaries without rounding. A Slice stringer measurement must match both coordinates of its current anchor. Dragging the red cross inward removes the shared Apex measurement and disables fitting until you restore it. Hidden measurements still count.
+Use `min` and `max` to enter exact boundaries without rounding. A Slice stringer measurement must match both coordinates of its current anchor. Dragging the red cross inward removes the shared Apex measurement and disables fitting until a shared measurement exists again. Hidden measurements still count.
 
 **Measured points stay fixed.** The required measurements participate in the fit with the other readings. Smoothing can leave some error at an anchor. Fitting never adds or removes controls. Inspect both ends and the resulting thickness before applying.
 
@@ -239,10 +242,13 @@ Use `min` and `max` to enter exact boundaries without rounding. A Slice stringer
 
 #### Preview and apply
 
-1. Enter the key measurement anchors and any intermediate readings. For Top and Side, each projected X must lie within the board. Select **Preview fit**.
-2. A wait cursor and moving bar indicate that calculation is in progress. The bar gives no time estimate. The main editor, measurement table, surface selection and smoothness controls are locked during the calculation. **Cancel preview** or closing Guides discards the calculation and restores editing.
-3. Inspect the pink candidate against the existing curve. The table switches to candidate errors. The summary shows the original and proposed RMS and maximum absolute errors in mm. If the iteration limit was reached, check the result carefully before applying it.
-4. Choose **Apply fit** to commit one board edit. Ctrl+Z restores the previous geometry and Ctrl+Y reapplies it. **Cancel preview** or closing Guides keeps the original geometry. Both actions retain your measurements.
+| Operation | Preconditions and state transitions |
+|---|---|
+| **Preview fit** | Requires the selected set’s key anchors and in-range projected X values. Starts a calculation on a detached board |
+| Calculation | The editor, table, surface selector and smoothing controls are locked. A wait cursor and progress bar indicate activity |
+| Preview result | Pink geometry overlays the working curve. Table errors refer to the candidate. The summary reports original and candidate RMS and maximum absolute errors in mm. An iteration-limit result is flagged |
+| **Apply fit** | Commits one board edit. Ctrl+Z restores the previous geometry and Ctrl+Y reapplies the fit |
+| **Cancel preview** or dialog close | Discards the candidate without modifying the working geometry. Both cancellation and application retain the measurements |
 
 Changing a measurement, geometry, target, slice, surface scope or smoothness discards the preview. Preview again to see the effect of the change.
 
@@ -258,9 +264,9 @@ Top and Side errors are signed. To find excursions on both sides of zero, inspec
 
 ### Image underlays
 
-Open **Images…** beside Ghost. The movable window can stay open while you work. Choose **Load…** on the Top, Slice or Side row. Each row holds one image. Loading a replacement leaves the old image intact if decoding fails. WebP, PNG, JPEG, BMP and TIFF are supported by the supplied Qt configuration.
+**Images…** stores one underlay per projection. **Load…** replaces the current image only after successful decoding. Supported formats include WebP, PNG, JPEG, BMP and TIFF with the supplied Qt configuration.
 
-Prepare the crop and orientation yourself. BoardLab fits the full image rectangle, including margins. Use a tail-left, nose-right view for the outline and rocker and a full-width cross-section with the deck up for Slice.
+Placement uses the full image rectangle, including margins. Top and Side assume tail left and nose right. Slice assumes a full-width section with the deck above the bottom.
 
 | View | Initial placement and Reset placement |
 |---|---|
@@ -277,25 +283,27 @@ Loading an image or clicking its view button activates **Edit on canvas** if vis
 - Switching slices or scanning with Shift-click keeps the same Slice image at the same physical coordinates. The camera can still move or zoom. **Reset placement** fits the image again using the current board or slice, clears its rotation and retains its opacity.
 - **Remove** clears one view. **Remove all** clears the group. Images survive opening, resetting or scaling the working board during this session. They stay outside board undo, S3DX and CAD files. Reload them after restarting BoardLab.
 
-### Comparing a ghost board
+### Ghost reference geometry
 
-1. Click **Ghost…** in the upper toolbar, then **Load ghost…**. Select a BoardLab or readable Shape3D S3DX file. Encrypted geometry has the same limitation as normal import.
-2. Choose a colour, line width in points and opacity. The defaults are grey RGB (132, 140, 147), 0.7 pt and 50% opacity. **Show Top** and **Show Side** filter the reference curves independently. The Slice view always shows the complete reference section where the boards overlap.
-3. Click **Done**. Press **Space** in the editor to hide or reveal the reference everywhere, including during Shift-click scanning. Loading another ghost replaces it. A cancelled or failed load leaves the previous reference intact.
-4. Drag a reference line in Top (X/Y) or Side (X/Z). Working anchors and handles take priority. Click a clear stretch of the reference line to select it for arrow nudges. Left and right adjust projected X in either view. Up and down adjust Y in Top or Z in Side. Each ghost step is 1 mm, or 10 mm with Shift and 0.1 mm with Ctrl. Working control points retain their smaller steps. Esc cancels a live drag or releases selection.
-5. Open **Ghost…** and use **Rotation**. Each arrow click changes the angle by 0.1°. Type an absolute angle to two decimal places between −180° and +180°. Positive angles raise the nose. The pivot is on the ghost bottom stringer at half its original straight-line length. Translation moves this pivot with the board.
-6. Move the dialog by its title bar to see Side. Only Side previews the angle. **Done** commits it for comparison in all views. Esc or closing the dialog discards the pending angle. Other controls take effect immediately.
-7. **Reset position** clears rotation and translation together. Enter 0° and click Done to remove rotation while keeping the XYZ offsets. **Unload ghost** releases the reference and disables its Space shortcut. Loading another reference starts at zero rotation and translation.
+| Operation | Behaviour |
+|---|---|
+| **Ghost… → Load ghost…** | Reads an unencrypted S3DX reference. A successful replacement starts with zero translation and rotation. Cancellation or failure preserves the existing reference |
+| Appearance | Defaults to RGB (132, 140, 147), 0.7 pt and 50% opacity. **Show Top** and **Show Side** filter longitudinal curves independently. Slice displays the complete reference section where available |
+| Space | Toggles the reference in all views, including during scanning. **Unload ghost** releases the reference and disables the shortcut |
+| Translation | Dragging a reference line changes X/Y in Top or X/Z in Side. Working controls have picking priority. A selected line accepts arrow nudges of 1 mm, Shift 10 mm or Ctrl 0.1 mm. Esc cancels the drag or clears selection |
+| Rotation | Pitch about the bottom stringer at half the original projected length. Translation carries the pivot. Positive angles raise the nose. Input range −180° to +180°, two decimal places, 0.1° arrow increment |
+| Rotation preview | Only Side previews pitch. **Done** applies it to all views. Esc or closing the dialog discards pending pitch. Other settings take effect immediately |
+| **Reset position** | Clears translation and rotation. Committing 0° separately preserves translation |
 
-The reference stays loaded when you switch working boards. Its geometry, translation, rotation, visibility and appearance live only in the running editor. Saving or exporting the working board excludes all reference data. Reference changes leave Undo and Redo untouched. The temporary before-edit comparison remains separate.
+Reference geometry, pose and appearance persist across document changes within the session. They are excluded from board history and exports. The temporary pre-edit comparison is independent.
 
-**How to interpret a rotated slice.** The section cuts through the pitched ghost at the working station or scan X. Near either end you may see only part of the ghost, or none. Side uses rotated Bézier geometry. Rotated Top and Slice are numerical display approximations. They return to the original curves and section evaluator at zero rotation.
+**Rotated sections.** Slice intersects the pitched reference at the working station or scan X. Near the ends the intersection may be partial or empty. Side uses rotated Bézier geometry. Top and Slice use numerical approximations at nonzero pitch and the original evaluators at zero pitch.
 
-### Scaling the board and ghost
+### Board and ghost scaling
 
-Click **Scale…** beside **Ghost…**. Each row has linked **Scale** and **Length** fields and its own **Reset** button. Edit either field to update the other. The whole design scales uniformly. Each percentage arrow click changes the scale by 0.1 percentage points, for example from 100.00% to 100.10%. Type a percentage to two decimal places for finer control. The Ghost row is disabled until a reference is loaded.
+**Scale…** links percentage and target length independently for the board and ghost. The ghost row requires a loaded reference. Percentage input accepts two decimal places with a 0.1 percentage point arrow increment. Each row has an independent reset.
 
-Type the desired length in the active units. In inch modes you can enter a mixed fraction such as `77 3/4`. In any unit mode you can type `6' 5 3/4"` or `77.75"` to specify inches explicitly. Both give 1974.85 mm. A target applies to the current length basis, either projected or along the bottom stringer. A rotated ghost uses its own design length before rotation.
+Length input uses the active unit and length basis. Inch modes accept mixed fractions such as `77 3/4`. Explicit `6' 5 3/4"` and `77.75"` both represent 1974.85 mm in any mode. A rotated reference uses its design length before rotation.
 
 | Length display | Arrow increment |
 |---|---|
@@ -304,7 +312,7 @@ Type the desired length in the active units. In inch modes you can enter a mixed
 | Decimal inches | 0.05 in |
 | Fractional inches | One step at the selected fractional precision |
 
-The percentage displayed after a length edit rounds to two decimal places. Apply uses the full ratio of target length to original length. The feet and inches in brackets are a rounded reference. An invalid target disables Apply until you correct it or reset that row.
+The percentage displayed after a length edit rounds to two decimal places. Apply uses the full ratio of target length to original length. The feet and inches in brackets are a rounded reference. An invalid target disables Apply until the row is corrected or reset.
 
 | Control | Meaning of 100% | What happens on Apply |
 |---|---|---|
@@ -319,38 +327,42 @@ All geometry scales uniformly about XYZ zero. This includes rocker, stations, ac
 
 ### Selection and navigation
 
-- Left-click an anchor or a handle in a drawing pane. The gold ring identifies the exact arrow-key target. A dashed grey ring indicates a locked anchor. The inspector identifies the selected part and permitted axes. Locked anchor positions still allow independent handle edits.
-- Arrows request a 0.1 mm move. Ctrl + arrow requests 0.01 mm and Shift + arrow requests 1 mm. These increments stay in physical mm regardless of zoom and display units. Angle constraints project the requested move onto the permitted line. Fine moves may round to the same displayed fraction. Each keypress is undoable.
-
-- **Show** controls Top and Side independently. Hiding a projection also hides its markers and handles. Slice geometry and edit permissions stay unchanged. Stringers appear only in Side.
-- **Edit** assigns coordinate ownership in Top and Side. Dimmed boxes show fixed settings. Enabling editing reveals the curve in that view only.
-- Select anchors by clicking or use the control point list for closely spaced points. Green is incoming, red is the anchor and blue is outgoing. Right-click a point and choose its Edit coordinates entry. Enter or Tab commits a field in the current display units.
-- Click a vertical station line away from anchors or use the design slice list. The positive half is editable. Reflections are previews. Slice is true scale, V/H shows vertical exaggeration in each view.
-- Select a longitudinal anchor to insert at a specified X or remove an interior anchor. Insertion preserves the curve. Removal refits the two inward handles and can change the shape. End X coordinates stay fixed.
-- Wheel zooms under the cursor. Middle drag pans. Double-click empty space to fit a pane. F fits all to starting extents and the current section. Drag pane dividers to resize.
-- **Pointer** shows the coordinates in the active view using the selected units and ruler. Long readings wrap within the sidebar so the drawing panes stay in place as you move or drag.
-- Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes. Esc cancels a drag. Reset restores the starting board. History retains up to 100 model edits.
+| Control or input | Effect and constraints |
+|---|---|
+| Left-click an anchor or handle | Selects the arrow-key target, marked by a gold ring. A dashed grey ring denotes a locked anchor. The inspector identifies the selected part and permitted axes. Handles can remain editable on locked anchors |
+| Control point list | Selects an anchor by identity even when markers overlap. Incoming handles are green, anchors red and outgoing handles blue |
+| Right-click a point, **Edit coordinates** | Opens coordinate entry in the current display units. Enter or Tab commits a field |
+| Arrow keys | Request 0.1 mm per keypress, 0.01 mm with Ctrl or 1 mm with Shift, independent of zoom and units. Angle constraints project the displacement onto the permitted line. Display rounding can conceal small changes. Each keypress is undoable |
+| **Show** | Toggles a Top or Side projection together with its markers and handles. Slice geometry and editing permissions are unaffected. Stringers appear only in Side among the longitudinal views |
+| **Edit** | Assigns coordinate ownership and reveals the curve in that view. Dimmed boxes indicate fixed settings |
+| Station line away from anchors or design slice list | Selects a slice. Only the positive half is editable. Reflections are previews |
+| Longitudinal anchor operations | Insertion at a specified X preserves the curve. Removing an interior anchor refits the two inward handles and can change the shape. Endpoint X coordinates stay fixed |
+| Wheel, middle drag, divider drag | Zoom about the cursor, pan or resize panes respectively. Slice uses true scale. V/H reports the vertical exaggeration of each view |
+| Double-click empty space or press F | Double-click fits one pane. F fits all panes to the starting extents and current section |
+| **Pointer** | Reports active-view coordinates in the selected units and ruler. Long readings wrap within the sidebar so pointer movement and dragging leave canvas dimensions unchanged |
+| Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z | Ctrl+Z undoes a model edit. Both other shortcuts redo. History retains up to 100 model edits |
+| Esc during a drag, **Reset** | Esc cancels the drag. Reset restores the starting board |
 
 ### Selecting overlapping points
 
-Click and release where two or more anchors or visible handles are within nine screen pixels of the pointer. Choose a row by curve colour, name, position, part and coordinates. The current target is bold. Escape or a click outside dismisses the list. Hidden curves and background slice overlays are excluded.
+A click and release with at least two anchors or visible handles within nine screen pixels of the pointer opens the picker. A single candidate selects directly. Hidden curves and background slice overlays are excluded. Collapsed handles are candidates on the first click, even on an unselected anchor. Missing endpoint handles and passive points contribute no handle candidates.
 
-Collapsed handles are available on the first click even when the anchor was previously deselected. The selected part is drawn on top in its own colour with a text label when points overlap. The incoming handle is green, outgoing is blue, and the anchor is red. A missing endpoint handle or a passive point has no corresponding handle to select.
+Each row identifies the curve by colour and name and reports the position, part and coordinates. Bold text marks the current target. Escape or an outside click dismisses the picker. A right-click on the cluster followed by row selection focuses the first editable coordinate.
 
-Use the arrows immediately after choosing, or drag the gold ring. In a cluster a selected tangent starts dragging after one pixel and an anchor after three pixels. A short click in the cluster reopens the list. Right-click the cluster and choose a row to focus the first editable coordinate. A single nearby point still selects directly.
+The selected part draws above overlapping markers in its own colour with a text label. Arrow keys act immediately on that part. Within a cluster, dragging the gold ring starts a tangent drag after one pixel or an anchor drag after three pixels. A shorter click reopens the picker.
 
 ### Editing controls
 
 - **Rail profile**. Click in Slice and press Ctrl+C. Choose a destination station, then press Ctrl+V in Slice. Both commands are in the Slice right-click menu. Copy takes an internal snapshot that can be pasted repeatedly. The target needs matching longitudinal curve names and positive width and thickness. Ctrl+Z reverses the entire paste.
 - Y scales with the ratio of half-widths. Z scales with the ratio of stringer thicknesses about the bottom stringer. Each locked coordinate stays at its target value. Both transverse handles are scaled relative to their new anchor, including stringer handles. Tangent types and fixed directions transfer. Longitudinal control points on editable guides stay put. Extra curves such as channel points participate under the same rules.
 - **Continuous slice**. Shift-click in Top and move the mouse. In Preferences, enable “Hold bottom stringer fixed and move Z scale” to remove rocker motion on screen. The Z labels still show real heights. Leave it off for the original fixed datum. This is independent of station overlay alignment.
-- **Longitudinal curves**. Click the longitudinal curve name to set its colour and width in points for Top and Side. At zero the field reads “Use global width”. Reset to defaults clears both settings when you accept. Preferences can clear all local widths while retaining colours. Styles match by longitudinal curve name. Use the point selector or click in Slice to select an anchor.
+- **Longitudinal curves**. Click the longitudinal curve name to set its colour and width in points for Top and Side. At zero the field reads “Use global width”. Confirming Reset to defaults clears both settings. Preferences can clear all local widths while retaining colours. Styles match by longitudinal curve name. Use the point selector or click in Slice to select an anchor.
 
 ### Continuous slice preview
 
-Shift + left-click anywhere in Top, including over a control point. Release Shift and the button, then move horizontally in Top. You can also start by holding the button and dragging. The gold lines in Top and Side mark the same physical position, limited to the tail and nose. Slice displays a single mirrored, true-aspect section at that X. Controls and comparison overlays are temporarily hidden. The sidebar shows X, full apex width, stringer thickness and bottom rocker in your chosen units.
+Shift+left-click in Top starts a scan, including over a control point. Horizontal pointer movement sets the projected X, clamped to the board interval. The button may remain down or be released. Gold lines identify the same station in Top and Side. Slice displays a mirrored section at true aspect ratio. The sidebar reports X, full Apex width, stringer thickness and bottom rocker in the active units. Controls and comparison overlays are hidden during the scan.
 
-Click a drawing pane again, press Esc or use Exit scan to return to the previous station, selection and slice viewport. Scanning creates no geometry or undo history. Preferences exits scan mode before opening.
+A click in a drawing pane, Esc or **Exit scan** restores the previous station, selection and Slice viewport. Opening Preferences also ends the scan. Scanning creates no geometry or history entry.
 
 At stored stations the section is an exact copy. Elsewhere each anchor uses the longitudinal Top and Side cubics evaluated at the current X. Transverse handle offsets are linearly interpolated as fractions of local half-width and stringer thickness. Degenerate dimensions use direct interpolation. This is a preview method and has not been validated against Shape3D between stations.
 
@@ -381,7 +393,7 @@ Top now uses equal pixels per millimetre on X and Y at every zoom level and pane
 
 Open **Preferences → X measurements**. Choose **Along a straight line** for projected X or **Along the bottom stringer** (default on fresh installations) to follow the rocker from the tail. BoardLab remembers the choice across sessions for all boards. Existing preferences are preserved.
 
-Save, Save As and plain S3DX export write the current choice to the standard Board element as StringerMeasurement (1 for stringer, 0 for straight line). Opening a file does not override your global preference. All geometric X coordinates remain projected.
+Save, Save As and plain S3DX export write the current choice to the standard Board element as StringerMeasurement (1 for stringer, 0 for straight line). Opening a file preserves the global preference. All geometric X coordinates remain projected.
 
 The board length, Top and Side rulers, pointer, anchor and handle coordinates, slice positions, context menus, live scan, numeric X edits, guide insertion and horizontal keyboard steps use the selected measurement. In stringer mode each X value measures the length of the bottom stringer to that projected position. This applies even to points on the deck or outline. Changing the rocker updates the ruler. Past the tail and nose the ruler extends in straight millimetres.
 
@@ -389,7 +401,7 @@ The drawing retains its physical proportions. Grid marks at equal stringer dista
 
 [Back to contents](#contents)
 
-## Who controls a coordinate
+## Coordinate ownership
 
 ### Coordinate and tangent ownership
 
@@ -401,7 +413,7 @@ Internal X is projected distance from the tail in mm. The display can instead me
 | Stringer top and bottom | Y fixed at zero | Always | Neither |
 | Deck 1, Rail and added curves | Optional, initially off | Optional, initially off | Y and Z |
 
-**Fixed Slice anchors.** Stringer top, Stringer bottom and Apex are locked in Y and Z. Stringer handles stay horizontal. Both Apex handles stay vertical. Drag along the indicated axis or edit the enabled handle coordinate to change length. The two Apex lengths are independent. Dragging through the anchor stops at zero. The tangent type selector and the perpendicular coordinate are disabled. These rules apply in Slice only. Change width in Top or enable Apex in Side to change its height.
+**Fixed anchors during manual Slice editing.** Stringer top, Stringer bottom and Apex are locked in Y and Z. Stringer handles stay horizontal. Both Apex handles stay vertical. Drag along the indicated axis or edit the enabled handle coordinate to change length. The two Apex lengths are independent. Dragging through the anchor stops at zero. The tangent type selector and the perpendicular coordinate are disabled. These rules apply in Slice only. Top controls width. Enabling Apex in Side permits manual height edits. [Slice fitting](#fitting-rules) has separate rules for Apex height.
 
 **Imported geometry.** Opening an existing board preserves its original shape, including legacy angled stringer handles. The disabled selector shows the required editing axis. Manually editing a handle aligns that anchor. Pasting or inserting a slice applies the axes to that slice. Fitting can incline the stringer handles. A previously angled bottom may therefore change shape and increase measurement error. Inspect the preview before applying. Cancel or undo to keep the original.
 
@@ -413,12 +425,18 @@ Enabling Top locks Y in Slice. Enabling Side locks Z in Slice. These locks apply
 
 Each longitudinal curve has one Bézier curve per applicable view. Both stringers have Side only. A checkbox changes edit permission and which view controls the corresponding slice coordinate. Toggling never rebuilds the path, changes the number of points or resets handles. With editing enabled, all the original knots are available, including the intermediate points of imported calculated curves. Locked projections show a grey dot at every actual control point. A dashed slice line alone never creates a dot. Closely spaced controls may overlap at normal zoom. A selected control stays highlighted read-only when locked.
 
-### Try the ownership transition
+### Projection ownership transitions
 
-1. Select Slice 4. Drag Deck 1 in Slice. Both Y and Z move.
-2. Tick Top for Deck 1. The seven plan anchors are on the design slices. Move the middle anchor slightly towards the tail. Select Slice 4 again. Its projected X stays at 949.13 mm. Its Deck 1 point now takes Y from the plan cubic at that position and retains its own Z.
-3. Tick Side as well. The slice anchor is locked in both directions. Its transverse tangent handles still work. Untick Top to release Y. The seven station values stay fixed and manually edited handles remain attached. Tick Top again to edit the same geometry. Click the desired guide point to edit it.
-4. Select a point in Slice, then Insert slice point and curve. Choose a segment and name it. Every section splits at the same local parameter t = 0.5, preserving its original shape. Drag the new anchor to reposition it. Undo removes the insertion after you undo subsequent edits.
+For Deck 1 on the initial NFB-v4 board, Slice 4 lies at approximately X = 949.13 mm. Its X belongs to the station. The longitudinal projection knots have independent X positions.
+
+| Editable projections | Source of Slice Y | Source of Slice Z |
+|---|---|---|
+| Neither | Slice anchor | Slice anchor |
+| Top only | Top cubic at station X | Slice anchor |
+| Side only | Slice anchor | Side cubic at station X |
+| Both | Top cubic at station X | Side cubic at station X |
+
+Moving a Top knot along X changes the cubic sampled at the station. The station itself remains fixed. Disabling Top retains the sampled lateral positions and manual handles. The transverse handles remain editable under either ownership state. The fixed stringer and Apex rules above take precedence over this table.
 
 ### Automatic and manual tangents
 
@@ -437,19 +455,21 @@ On import, code 128 identifies a passive point. The editor uses the original par
 
 Changing an active point to Passive can change the shape. BoardLab recovers the parent for an exact subdivision. Otherwise it retains the adjacent active handles and places the point on their curve, keeping X on longitudinal curves. Slice constraints take priority. If a later guide or profile edit conflicts with a passive span, BoardLab can turn its subdivisions into explicit points. Inserting points into a span, rebuilding a calculated guide or resetting automatic tangents can also make those points explicit.
 
-### Quick regression check for tangent ownership
+### Tangent ownership invariants
 
-1. On the default board, tick **Side** for Apex. The displayed profile should stay unchanged.
-2. Select point 3 in Side and pull its blue outgoing handle down. The green handle should rotate without changing length. Automatic tangents should clear for that point.
-3. Untick Side. The manual handles should stay attached. Try moving the middle Apex vertically in Slice. It must stay fixed.
-4. Right-click the grey Apex point in Side and reset its tangents to automatic. It should follow the two stringers again. Undo should restore the manual handles.
-5. Separately, reset the board, add a slice at X = 1200 mm, enable Apex Side, raise its corresponding Side anchor, disable Apex Side and remove the slice. The one-time fit must never set manual ownership. Toggle Apex Side on and off without editing. The fitted profile should stay unchanged. Reset tangents explicitly to return to the automatic profile.
+| State transition | Expected result |
+|---|---|
+| Enable Apex Side on the initial board | The displayed profile is unchanged |
+| Rotate the outgoing arm of a Continuous point | The incoming arm rotates at constant length. Both arms acquire manual ownership |
+| Disable Apex Side | Manual handles persist. Manual Slice editing still locks the Apex anchor |
+| Reset a locked Apex point to automatic | The handles follow the stringer references. Undo restores the manual vectors |
+| Remove a station after editing Apex Side and disabling it | The local removal fit does not assign manual ownership. Toggling editability preserves the fitted profile until an explicit tangent reset |
 
 [Back to contents](#contents)
 
-## Adding and removing geometry
+## Topology operations
 
-### Three operations that look similar
+### Insertion scope
 
 | User action | Model method | Scope |
 |---|---|---|
@@ -465,7 +485,7 @@ Locked anchors in all views are solid grey circles without outlines. Locked Top 
 
 - In Top or Side, right-click anywhere along the board. The menu shows X in the selected measurement mode. Add slice creates and selects a design section using the continuous preview at X. Existing stations are excluded. The original named stations keep their names. Additional slices are numbered in X order.
 - A new slice has one point per longitudinal curve. Slice-driven projections receive an anchor at that X, including when later made editable. Already editable projections keep their independent anchor lists and supply the new section by evaluation.
-- Under Add control point, select a visible editable curve. The menu orders them by distance to your click at that X, accounting for the reflected Top outline. Choosing one splits its cubic without adding a station. Existing anchors on that curve are excluded. Clicks within half a screen pixel of a station or guide anchor snap to that X. Zoom for finer placement.
+- Under Add control point, select a visible editable curve. The menu orders them by distance to the click at that X, accounting for the reflected Top outline. Choosing one splits its cubic without adding a station. Existing anchors on that curve are excluded. Clicks within half a screen pixel of a station or guide anchor snap to that X. Zoom for finer placement.
 - An extra guide anchor remains associated with its projection when editing is disabled. Each point retains its own tangent ownership. Re-enabling restores the manual guide, reconciled with any subsequent slice edits.
 - In Slice, right-click at the desired Y on either half. The menu lists deck and bottom intersections in order of proximity to the clicked Z. Choose a surface and name the new longitudinal curve. Each slice is split at the same segment parameter, preserving its section. The requested Y applies to the selected slice. No new station is added.
 - Left-click empty drawing space to deselect the active point or handle. Its controls disappear and arrow keys stop editing. A click on a station line selects that station without activating a point. Ctrl+Z and Ctrl+Y undo and redo insertions.
@@ -486,29 +506,29 @@ Right-click an editable anchor and choose Remove control point. For overlapping 
 
 The editor first tests whether the two spans are an exact subdivision of a single cubic. Otherwise it fits the two handles facing the removed point. In Top and Side it minimises sampled squared Y or Z error at fixed projected X using a bounded search over handle X positions and least squares for free heights. It keeps the existing handles as a baseline. Surviving anchor positions, adjacent spans and tangent constraints stay intact. The result is an approximation. Automatic Rail and Deck 1 tangents update from the fitted references, retaining their own station coordinates. Transverse removal fits handle lengths along their existing directions using an estimated split parameter.
 
-### Choosing the smallest edit
+### Geometric effect of a topology change
 
-If the board is already the right width but the shoulder is too full at one saved slice, adjust a transverse handle first. Adding a longitudinal knot gives finer control along X. Adding a design slice adds another entire rail section. Adding a *slice point* creates a named feature on every section. Those last two operations change different dimensions of the model.
+A transverse handle changes the section between named anchors. A longitudinal knot changes the available control along X. A design slice adds a complete transverse section. A new slice point adds a corresponding feature to every section by splitting the selected span at t = 0.5.
 
-For a channel that runs along the bottom, a new transverse feature gives you a consistent point to follow across slices. Include enough features to describe its walls and floor. A passive point can carry the same feature through a region where you do not want to shape it independently. Check intermediate sections near the channel ends for overshoot.
+A bottom channel requires corresponding features for its walls and floor. Passive points preserve the feature sequence in sections where the parent span determines the shape. Intermediate sections near the channel ends can overshoot the saved profiles.
 
 [Back to contents](#contents)
 
-## Inspecting the shape
+## Geometric analysis
 
 ### Volume distribution
 
-Click **Volume** next to the board length to open the distribution chart. Leave the window open while editing. The toolbar and chart update shortly after a committed edit, including a mouse release, undo, redo, reset or file load. Holding an arrow key groups repeated changes into one calculation when you pause.
+**Volume** opens a non-modal distribution chart. The toolbar and chart update shortly after a committed edit, including a mouse release, undo, redo, reset or file load. Repeated keyboard edits trigger one calculation after the last keypress.
 
 Read the profile from tail to nose. Dashed lines divide projected length into quarters even when the editor ruler follows the stringer. Each colour matches the litres and percentage of total volume shown above that quarter. The header gives the whole board and both halves. Values round independently.
 
 The unfilled curve shows litres per interval across 240 equal lengths. Each interval covers about 7.67 mm on NFB-v4. The profile is read-only and has no selectable points. A higher curve indicates more volume over the same distance. When comparing different board lengths, remember that the physical length of an interval also changes.
 
-Try lowering Deck 1 on the centre slice and watch the profile drop near the centre. Undo to restore the original 38.39 L NFB-v4 board. The readout uses the current geometry even if a file contains an older volume estimate. See [Distance, area and volume](#distance-area-and-volume) for the integration method and limitations.
+The readout uses the current geometry even if a file contains an older volume estimate. See [Distance, area and volume](#distance-area-and-volume) for the integration method and limitations.
 
 ### Calculated curves
 
-Scroll below the point controls in the right sidebar. Tick any combination under **Calculated Curves**. Each label matches its dashed line. All five start hidden and the application remembers your choices. Press F to fit the visible geometry.
+The **Calculated Curves** panel controls five independent dashed overlays. Each label matches its line colour. All five overlays are hidden initially. Visibility persists across sessions. F fits the visible geometry.
 
 | View | Overlay | What it shows |
 |---|---|---|
@@ -537,7 +557,7 @@ Open **Fin boxes…** in the top toolbar. Add a centre box for a single, a side 
 
 Both save formats include standard Shape3D boxes. BoardLab also saves the editable groups with stable IDs in its native snapshot. Unchanged Step-Up placements retain the original surface data. New or repositioned hardware uses BoardLab's interpolated underside and estimated tilt. These can differ from Shape3D. Generated and repositioned boxes have CNC cutting disabled. Verify exported placements in Shape3D before use.
 
-### Layouts and editing sequence
+### Layouts and positioning
 
 | Layout | Centre groups | Pair groups | Physical boxes |
 |---|---:|---:|---:|
@@ -547,7 +567,7 @@ Both save formats include standard Shape3D boxes. BoardLab also saves the editab
 | Quad | 0 | 2 | 4 |
 | Five boxes | 1 | 2 | 5 |
 
-Choose the group in the list. Give front and rear pairs distinct names. Set X before deciding the lateral reference. Enter the distance from the rail if it should follow outline edits, or the distance from the stringer to retain a constant Y. Enter toe last. Review the dashed axes, then zoom into Top to check the footprint. The reference dot marks the point being positioned. The footprint centre is offset from that dot.
+Each group has a longitudinal position X, a lateral reference and a toe setting. Rail-relative positions follow outline changes. Stringer-relative positions retain their Y offsets. The reference dot identifies the positioning datum, which is offset from the footprint centre. The dashed axes show orientation.
 
 **Toe convention matters.** BoardLab 0.82 uses a projected measurement length. The Shape3D manual uses a length along the tilted fin. For an exact comparison enter the angle or the projected convergence distance. See [Fin geometry and XML](#fin-geometry-and-xml).
 
@@ -555,15 +575,15 @@ Hardware is edited through the dialog. The drawn slot is indicative. There is no
 
 [Back to contents](#contents)
 
-## Exporting and checking a board
+## Export representations
 
 ### Standard output
 
-Both Save and Export Shape3D use the indexed Top and Side curves and design slices. The standard Board section omits Otl, StrDeck, StrBot, SliceTail, SliceCenter, SliceNose and ProfilTopDef, including on an unchanged import. The full editable BoardLab snapshot remains in native saves. Plain export contains no BoardLab extension. Keep your original files for comparison in Shape3D.
+Both Save and Export Shape3D use the indexed Top and Side curves and design slices. The standard Board section omits Otl, StrDeck, StrBot, SliceTail, SliceCenter, SliceNose and ProfilTopDef, including on an unchanged import. The full editable BoardLab snapshot remains in native saves. Plain export contains no BoardLab extension.
 
-### Shape3D trial workflow
+### Interoperability and validation limits
 
-Keep the original. Open a symmetric cubic .s3dx and save a trial copy after changing a section. View the copy in Shape3D and check the changed station, neighbouring sections, guide ownership, rocker, volume and any fin boxes. A separate geometry converter verified test files. Shape3D itself remains unverified.
+External validation requires comparison of the edited station, neighbouring sections, projection ownership, rocker, volume and hardware in Shape3D. Converter checks on sample files cover the standard geometry. Direct verification in Shape3D remains outstanding.
 
 - Edited exports use the original standard XML as a template. NFB-v4 supplies the source XML for startup designs. Boards built without source XML use blank.xml.
 - Shape3D orders points from bottom to deck and stores centimetres. BoardLab reverses the section and swaps the handle sides. Only numbered design slices become stations. The three reference slices are omitted on every export. The older relative-Z example is converted to absolute heights and its invalid XML reference-point tag is normalised.
@@ -588,7 +608,7 @@ Extra lines now divide the transverse distance between adjacent guides into equa
 
 ## Architecture and terminology
 
-### What lives where
+### Session composition
 
 The desktop is a client of **BoardLabApplication**. Each application instance owns a document, workspace, preferences, controllers and history. The headless API and desktop use the same edit operations. The geometry engine, file readers, writers and controllers import no Qt classes.
 
@@ -605,7 +625,7 @@ The desktop is a client of **BoardLabApplication**. Each application instance ow
 
 `tests/controllers/test_architecture.py` checks import direction, cycles and a separate process with site packages disabled. Controllers emit typed `Change` values synchronously. The window subscribes once. Camera changes and local widget feedback stay in Qt. There is no global application instance.
 
-### Where data lives
+### State ownership and lifetime
 
 | Data | Owner | Persistence |
 |---|---|---|
@@ -621,9 +641,9 @@ The desktop is a client of **BoardLabApplication**. Each application instance ow
 | Row order, sort indicators and running worker | `GuideTable` and `FitPanel` | Desktop only |
 | Pan, zoom, screen hits, popup choices and pointer offsets | Each Qt canvas | Local to that view |
 
-### Using the application without Qt
+### Headless application API
 
-Run this example from the extracted release directory. It reads an existing design, scales it, saves a separate temporary file, and restores the original model. It needs only the Python standard library.
+This standard-library example opens a design, scales the working copy, saves to a temporary directory and restores the original model through history.
 
 ```python
 from pathlib import Path
@@ -643,13 +663,13 @@ app.history.undo()
 assert app.document.board.length == original
 ```
 
-`scale_board` accepts a multiplier. `app.scale(board_percent, ghost_percent)` accepts percentages. Document open parses a candidate before the desktop asks about unsaved edits. Scripted open replaces the current document unless you supply a confirmation callback. Use `app.documents.dirty` before replacing a document if you need a save decision. The desktop passes QSaveFile as its write adapter. Scripts use a temporary sibling file followed by replacement.
+`scale_board` accepts a multiplier. `app.scale(board_percent, ghost_percent)` accepts percentages. Document open parses a candidate before the desktop asks about unsaved edits. Scripted open replaces the current document unless a confirmation callback is supplied. `app.documents.dirty` reports unsaved changes. The desktop passes QSaveFile as its write adapter. Scripts use a temporary sibling file followed by replacement.
 
 ### Migration from v0.63
 
 The two launch commands above work from the project root. Scripts that used flat imports must use the package names shown below. The native BoardLab extension uses schema 3. The standard Shape3D format is unchanged. BoardLab supports only the current native layout. Older snapshots have no compatibility guarantee. When a snapshot is rejected, the editor opens readable standard Shape3D geometry with a warning. Save to a new file because native editing settings may be lost. Raw model methods are available for numerical work. For an editing session use the controllers so selection, history and notifications stay in sync. A board or control point reference can become stale after undo, redo, opening or scaling. Resolve it again through the application.
 
-| Term | Meaning in BoardLab | Older wording you may encounter |
+| Term | Meaning in BoardLab | Legacy terminology |
 |---|---|---|
 | Board | The editable design and its hardware, with source XML retained when available | Document sometimes also includes styles and path in the editor |
 | Longitudinal curve | Named feature running along X, bound to one point on every slice | Family |
@@ -706,9 +726,9 @@ The editor stores a key and a part separately. The part can be an anchor, an inc
 
 All three use millimetres. X runs from tail to nose. Y measures distance out from the stringer on the modelled half. Z measures height. The same physical Y appears vertically in Top and horizontally in Slice.
 
-### Try a Rail edit without Qt
+### Rail edit through the model API
 
-Run this in the application directory. The standalone example starts with Rail controlled by its slices.
+The following model-level example starts with a slice-driven Rail. It bypasses application history.
 
 ```python
 from boardlab.model.board import Board
@@ -728,16 +748,16 @@ print(point.position, board.dimensions().volume / 1_000_000, "litres")
 
 Top controls Y, so the attempted 10 mm change is ignored. The 1 mm change to Z is accepted. The Side projection is rebuilt. In this example Point2D.x means horizontal Y in Slice, and Point2D.y means vertical Z. The kernel still uses complex numbers for arithmetic.
 
-### Follow a Rail edit
+### Rail edit propagation
 
-Suppose Top owns Rail Y and Side is locked for Rail. In Slice, dragging the Rail anchor diagonally can change only Z.
+With Rail Y owned by Top and Rail Z owned by the slice, a diagonal drag on the Slice Rail anchor can change only Z.
 
 1. `Canvas.world` converts the cursor position and grab offset to Y/Z. `EditingController.update_drag` passes the selection, target and original drag point to `Board.change`.
 2. `Board.locks` checks passive status and `projection_locks` checks ownership. Top keeps Y fixed. The model applies the requested Z.
 3. `refresh_locked("Rail", SIDE)` rebuilds the Side curve from slice samples and existing knot positions. Manual tangents at matching X positions are restored within the new span limits.
 4. `Editor.refresh` updates the fields and views. On release, `History.end_drag` saves one undo entry for the entire drag if geometry changed.
 
-Now move a knot on the editable Top Rail curve. `Board.sync` evaluates that curve at every slice X and supplies Y while retaining Z. Switching ownership via `Board.set_projection_editable` alone leaves the existing geometry intact.
+After a knot moves on the editable Top Rail curve, `Board.sync` evaluates that curve at every slice X and supplies Y while retaining Z. Switching ownership via `Board.set_projection_editable` alone leaves the existing geometry intact.
 
 **Tangent ownership is separate.** A manually adjusted handle can survive locking its projection. Resetting a tangent uses the projection's own X spacing. Top uses the named Apex as its reference. Side blends the deck and bottom slopes according to local height.
 
@@ -763,7 +783,7 @@ A control point stores a mode. The code that enforces it lives in `constraints.p
 
 Continuous keeps the two arms collinear with opposite senses. It preserves the opposite arm's length and constrains rotation when necessary to fit adjacent longitudinal spans. This gives geometric tangent continuity, G1. It does not guarantee equal derivatives or curvature. Angular permits independent arms. The longitudinal interior anchor X is bounded by its neighbours with a 0.01 mm margin. Slice Y and Top half-width are kept non-negative on anchor edits.
 
-### Why a point has two sets of handles
+### Parent and split handle vectors
 
 For an ordinary cubic, the four controls are the start anchor, start plus outgoing vector, end plus incoming vector and end anchor. `Point.at` returns absolute edit positions. `cubic` calls `Point.segment` for the vectors needed to evaluate a span.
 
@@ -776,7 +796,7 @@ A passive point marks a position on a parent cubic. Its parameter is measured on
 
 ### Automatic projection behaviour
 
-- Apex always controls Y in Top. Tick Side on the Apex row to edit Z and tangents in Side. Each time you tick it, editing starts from the visible profile. Both Apex coordinates stay locked in Slice, where only vertical handle lengths can change. Untick Side to keep the current Z at every slice. Independent guide anchors survive.
+- Apex always controls Y in Top. Enabling Apex Side transfers Z and tangent control to Side, starting from the visible profile. Disabling it retains the current Z at every slice and preserves independent guide anchors. Manual Slice editing permits only vertical handle length changes at Apex. A [Slice fit](#fitting-rules) can vary Apex Z when Side does not own it.
 
 - Rail and Deck 1 start with one anchor per slice. At each station, Top uses the Apex slope multiplied by the local half-width fraction Y / Y_apex. Side blends bottom and top stringer slopes by the local height fraction (Z - Z_bottom) / (Z_top - Z_bottom). Fractions are limited to 0 through 1. The calculated Apex side profile uses the same height rule. The same rule applies to custom curves, including previously edited ones. Each projection is independent. If a reference handle has zero length the next distinct control supplies its limiting direction.
 - Reference handles are restricted to each station interval. A single cubic crossing an interior reference join approximates that join. These are editor defaults, with no claim of matching a Shape3D fitting algorithm.
@@ -916,7 +936,6 @@ For example, this illustrative Top point has its anchor at X = 500 mm and Y = 17
 
 **Import rule.** A valid native snapshot supplies the exact saved value, including protection at a slice. Plain Shape3D has no equivalent flag. For each Top and Side projection, knots between slices acquire protection and knots at a slice start unprotected. Equality uses the same projected X in mm as slice deletion, without snapping or merging nearby points. For example, with slices at 500 and 975 mm, an imported knot at 944 mm survives inserting and deleting a slice at 944 mm. Exporting a plain copy loses any explicit native override.
 
-
 ### IDs, styles and hardware
 
 Curve order runs from Stringer top to Stringer bottom. Names support readable selection. Stable IDs link transverse points and styles to the right features after structural edits. Each slice has exactly one point for each feature. Native styles accept six-digit hex colours and positive widths up to six points. An absent style uses the application's fallback.
@@ -948,7 +967,7 @@ The editor's undo snapshot, the file controller's saved-state comparison and the
 
 ## Shape3D exchange
 
-### How to read this mapping
+### Supported XML layout
 
 This describes what `io/shape3d.py` and `fin_exchange.py` actually do with unencrypted S3DX. The [Shape3D X manual](https://www.shape3d.com/Support/User_Manual_V9.htm) documents user-facing concepts. It does not establish every XML identifier or numerical code used here. The example is a five-feature Step-Up. Extra channels or other features can change the indexing.
 
@@ -976,11 +995,11 @@ This describes what `io/shape3d.py` and `fin_exchange.py` actually do with unenc
 | 3 | Deck 1 | curveDefTop3 | curveDefSide3 | 1 |
 | 4 | Stringer top | None | curveDefSide4 | 0 |
 
-For N points, transverse index k maps to N − 1 − k. This reverses traversal *within* each slice. The order of the slices remains tail to nose. With extra features, use `NpCouple` and the first section's control flags instead of assuming Apex always has index 2. A label such as `Fin_twin` also cannot tell you the overall board configuration.
+For N points, transverse index k maps to N − 1 − k. This reverses traversal *within* each slice. The order of the slices remains tail to nose. With extra features, use `NpCouple` and the first section's control flags instead of assuming Apex always has index 2. A label such as `Fin_twin` does not determine the overall board configuration.
 
-### Trace a Rail point through a real file
+### Rail point mapping in BoardLab_demo.s3dx
 
-Use the supplied example to follow one transverse point. This session only reads files. It lists both coordinate systems, the permanent ID if restored from the native model, and the two projection samples at the same X.
+This read-only example resolves a transverse Rail point in both S3DX representations. It reports the two coordinate systems, native feature ID and longitudinal projection samples at the same X.
 
 ```python
 from pathlib import Path
@@ -1059,7 +1078,7 @@ When rebuilding section flags the writer starts with 32, adds 64 when Y is locke
 
 For ordinary spans the writer adds relative vectors to their anchors. An absent arm produces a control at the anchor. For passive runs the ordinary arrays use the split geometry and the Passifs arrays carry parent handles. Point components are written with nine decimal places in cm when a curve is rebuilt.
 
-### What saving actually changes
+### Standard XML write policy
 
 | Situation | Standard output |
 |---|---|
@@ -1179,7 +1198,7 @@ Start by comparing a named design section at the same projected X. Verify units 
 
 ## Source map
 
-Paths below are relative to `boardlab/` unless marked root. Start in the row matching the behaviour you want to change.
+Paths are relative to `boardlab/` unless marked root.
 
 | File or folder | Responsibility |
 |---|---|
@@ -1233,7 +1252,7 @@ Paths below are relative to `boardlab/` unless marked root. Start in the row mat
 4. `Editor.on_change` dispatches notifications. Selection syncs the inspector. Drag previews suspend derived calculations. Completed edits schedule volume and curve updates. Structural edits rebuild the controls and reconcile camera framing. Ghost-only changes request repaint without touching document history.
 5. `Frame` draws the grid, references, working section or longitudinal curves, markers, selection and labels. The longitudinal layer also paints calculated curves and Top hardware. Only working anchors and handles populate ordinary hits. Ghost strokes have their own picking paths.
 
-### How fitting works
+### Fitting algorithm
 
 The measurement controller replaces immutable coordinate tuples on the board or selected Slice. A session ID keeps measurement history associated with each slice through reindexing and scaling. Deleting a slice removes its sets. Board undo restores the slice and measurements. If the next guide undo references a deleted slice, restore that slice first. Ordinary board undo retains the current measurements. A separate guide history tracks the most recent 100 measurement changes. Opening a document or changing board identity clears that history. Measurements have no dependency on selection or drawing pixels.
 
@@ -1273,7 +1292,8 @@ from boardlab.model.curve_fitting import FitOptions, residuals, solve, statistic
 from boardlab.model.entities import BASE, SIDE
 
 app = BoardLabApplication()
-points = (60j, 300 + 25j, 800 + 2j, 1200 + 8j, 1500 + 30j, 1800 + 100j)
+nose = app.document.board.length
+points = (60j, 300 + 25j, 800 + 2j, 1200 + 8j, 1500 + 30j, 1800 + 100j, nose + 111j)
 app.guides.replace(SIDE, points)
 options = FitOptions(SIDE, BASE, app.workspace.selection.station, smoothing=0.1)
 revision, detached = app.fitting.start(options)
@@ -1288,7 +1308,7 @@ else:
 assert app.guides.points(SIDE) == points
 ```
 
-### Extending the program
+### Extension points
 
 | Intended change | Start in | Also check |
 |---|---|---|
@@ -1327,7 +1347,7 @@ Use Board methods for edits. Keep widget state out of the model and unit convers
 | A group appears in XML but cannot be selected | Unsupported plug configuration or incomplete fields | Compare flags with the standard box dictionary. Inspect original XML before editing |
 | Fin position changes after a shape edit | Rail locking or underside placement was recomputed | Compare PointRef X/Y, rail distance, centre and surface angles separately |
 | Shape3D opens the file but styles disappear on return | The native extension may be absent, stale or skipped | Use Ctrl+O on the native project. Keep a separate plain copy |
-| Import reports no readable board | Missing standard geometry, incompatible document or encryption | Try the supplied plain demo and a known readable original |
+| Import reports no readable board | Missing standard geometry, incompatible document or encryption | Compare import results for the supplied plain demo and a known readable original |
 | A solid fails but a mesh can be displayed | The mesh has no closure requirement | Check sections, end caps and the reported sewing or validity error |
 | CAD dependencies appear missing after installation | Different Python environments may be active | Compare `python -c "import sys; print(sys.executable)"` with the VS Code interpreter and run `python -m pip show scipy cadquery-ocp-novtk` |
 
@@ -1335,19 +1355,18 @@ Use Board methods for edits. Keep widget state out of the model and unit convers
 
 ## Verification and maintenance
 
-### Checking a change
+### Automated checks
 
-Run from the release root. The editor needs only requirements.txt. Install development dependencies for lint and type checks, and CAD dependencies for the optional solid and mesh tests.
+The full suite includes offscreen Qt integration tests. The development checks use `requirements-dev.txt`. Solid and mesh tests additionally require `requirements-cad.txt`. Commands run from the repository root in Windows CMD with the project interpreter.
 
-```powershell
-python -m pip install -r requirements-dev.txt
-python -m unittest discover -v
-python -m ruff check .
-python -m ruff format --check .
+```cmd
+python -m unittest discover -s tests -t . -v
+python -m ruff check boardlab tests main.py editor.py compare_engines.py compare_views.py
+python -m ruff format --check boardlab tests main.py editor.py compare_engines.py compare_views.py
 python -m mypy
 ```
 
-For a quick check without Qt, run `python -m unittest discover -s tests/controllers` and `python -m unittest discover -s tests/model`. The full suite adds offscreen Qt integration tests. Mypy checks the application, controllers, state and units. The Qt widgets and numerical engine are outside that type-check scope. The tests protect numerical and visual behaviour under the same runtime. They do not independently establish Shape3D compatibility.
+The Qt-independent test commands are `python -m unittest discover -s tests/controllers` and `python -m unittest discover -s tests/model`. The full suite adds offscreen Qt integration tests. Mypy checks the application, controllers, state and units. The Qt widgets and numerical engine are outside that type-check scope. The tests protect numerical and visual behaviour under the same runtime. They do not independently establish Shape3D compatibility.
 
 ### Test coverage by module
 
@@ -1374,7 +1393,7 @@ For a quick check without Qt, run `python -m unittest discover -s tests/controll
 | test_volume.py | Tapered prism with known quarter volumes, fitted curve bounds, section edit and history |
 | test_fins.py | Fin placement, linked readings, rail locking, opaque XML, round trips, undo and Top-only drawing |
 
-### Practical release check
+### Release verification procedure
 
 1. Open both supplied examples and confirm that their standard geometries agree. Compare the native and plain behaviour of styles and IDs.
 2. Exercise an optional Top and Side projection separately. Edit a manual tangent, switch ownership twice and check the retained shape.
@@ -1384,7 +1403,7 @@ For a quick check without Qt, run `python -m unittest discover -s tests/controll
 6. Inspect the exported standard copy in Shape3D when available. Compare the same projected X before judging a discrepancy. Check volume and the plugs independently.
 7. Export the two solid modes and an open mesh. Compare solid validity and geometry separately from inspection curves and mesh appearance.
 
-### Practical fitting check
+### Fitting verification procedure
 
 1. In the starter board, open Guides → Side and paste the [sample measurements](#measured-guides-and-fitting) in mm. Record the starting RMS and check the current tail and nose Z.
 2. Click Error twice. Confirm that the sign order reverses, the numbers run from 1 down the table and the entry row stays last. Select an interior measurement and check its yellow cross. Check the green tail and blue nose crosses and their matching bold rows.
@@ -1396,7 +1415,7 @@ For a quick check without Qt, run `python -m unittest discover -s tests/controll
 
 Run the following from the v0.82 directory with the original v0.63 source extracted to a separate directory. Use a trusted local source tree. The two implementations run in separate Python processes.
 
-```powershell
+```cmd
 python compare_engines.py ../BoardLab_v0.63 --demo examples/BoardLab_demo_plain.s3dx --cad
 python compare_views.py ../BoardLab_v0.63
 ```
@@ -1411,7 +1430,7 @@ The visual comparison uses the same five-slice test board in both releases. It h
 
 [bezier](#module-bezier) · [canvas](#module-canvas) · [compare_engines](#module-compare_engines) · [constraints](#module-constraints) · [editing](#module-editing) · [main window](#module-main-window) · [controllers](#module-controllers) · [entities](#module-entities) · [shape3d](#module-shape3d) · [file_menu](#module-file_menu) · [fin_exchange](#module-fin_exchange) · [fin dialog](#module-fin-dialog) · [fins](#module-fins) · [measured guides and fitting](#measured-guide-modules) · [fitting](#module-fitting) · [freecad_export](#module-freecad_export) · [geometry](#module-geometry) · [ghost](#module-ghost) · [ghost_geometry](#module-ghost_geometry) · [interpolation](#module-interpolation) · [measurements](#module-measurements) · [board](#module-board) · [overlays](#module-overlays) · [projections](#module-projections) · [scale dialog](#module-scale-dialog) · [s3dx](#module-s3dx) · [template](#module-template) · [topology](#module-topology) · [units](#module-units)
 
-This index covers the main interfaces and numerical helpers. Search for a symbol in VS Code for its implementation. The source map distinguishes model/ editing algorithms from editing controllers. Properties are accessed without parentheses. `Point` is an alias for `ControlPoint`.
+This index covers the main interfaces and numerical helpers. The [source map](#source-map) distinguishes geometry algorithms from editing controllers. Properties are accessed without parentheses. `Point` is an alias for `ControlPoint`.
 
 ### Module bezier
 
