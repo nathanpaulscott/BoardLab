@@ -1,0 +1,40 @@
+# Personal working directory
+/working/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python compiled files and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Development tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# VS Code local settings
+.vscode/
+
+# Build and distribution outputs
+build/
+dist/
+*.egg-info/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Windows system files
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*~

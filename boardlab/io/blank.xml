@@ -1,0 +1,117 @@
+<Shape3d_design>
+  <Board>
+    <Version>9</Version>
+    <VersionNumber>9.1.3.4</VersionNumber>
+    <Name>BoardLab</Name>
+    <Author />
+    <Comment />
+    <User />
+    <Length>196.302</Length>
+    <LengthDev>198.116</LengthDev>
+    <Width>52.070</Width>
+    <Thickness>7.246</Thickness>
+    <Tail_rocker>5.586</Tail_rocker>
+    <Nose_rocker>13.242</Nose_rocker>
+    <StringerMeasurement>1</StringerMeasurement>
+    <Volume>391.821</Volume>
+    <SurfaceProj>7802.628</SurfaceProj>
+    <NbCalquesFastLoad>0</NbCalquesFastLoad>
+    <NbBoxesFastLoad>0</NbBoxesFastLoad>
+    <MinVersion>0</MinVersion>
+    <RockerLengthRescaleRatio>1.000</RockerLengthRescaleRatio>
+    <WidthLengthRescaleRatio>1.000</WidthLengthRescaleRatio>
+    <ThicknessLengthRescaleRatio>1.000</ThicknessLengthRescaleRatio>
+    <StockLMin>0.000</StockLMin>
+    <StockLMax>0.000</StockLMax>
+    <VCResizeThickness>0</VCResizeThickness>
+    <VCResizeRocker>0</VCResizeRocker>
+    <VCResizeNone>1</VCResizeNone>
+    <Symmetry>6</Symmetry>
+    <nbcdTop>15</nbcdTop>
+    <nbcdSide>15</nbcdSide>
+    <ThicknessZStretchTop>1</ThicknessZStretchTop>
+    <ThicknessZStretchSide>1</ThicknessZStretchSide>
+    <iFixedCurveTop>-1</iFixedCurveTop>
+    <iFixedFromTop>-1</iFixedFromTop>
+    <iFixedCurveSide>-1</iFixedCurveSide>
+    <iFixedFromSide>-1</iFixedFromSide>
+    <AfficheCourbureThck>0</AfficheCourbureThck>
+    <ColorThck>0</ColorThck>
+    <ColorCourbureThck>255</ColorCourbureThck>
+    <AfficheCourbureCpl>0</AfficheCourbureCpl>
+    <AfficheGuidelinesCpl>0</AfficheGuidelinesCpl>
+    <ColorCpl>0</ColorCpl>
+    <ColorCourbureCpl>255</ColorCourbureCpl>
+    <ColorGuidelinesCpl>65280</ColorGuidelinesCpl>
+    <NbOptionsPlan>1</NbOptionsPlan>
+    <SelectedOptionsPlan>0</SelectedOptionsPlan>
+    <OptionsPlan_0>
+      <OptionsPlan>
+        <Nom>Plan 0</Nom>
+        <DisplayPlanTop>1	</DisplayPlanTop>
+        <DisplayPlanTopOnly>0	</DisplayPlanTopOnly>
+        <DisplayPlanBot>0	</DisplayPlanBot>
+        <DisplayPlanSide>1	</DisplayPlanSide>
+        <DisplayPlanSlice>0	</DisplayPlanSlice>
+        <PlanSliceX>0.000	</PlanSliceX>
+        <CsteSpacingPlan>0	</CsteSpacingPlan>
+        <SpacingPlan>10.000	</SpacingPlan>
+        <ZoomCadragePlan>100	</ZoomCadragePlan>
+        <UseMeasBarsPlanTop>0	</UseMeasBarsPlanTop>
+        <UseMeasBarsPlanSide>0	</UseMeasBarsPlanSide>
+        <UseMeasBarsPlanCpl>0	</UseMeasBarsPlanCpl>
+        <DisplayMainContours>1	</DisplayMainContours>
+        <DisplaySlicesTopView>1	</DisplaySlicesTopView>
+        <DisplayVConc>1	</DisplayVConc>
+        <DisplayPlanOrgShape>0	</DisplayPlanOrgShape>
+        <DisplayPlanCartoucheDims>1	</DisplayPlanCartoucheDims>
+        <DisplayPlanCartoucheVol>1	</DisplayPlanCartoucheVol>
+        <DisplayPlanCartoucheSurf>0	</DisplayPlanCartoucheSurf>
+        <DisplayPlanCartoucheAR>0	</DisplayPlanCartoucheAR>
+        <DisplayPlanComments>0	</DisplayPlanComments>
+        <DisplayPlanCG>1	</DisplayPlanCG>
+        <DisplayPlanLengthDevProj>1	</DisplayPlanLengthDevProj>
+        <DisplayPlanMeasMethod>1	</DisplayPlanMeasMethod>
+      </OptionsPlan>
+    </OptionsPlan_0>
+    <Number_of_slices>7</Number_of_slices>
+    <Nb_Boxes>0</Nb_Boxes>
+    <Sandwich>0.000</Sandwich>
+    <Densite>0.000</Densite>
+    <Poids>0.000</Poids>
+    <ModuleElastique>0.000</ModuleElastique>
+    <AppliedWeight>0.000</AppliedWeight>
+    <DistanceSupportTail>0.000</DistanceSupportTail>
+    <DistanceSupportNose>0.000</DistanceSupportNose>
+    <Color>15461355</Color>
+    <ColorBot>15461355</ColorBot>
+    <ColorRail>15461355</ColorRail>
+    <Reflexion_coef>24</Reflexion_coef>
+    <Nb_of_computed_slices>256</Nb_of_computed_slices>
+    <Nb_of_lines>40</Nb_of_lines>
+    <Reflexion_coef_Bot>-1</Reflexion_coef_Bot>
+    <Reflexion_coef_Rail>-1</Reflexion_coef_Rail>
+    <Color_Maillage>4194304</Color_Maillage>
+    <Color_CouplesDef>0</Color_CouplesDef>
+    <MaillageStraightBot>1</MaillageStraightBot>
+    <MaillageCouplesDef>1</MaillageCouplesDef>
+    <DefAll>0</DefAll>
+    <DefEdgesOnly>0</DefEdgesOnly>
+    <DisplayBothSides>1</DisplayBothSides>
+    <DisplayDeck>1</DisplayDeck>
+    <DisplayBot>1</DisplayBot>
+    <ImageMappingDeck>0</ImageMappingDeck>
+    <ImageMappingBot>0</ImageMappingBot>
+    <ImageMappingRail>0</ImageMappingRail>
+    <ExtendDecoBot>1</ExtendDecoBot>
+    <ExtendDecoRail>0</ExtendDecoRail>
+    <DuplicateDecoBot>1</DuplicateDecoBot>
+    <DecoSideMargin>    0.00</DecoSideMargin>
+    <DecoSideMarginBot>    0.00</DecoSideMarginBot>
+    <Xmin3D>-1.000000</Xmin3D>
+    <Xmax3D>-1.000000</Xmax3D>
+    <OpenContourTail>0</OpenContourTail>
+    <NbStringers>0</NbStringers>
+    <NbLiseres>0</NbLiseres>
+  </Board>
+</Shape3d_design>
