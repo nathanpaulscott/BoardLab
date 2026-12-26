@@ -27,6 +27,37 @@ class GuiTests(unittest.TestCase):
     def tearDown(self):
         self.e.close()
 
+    def test_pointer_readout_preserves_viewports(self):
+        e = self.e
+        pointer = e.pointer
+
+        def viewports():
+            return [(c.geometry(), c.scales(), c.screen(100 + 50j)) for c in e.views.values()]
+
+        initial = viewports()
+        for kind in range(4):
+            units = Units(kind, 256)
+            e.prefs.units = units
+            for view, axes in ((TOP, "XY"), (SECTION, "YZ"), (SIDE, "XZ")):
+                with self.subTest(view=view, kind=kind):
+                    canvas = e.views[view]
+                    pos = QPoint(22 + kind, 31)
+                    z = canvas.world(pos)
+                    QTest.mouseMove(canvas, pos)
+                    self.app.processEvents()
+                    self.assertEqual(viewports(), initial)
+                    x = units.show(e.display_x(z.real, view), True)
+                    y = units.show(z.imag, True)
+                    expected = f"{view} {axes[0]} {x} {axes[1]} {y} {units.symbol}"
+                    self.assertEqual(" ".join(pointer.text().split()), expected)
+                    self.assertTrue(pointer.isVisible())
+                    flags = int(pointer.alignment())
+                    if pointer.wordWrap():
+                        flags |= int(Qt.TextWordWrap)
+                    area = pointer.contentsRect()
+                    bounds = pointer.fontMetrics().boundingRect(area, flags, pointer.text())
+                    self.assertTrue(area.contains(bounds), (area, bounds))
+
     def test_top_preserves_square(self):
         top = self.e.views[TOP]
         self.assertGreater(top.height(), self.e.views[SIDE].height())

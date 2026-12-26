@@ -313,6 +313,7 @@ All geometry scales uniformly about XYZ zero. This includes rocker, stations, ac
 - Click a vertical station line away from anchors or use the design slice list. The positive half is editable. Reflections are previews. Slice is true scale, V/H shows vertical exaggeration in each view.
 - Select a longitudinal anchor to insert at a specified X or remove an interior anchor. Insertion preserves the curve. Removal refits the two inward handles and can change the shape. End X coordinates stay fixed.
 - Wheel zooms under the cursor. Middle drag pans. Double-click empty space to fit a pane. F fits all to starting extents and the current section. Drag pane dividers to resize.
+- **Pointer** shows the coordinates in the active view using the selected units and ruler. Long readings wrap within the sidebar so the drawing panes stay in place as you move or drag.
 - Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes. Esc cancels a drag. Reset restores the starting board. History retains up to 100 model edits.
 
 ### Selecting overlapping points
@@ -1346,7 +1347,7 @@ For a quick check without Qt, run `python -m unittest discover -s tests/controll
 | test_guide_exchange.py | Mixed units and rulers, independent slices, structural undo, partial files, invalid rows, exact and nearest station selection, legacy CSV and atomic undo |
 | test_guide_entry.py | Independent surface visibility, canvas and keyboard entry, boundary locks, duplicate prevention, CSV restoration, precise suggestions, swatches, ruler prompt, slider and export messages |
 | test_guide_sorting.py | Header clicks, numeric ordering, selection and editing, missing errors, fractional display, CSV and identical fit results after sorting |
-| test_editor.py | Qt interaction, selection, history and display |
+| test_editor.py | Qt interaction, selection, history, display and viewport stability with pointer readings in all four unit formats |
 | test_geometry_edits.py, test_units.py | Geometry operations and ruler formatting without Qt |
 | test_application.py | Transactions, undo, rollback, scaling, hardware, ghost isolation and file lifecycle |
 | test_architecture.py | Dependency direction, cycle detection and headless launch |

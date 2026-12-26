@@ -129,6 +129,9 @@ def build(window, body):
     col.addStretch()
     right.addWidget(label("POINTER", "heading"))
     window.pointer = label("Move over a view")
+    # Let long readings grow vertically without taking width from the canvases.
+    window.pointer.setFixedWidth(scroll.width())
+    window.pointer.setWordWrap(True)
     window.pointer.setStyleSheet("color:#7ee6d7;padding:5px;background:#0e1d2a")
     right.addWidget(window.pointer)
 
