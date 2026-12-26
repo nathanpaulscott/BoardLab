@@ -1,6 +1,12 @@
 # BoardLab 0.82
 
-BoardLab is a Python CAD application for modelling symmetric surfboards. It represents a board as longitudinal cubic Bézier curves and transverse design sections, with one half of each section reflected about the stringer plane. The PySide6 editor and the headless Python API share the same geometry model and editing controllers. BoardLab reads and writes unencrypted Shape3D S3DX files, stores additional editing state in a native XML extension and exports FreeCAD FCStd documents.
+BoardLab is a Python CAD application for designing and editing symmetric surfboards. It represents a board as longitudinal cubic Bézier curves and transverse design sections, with one half of each section reflected about the stringer plane. The PySide6 desktop editor and the headless Python API share the same geometry model and editing controllers.
+
+BoardLab is an independent implementation inspired by the functionality and workflow of Shape3D. It was developed without access to Shape3D’s source code. The project aims to match or improve on Shape3D’s usability, geometric control and editing flexibility.
+
+BoardLab can open, edit and save unencrypted Shape3D S3DX files. Native saves retain standard Shape3D geometry alongside a BoardLab-specific XML extension. This arrangement is designed to let Shape3D read the edited geometry from the same file that BoardLab uses to restore its full editing state. BoardLab can also export a plain S3DX copy without the extension. See [Interoperability and validation limits](#interoperability-and-validation-limits).
+
+BoardLab exports board geometry directly to native FreeCAD FCStd documents. These files can be opened in FreeCAD for further CAD operations, geometric analysis, CAM toolpath generation and CNC machining preparation.
 
 The model uses millimetres. X is projected distance from the tail towards the nose, Y is lateral distance from the stringer and Z is height. Top (XY), Side (XZ) and Slice (YZ) are views of one design. An editable longitudinal projection determines the corresponding coordinate on every design slice. Where the slice owns that coordinate, the longitudinal projection is derived from the section data.
 
