@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QPushButton,
 )
 
+from boardlab.application import BoardLabApplication
 from boardlab.io.s3dx import load_s3dx, save_s3dx
 from boardlab.io.shape3d import export_shape, load_shape
 from boardlab.model.board import Board
@@ -71,6 +72,26 @@ class Geometry(unittest.TestCase):
         del s["Rail"]
         with self.assertRaises(ValueError):
             b.paste_profile(s, 2)
+
+    def test_paste_rejects_reordered_curves(self):
+        app = BoardLabApplication(initial_board=Board())
+        app.editing.insert_curve("Rail", "Channel", 0.7)
+        app.editing.copy_profile()
+        app.history.undo()
+        app.editing.insert_curve(DECK, "Channel", 0.3)
+        before = deepcopy(app.document.board.slices)
+        with self.assertRaisesRegex(ValueError, "same order"):
+            app.editing.paste_profile()
+        self.assertEqual(app.document.board.slices, before)
+
+    def test_paste_matches_ordered_names_across_boards(self):
+        source, target = Board(), Board()
+        source.insert_longitudinal_curve("Rail", "Channel", 0.7)
+        target.insert_longitudinal_curve("Rail", "Channel", 0.3)
+        src, dst = source.slices[2].points, target.slices[2].points
+        self.assertNotEqual(src["Channel"].p, dst["Channel"].p)
+        target.paste_profile(src, 2)
+        self.assertAlmostEqual(dst["Channel"].p, src["Channel"].p)
 
     def test_project(self):
         b = Board()

@@ -14,6 +14,7 @@ class Document:
     path: Path | None = None
     stem: str = "BoardLab"
     saved: str = ""
+    import_name: str | None = None  # Display only. Plain and recovered boards have no path.
     reference: Board = field(init=False, repr=False)
 
     def capture_reference(self) -> None:

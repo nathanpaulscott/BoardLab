@@ -172,6 +172,49 @@ def rebuild_run(points, lo, hi):
     b.split_incoming = right.incoming
 
 
+def _distance_turns(p, q, r, s, target, vertical_scale):
+    """Find interior turning points of squared display distance to a cubic."""
+
+    def dot(x, y):
+        return x.real * y.real + vertical_scale**2 * x.imag * y.imag
+
+    # The derivative has the sign of (B - target) dot B'. Multiplying
+    # the cubic and quadratic Bernstein bases gives these quintic controls.
+    u, v, w = q - p, r - q, s - r
+    p, q, r, s = p - target, q - target, r - target, s - target
+    controls = (
+        dot(p, u),
+        (2 * dot(p, v) + 3 * dot(q, u)) / 5,
+        (dot(p, w) + 6 * dot(q, v) + 3 * dot(r, u)) / 10,
+        (3 * dot(q, w) + 6 * dot(r, v) + dot(s, u)) / 10,
+        (3 * dot(r, w) + 2 * dot(s, v)) / 5,
+        dot(s, w),
+    )
+    spans = [(0.0, 1.0, controls)]
+    while spans:
+        lo, hi, controls = spans.pop()
+        # Bernstein weights are nonnegative. Only spans with both signs
+        # can contain an interior extremum, even on a tightly folded rail.
+        if not min(controls) < 0 < max(controls):
+            continue
+        mid = (lo + hi) / 2
+        if hi - lo < 1e-14:
+            yield mid
+            continue
+        # De Casteljau subdivision at the midpoint. A root exactly on the
+        # split becomes an endpoint and could be skipped on both halves.
+        a, b, c, d, e, f = controls
+        ab, bc, cd, de, ef = (a + b) / 2, (b + c) / 2, (c + d) / 2, (d + e) / 2, (e + f) / 2
+        left2, bcd, cde, right2 = (ab + bc) / 2, (bc + cd) / 2, (cd + de) / 2, (de + ef) / 2
+        left3, center, right3 = (left2 + bcd) / 2, (bcd + cde) / 2, (cde + right2) / 2
+        left4, right4 = (left3 + center) / 2, (center + right3) / 2
+        value = (left4 + right4) / 2
+        if value == 0:
+            yield mid
+        spans.append((lo, mid, (a, ab, left2, left3, left4, value)))
+        spans.append((mid, hi, (value, right4, right3, right2, ef, f)))
+
+
 def slide_knot(points, index, target, vertical_scale):
     """Project a drag onto the parent cubic between the two immediate neighbours."""
     lo, hi = next((i, j) for i, j in passive_runs(points) if i < index < j)
@@ -183,6 +226,8 @@ def slide_knot(points, index, target, vertical_scale):
     lower = min(knot.passive_u, start + 0.0001)
     upper = max(knot.passive_u, end - 0.0001)
     p, q, r, s = a.p, a.p + a.outgoing, b.p + b.incoming, b.p
+    if p == q == r == s:
+        return False
 
     def position(t):
         u = 1 - t
@@ -192,23 +237,9 @@ def slide_knot(points, index, target, vertical_scale):
         delta = position(t) - target
         return delta.real**2 + (vertical_scale * delta.imag) ** 2
 
-    # Folded rails can have multiple local minima. Refine each sampled minimum
-    # and include both limits for drags beyond a neighbouring anchor.
-    grid = [blend(lower, upper, i / 32) for i in range(33)]
-    errors = [distance(t) for t in grid]
     candidates = [knot.passive_u, lower, upper]
-    for i, error in enumerate(errors):
-        first, last = max(0, i - 1), min(32, i + 1)
-        if error > min(errors[first], errors[last]):
-            continue
-        lbound, ubound = grid[first], grid[last]
-        for _ in range(60):
-            x, y = blend(lbound, ubound, 1 / 3), blend(lbound, ubound, 2 / 3)
-            if distance(x) < distance(y):
-                ubound = y
-            else:
-                lbound = x
-        candidates.append((lbound + ubound) / 2)
+    turns = _distance_turns(p, q, r, s, target, vertical_scale)
+    candidates.extend(t for t in turns if lower < t < upper)
     t = min(candidates, key=distance)
     if abs(t - knot.passive_u) < 1e-12:
         return False

@@ -118,6 +118,10 @@ python main.py
 | Document path | Startup, Reset, plain import and recovery produce a document without a native save destination. The first Save requests one |
 | Session state | Preferences, history, visibility, clipboard contents and comparison geometry remain outside the native model |
 
+If you reopen the current file with unsaved changes, **Save** opens the version you just wrote. **Discard** loads the version on disk. **Cancel** keeps your edits and undo history.
+
+**Reset** cancels any active drag and starts an unsaved copy of the startup board. Undo and redo across Reset restore each board’s filename, save destination, curve styles and saved outline. If you saved or exported the new board over the old file, undo restores the earlier geometry without a save destination. Ctrl+S then asks where to save it.
+
 A metadata or geometry change inside `Board` can invalidate the native snapshot. Scene changes outside that element leave the board digest unchanged. A rejected snapshot produces a warning and a standard-geometry import. Visual agreement alone cannot establish preservation of IDs, passive controls, tangent ownership or styles. See [validation and recovery](#validation-recovery-and-disk-writes).
 
 [Back to contents](#contents)
@@ -384,7 +388,7 @@ The selected part draws above overlapping markers in its own colour with a text 
 
 ### Editing controls
 
-- **Rail profile**. Click in Slice and press Ctrl+C. Choose a destination station, then press Ctrl+V in Slice. Both commands are in the Slice right-click menu. Copy takes an internal snapshot that can be pasted repeatedly. The target needs matching longitudinal curve names and positive width and thickness. Ctrl+Z reverses the entire paste.
+- **Rail profile**. Click in Slice and press Ctrl+C. Choose a destination station, then press Ctrl+V in Slice. Both commands are in the Slice right-click menu. Copy takes an internal snapshot that can be pasted repeatedly. Both sections need positive width and thickness and the same curve names in the same order from deck to bottom. You can paste between compatible boards even if their curve IDs differ. Ctrl+Z reverses the entire paste.
 - Y scales with the ratio of half-widths. Z scales with the ratio of stringer thicknesses about the bottom stringer. Each locked coordinate stays at its target value. Both transverse handles are scaled relative to their new anchor, including stringer handles. Tangent types and fixed directions transfer. Longitudinal control points on editable guides stay put. Extra curves such as channel points participate under the same rules.
 - **Continuous slice**. Shift-click in Top and move the mouse. In Preferences, enable “Hold bottom stringer fixed and move Z scale” to remove rocker motion on screen. The Z labels still show real heights. Leave it off for the original fixed datum. This is independent of station overlay alignment.
 - **Longitudinal curves**. Click the longitudinal curve name to set its colour and width in points for Top and Side. At zero the field reads “Use global width”. Confirming Reset to defaults clears both settings. Preferences can clear all local widths while retaining colours. Styles match by longitudinal curve name. Use the point selector or click in Slice to select an anchor.
@@ -902,7 +906,7 @@ For an ordinary cubic, the four controls are the start anchor, start plus outgoi
 A passive point marks a position on a parent cubic. Its parameter is measured on that parent. The active endpoints retain the parent handles. The split handles describe the smaller spans used for drawing and export. Recomputing these on every read could discard precision from the source file.
 
 - `rebuild_run` re-subdivides a changed parent using the stored parameters.
-- `PointConstraints.can_slide` checks ownership separately from direct coordinate locks. During a drag, `slide_passive` uses `slide_knot` to find the closest position in display proportions, including Side exaggeration. Only the two adjoining spans get new split controls.
+- `PointConstraints.can_slide` checks ownership separately from direct coordinate locks. During a drag, `slide_knot` compares the current position, both neighbour limits and the turning points of squared distance in display proportions, including Side exaggeration. `_distance_turns` subdivides the derivative in Bernstein form to separate nearby minima on folded curves. Only the two adjoining spans get new split controls.
 - `insert_knot` and `activate_knot` use the same cubic subdivision. Inside a passive run, insertion splits the displayed segment at its local parameter and activates that subdivision on the parent. The parameters of the remaining passive points are rescaled on each side.
 - `release_runs` promotes the existing split controls when the parent relationship can no longer hold.
 - `join_knot` uses `join_bounds` for both Passive and Remove. It passes the two unsplit parent cubics to `joined_handles`, then rebuilds the remaining subdivisions. The fit uses fixed projected X for longitudinal curves and arc length for transverse curves.
@@ -1075,6 +1079,8 @@ Undo copies the board and selection. The unsaved-change check compares the curre
 
 ### Opening and saving a board
 
+`DocumentController.open` validates the selected file before asking about unsaved edits. After confirmation it reads the file again and parses it again only if the bytes changed. This covers Save As to the selected file and standard-only import. A failed read or parse leaves the current board and its history in place.
+
 | Operation | Code path | What to check |
 |---|---|---|
 | Native S3DX save | `Files.save` → `DocumentController.save_as` → `save_s3dx` → `export_shape` and `snapshot` | Standard geometry uses cm. The BoardLab sibling stores mm, ownership, handles and styles. The writer reloads and compares geometry before committing. |
@@ -1082,7 +1088,7 @@ Undo copies the board and selection. The unsaved-change check compares the curre
 | Standard import or export | `load_s3dx(standard_only=True)` or `export_shape` | Section order reverses across the boundary. Handle sides and passive parameters must follow that reversal. |
 | FreeCAD export | `export_fc` → `surface_fit` or `skin` → `make_project` | Solid modes fit section controls along the board. Mesh mode leaves the ends open. |
 
-Undo snapshots include selection. Change detection compares serialised board data and styles. The native XML stores editable design data without UI history. The saved outline uses a separate in-memory copy of the board after fitting on open or writing a successful save. Only the working board participates in recalculation. A `Change.SAVED` event repaints the views without moving the cameras.
+Ordinary undo restores geometry and selection while retaining the latest Save As destination and saved digest. Only Reset snapshots include `ResetState`, which also tracks the path, suggested filename, import name, styles, saved digest and reference. A successful save or export clears any conflicting destination in Reset history. The native XML stores editable design data without UI history. The saved outline uses a separate in-memory copy of the board after fitting on open or writing a successful save. Only the working board participates in recalculation. A `Change.SAVED` event repaints the views without moving the cameras.
 
 [Back to contents](#contents)
 
@@ -1511,18 +1517,18 @@ The Qt-independent test commands are `python -m unittest discover -s tests/contr
 | test_guide_exchange.py | Mixed units and rulers, independent slices, structural undo, partial files, invalid rows, exact and nearest station selection, legacy CSV and atomic undo |
 | test_guide_entry.py | Independent surface visibility, canvas and keyboard entry, boundary locks, duplicate prevention, CSV restoration, precise suggestions, swatches, ruler prompt, slider and export messages |
 | test_guide_sorting.py | Header clicks, numeric ordering, selection and editing, missing errors, fractional display, CSV and identical fit results after sorting |
-| test_editor.py | Saved outlines across edits, views and topology changes, Qt interaction, selection, history, display and viewport stability with pointer readings in all four unit formats |
+| test_editor.py | Save on reopen, Reset undo and redo with Ctrl+S, saved outlines, Qt interaction, selection, history, display and viewport stability with pointer readings in all four unit formats |
 | test_geometry_edits.py, test_units.py | Geometry operations and ruler formatting without Qt |
 | test_interpolation.py (controllers and integration) | Per-curve tangent settings, method selection, fixed saved outlines across recalculation, ghost matching, station reconciliation, local deletion fits and drag history |
 | test_superset.py | Slice 2 curvature and tail width, sampling weights, selective retries and fallback |
 | test_longitudinal_clearance.py | Folded sections, nonnegative Top widths and angular controls |
-| test_application.py | Transactions, undo, rollback, scaling, hardware, ghost isolation and file lifecycle |
+| test_application.py | Transactions, undo, rollback, scaling, hardware, ghost isolation, file validation, Save As on open and document identity across Reset |
 | test_architecture.py | Dependency direction, cycle detection and headless launch |
 | test_engine.py | Feature identities, projections, subdivisions and snapshot associations |
-| test_passive.py, test_passive_joins.py, test_passive_splits.py | Parent spans, Remove and Passive equivalence, geometric error, projection locks, consecutive subdivisions, reactivation, insertion and file round trips |
+| test_passive.py, test_passive_joins.py, test_passive_splits.py | Parent spans, Remove and Passive equivalence, geometric error, projection locks, sliding on folded curves, consecutive subdivisions, reactivation, insertion and file round trips |
 | test_calculated.py | Section extrema, read-only curves and display behaviour |
 | test_s3dx.py | Standard and native reads, writes and recovery |
-| test_release.py | Measurement and release-level regression checks |
+| test_release.py | Rail profile order and cross-board compatibility, measurement and release-level regression checks |
 | test_volume.py | Tapered prism with known quarter volumes, fitted curve bounds, section edit and history |
 | test_fins.py | Fin placement, linked readings, rail locking, opaque XML, round trips, undo and Top-only drawing |
 
@@ -1683,7 +1689,7 @@ Canvas is the thin Qt entry point. Camera methods delegate to camera.py. Picking
 |---|---|
 | `BoardLabApplication()` | Create one independent session and bind its controllers |
 | `BoardLabApplication.preview_scale`, `clear_scale_preview`, `scale` | Preview or apply board and reference percentages |
-| `BoardLabApplication.reset` | Install the starter design and keep the previous geometry in history |
+| `BoardLabApplication.reset` | Install the starter design and keep the previous board and its document identity in history |
 | `DocumentController.signature`, `dirty` | Compare editable content and styles with the last saved state |
 | `DocumentController.open`, `save_as`, `export` | Load a candidate, commit verified bytes or create a separate export |
 | `SelectionController.select`, `deselect`, `station`, `visibility` | Resolve model keys, selections and visibility without Qt |

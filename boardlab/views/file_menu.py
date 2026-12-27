@@ -21,7 +21,6 @@ from PySide6.QtWidgets import (
     QSpinBox,
 )
 
-from boardlab import __version__
 from boardlab.model.entities import SECTION
 
 
@@ -181,7 +180,6 @@ class Files:
             return
         if warning:
             QMessageBox.warning(self.e, "BoardLab snapshot skipped", warning)
-        self.e.setWindowTitle(f"BoardLab {__version__}    /    " + p.name)
         self.e.views[SECTION].setFocus()
 
     def destination(self, ext, plain=False):
@@ -200,7 +198,6 @@ class Files:
         if not p:
             return False
         self.documents.save_as(p, write_file)
-        self.e.setWindowTitle(f"BoardLab {__version__}    /    " + p.name)
         self.e.pointer.setText("Saved " + p.name)
         return True
 

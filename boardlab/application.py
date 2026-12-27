@@ -74,10 +74,13 @@ class BoardLabApplication:
         s.key, s.part = (SECTION, name, s.station), "anchor"
 
     def reset(self) -> None:
+        """Start an unsaved template and keep the previous document available for undo."""
         board = default_board()
         prepare_import(self.history, board)
+        self.history.cancel_drag()
         old = self.history.snapshot(reset=True)
         self.document.path, self.document.stem = None, "BoardLab"
+        self.document.import_name, self.document.saved = None, ""
         self.workspace.hidden.clear()
         self.document.board = board
         self._select_middle_slice()

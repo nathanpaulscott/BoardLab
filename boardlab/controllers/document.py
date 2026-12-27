@@ -64,11 +64,17 @@ class DocumentController:
         standard_only: bool = False,
         confirm: Callable[[], bool] | None = None,
     ) -> str | None:
-        """Parse before asking the UI to discard the old board. Return a recovery warning."""
+        """Validate before prompting, then open the version left on disk by the prompt."""
         p = Path(path)
-        b, styles, warning = load_s3dx(p.read_bytes(), standard_only=standard_only)
-        if confirm is not None and not confirm():
-            return None
+        raw = p.read_bytes()
+        b, styles, warning = load_s3dx(raw, standard_only=standard_only)
+        if confirm is not None:
+            if not confirm():
+                return None
+            # Save or Save As can replace the candidate, even through a different path.
+            latest = p.read_bytes()
+            if latest != raw:
+                b, styles, warning = load_s3dx(latest, standard_only=standard_only)
         h, d = self.history, self.state
         prepare_import(h, b)
         w = h.workspace
@@ -81,6 +87,7 @@ class DocumentController:
         s.station = len(b.slices) // 2
         s.key, s.part = (SECTION, APEX, s.station), "anchor"
         d.path = p if styles is not None else None
+        d.import_name = None if d.path else p.name
         d.stem = p.stem + ("_BoardLab" if not d.path and p.suffix.lower() == ".s3dx" else "")
         self._mark_saved()
         h.changes.emit(Change.DOCUMENT)
@@ -95,7 +102,8 @@ class DocumentController:
         d = self.state
         data = save_s3dx(d.board, d.styles, along_stringer=self.preferences.along_stringer)
         writer(p, data)
-        d.path, d.stem = p, p.stem
+        self.history.forget_destination(p)
+        d.path, d.stem, d.import_name = p, p.stem, None
         self._mark_saved()
         self.history.changes.emit(Change.SAVED)
 
@@ -123,6 +131,7 @@ class DocumentController:
                 ) from ex
             data = export_fc(d.board, *cad_options, title=p.stem)
         writer(p, data)
+        self.history.forget_destination(p)
 
     def set_curve_style(self, name: str, style: dict) -> None:
         """Style changes affect native persistence but stay outside geometry undo."""

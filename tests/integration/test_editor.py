@@ -10,6 +10,7 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
+from boardlab.io.s3dx import load_s3dx
 from boardlab.model.bezier import value
 from boardlab.model.board import Board
 from boardlab.model.entities import APEX, BASE, DECK, SECTION, SIDE, TOP
@@ -692,6 +693,51 @@ class GuiTests(unittest.TestCase):
                 self.assertEqual(e.before.longitudinal, first)
             QTest.mouseClick(e.views[SECTION], Qt.LeftButton, pos=QPoint(20, 35))
             self.assertEqual(e.before.longitudinal, first)
+
+    def test_reopen_same_file_after_save_prompt(self):
+        from PySide6.QtWidgets import QFileDialog, QMessageBox
+
+        e = self.e
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "board.s3dx"
+            with patch.object(e.files, "destination", return_value=path):
+                self.assertTrue(e.files.save())
+            e.editing.scale_board(1.1)
+            length = e.board.length
+            with (
+                patch.object(QFileDialog, "getOpenFileName", return_value=(str(path), "")),
+                patch.object(QMessageBox, "question", return_value=QMessageBox.Save) as prompt,
+            ):
+                e.files.open()
+            prompt.assert_called_once()
+            self.assertEqual(load_s3dx(path.read_bytes())[0].length, length)
+            self.assertEqual(e.board.length, length)
+            self.assertEqual(e.before.length, length)
+            self.assertFalse(e.app.documents.dirty)
+
+    def test_reset_undo_redo_restores_save_target_and_title(self):
+        e = self.e
+        with TemporaryDirectory() as folder:
+            a = Path(folder) / "A.s3dx"
+            b = Path(folder) / "B.s3dx"
+            with patch.object(e.files, "destination", side_effect=[a, b]):
+                self.assertTrue(e.files.save())
+                e.editing.scale_board(1.1)
+                length = e.board.length
+                e.reset()
+                self.assertTrue(e.files.save())
+            saved_b = b.read_bytes()
+            e.undo.click()
+            self.assertEqual(e.files.path, a)
+            self.assertIn(a.name, e.windowTitle())
+            self.assertTrue(e.app.documents.dirty)
+            QTest.keyClick(e.views[SECTION], Qt.Key_S, Qt.ControlModifier)
+            self.assertEqual(load_s3dx(a.read_bytes())[0].length, length)
+            self.assertEqual(b.read_bytes(), saved_b)
+            e.redo.click()
+            self.assertEqual(e.files.path, b)
+            self.assertIn(b.name, e.windowTitle())
+            self.assertFalse(e.app.documents.dirty)
 
     def test_saved_outline_refreshes_in_all_views(self):
         e = self.e

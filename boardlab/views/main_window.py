@@ -36,7 +36,6 @@ class Editor(QWidget):
     def __init__(self, settings=None, *, initial_board=None):
         """Load preferences, create the initial board and wire the views to this editor."""
         super().__init__()
-        self.setWindowTitle(f"BoardLab   /   Surfboard editor  {__version__}")
         self.resize(1400, 900)
         self.setStyleSheet(STYLE)
         self.settings = settings
@@ -46,6 +45,7 @@ class Editor(QWidget):
         self.app = BoardLabApplication(
             initial_board=initial_board, interpolation=method if method in METHODS else "solver"
         )
+        self.update_title()
         self.prefs = self.app.preferences
         self.ghost = self.app.ghost
         self.editing = self.app.editing
@@ -110,8 +110,20 @@ class Editor(QWidget):
         self.rebuild()
         self.volume.calculate()
 
+    def update_title(self):
+        """Show the active file or import name, including after Reset undo and redo."""
+        d = self.app.document
+        name = d.path.name if d.path else d.import_name
+        self.setWindowTitle(
+            f"BoardLab {__version__}    /    {name}"
+            if name
+            else f"BoardLab   /   Surfboard editor  {__version__}"
+        )
+
     def on_change(self, change: Change) -> None:
         """React to completed operations without adding entries to undo history."""
+        if change in (Change.DOCUMENT, Change.SAVED):
+            self.update_title()
         if change in (
             Change.GUIDES,
             Change.GEOMETRY,
@@ -483,10 +495,8 @@ class Editor(QWidget):
 
     def reset(self):
         """Start an untitled example board and record the previous geometry for undo."""
-        self.stop_scan()
+        self.cancel()
         self.app.reset()
-        self.setWindowTitle(f"BoardLab   /   Surfboard editor  {__version__}")
-        self.fit()
 
     def closeEvent(self, event):
         """Honour the file controller's unsaved-change decision on window close."""

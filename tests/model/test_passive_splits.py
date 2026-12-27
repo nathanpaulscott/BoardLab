@@ -56,6 +56,39 @@ class PassiveSplits(TestCase):
         slide_knot(points, 1, 3j, 2)
         self.assertAlmostEqual(points[1].p, 2.4 + 2.4j)
 
+    def test_slide_finds_exact_target_on_tightly_folded_slice(self):
+        points = [
+            Point(100 + 2.125j, outgoing=110),
+            Point(0j, mode="Passive", passive_u=0.25),
+            Point(111 + 0j, incoming=99),
+        ]
+        rebuild_run(points, 0, 2)
+        # The other branch has a nearby local minimum at u = 0.54368.
+        target = 183.605001051 + 1.12303334925j
+        slide_knot(points, 1, target, 1)
+        self.assertAlmostEqual(points[1].passive_u, 0.481, places=10)
+        self.assertAlmostEqual(points[1].p, target, places=10)
+
+    def test_slide_retains_minimum_on_subdivision_boundary(self):
+        points = [
+            Point(0j, outgoing=1),
+            Point(0j, mode="Passive", passive_u=0.25),
+            Point(3 + 0j, incoming=-1),
+        ]
+        rebuild_run(points, 0, 2)
+        slide_knot(points, 1, 1.5 + 1j, 1)
+        self.assertEqual(points[1].passive_u, 0.5)
+
+    def test_slide_leaves_collapsed_span_unchanged(self):
+        points = [
+            Point(5 + 3j, outgoing=0j),
+            Point(0j, mode="Passive", passive_u=0.2),
+            Point(5 + 3j, incoming=0j),
+        ]
+        rebuild_run(points, 0, 2)
+        self.assertFalse(slide_knot(points, 1, 5 + 3j, 1))
+        self.assertEqual(points[1].passive_u, 0.2)
+
     def test_inserting_on_each_subspan_matches_reactivation(self):
         params = [0.2, 0.7]
         for i, (start, end) in enumerate(((0, 0.2), (0.2, 0.7), (0.7, 1))):

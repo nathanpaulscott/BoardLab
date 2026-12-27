@@ -159,8 +159,8 @@ def paste_profile(board, source, index):
     copied passive span, release the span at the destination.
     """
     target = board.slices[index].points
-    if set(source) != set(target):
-        raise ValueError("Copy a section with the same point families first.")
+    if tuple(source) != tuple(target):
+        raise ValueError("Both sections need the same curve names in the same order.")
     if source == target:
         return
 

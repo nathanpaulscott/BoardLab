@@ -131,6 +131,115 @@ class ControllerTests(unittest.TestCase):
             a.documents.open(plain)
             self.assertIsNone(a.document.path)
 
+    def test_open_after_save_as_uses_new_bytes_and_respects_standard_import(self):
+        a = self.app
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "chosen.s3dx"
+            a.documents.export(path)
+            a.editing.scale_board(1.1)
+            length = a.document.board.length
+
+            def save_as():
+                a.documents.save_as(path)
+                return True
+
+            a.documents.open(path, confirm=save_as)
+            self.assertEqual(a.document.path, path)
+            self.assertEqual(a.document.board.length, length)
+            self.assertFalse(a.documents.dirty)
+            self.assertFalse(a.history.past)
+
+            a.editing.scale_board(0.9)
+            length = a.document.board.length
+            a.documents.open(path, standard_only=True, confirm=save_as)
+            self.assertIsNone(a.document.path)
+            self.assertEqual(a.document.import_name, path.name)
+            self.assertAlmostEqual(a.document.board.length, length)
+            self.assertFalse(a.documents.dirty)
+
+    def test_failed_open_validates_before_prompt_and_before_replacing_board(self):
+        a = self.app
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "chosen.s3dx"
+            invalid = b"<Root/>"
+            path.write_bytes(invalid)
+            with self.assertRaises(ValueError):
+                a.documents.open(path, confirm=lambda: self.fail("Invalid file prompted"))
+            a.documents.save_as(path)
+            a.editing.scale_board(1.1)
+            board = a.document.board
+
+            def replace_file():
+                path.write_bytes(invalid)
+                return True
+
+            with self.assertRaises(ValueError):
+                a.documents.open(path, confirm=replace_file)
+            self.assertIs(a.document.board, board)
+            self.assertTrue(a.documents.dirty)
+            self.assertEqual(len(a.history.past), 1)
+
+    def test_reset_restores_each_saved_document_and_its_styles(self):
+        a = self.app
+        with TemporaryDirectory() as folder:
+            first, second = Path(folder) / "first.s3dx", Path(folder) / "second.s3dx"
+            a.documents.set_curve_style("Rail", {"width": 2.5})
+            a.editing.scale_board(1.1)
+            a.documents.save_as(first)
+            a.reset()
+            a.documents.clear_line_widths()
+            a.documents.save_as(second)
+            a.history.undo()
+            self.assertEqual(a.document.path, first)
+            self.assertEqual(a.document.stem, first.stem)
+            self.assertEqual(a.document.styles["Rail"]["width"], 2.5)
+            self.assertFalse(a.documents.dirty)
+            a.history.redo()
+            self.assertEqual(a.document.path, second)
+            self.assertEqual(a.document.stem, second.stem)
+            self.assertNotIn("width", a.document.styles["Rail"])
+            self.assertFalse(a.documents.dirty)
+
+    def test_reset_does_not_restore_overwritten_save_destination(self):
+        a = self.app
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "reused.s3dx"
+            a.editing.scale_board(1.1)
+            a.documents.save_as(path)
+            a.reset()
+            a.documents.save_as(path)
+            a.history.undo()
+            self.assertIsNone(a.document.path)
+            self.assertTrue(a.documents.dirty)
+            a.history.redo()
+            self.assertEqual(a.document.path, path)
+            self.assertFalse(a.documents.dirty)
+
+    def test_export_over_redo_destination_leaves_restored_board_unsaved(self):
+        a = self.app
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "reused.s3dx"
+            a.editing.scale_board(1.1)
+            a.reset()
+            a.documents.save_as(path)
+            a.history.undo()
+            a.documents.export(path)
+            a.history.redo()
+            self.assertIsNone(a.document.path)
+            self.assertTrue(a.documents.dirty)
+
+    def test_reset_cancels_drag_before_recording_document(self):
+        a = self.app
+        a.selection.select((TOP, APEX, 1))
+        original = a.documents.signature()
+        a.history.begin_drag()
+        a.editing.update_drag("anchor", 950 + 260j)
+        self.assertNotEqual(a.documents.signature(), original)
+        a.reset()
+        self.assertIsNone(a.history.pending)
+        a.history.undo()
+        self.assertEqual(a.documents.signature(), original)
+
     def test_saved_reference_survives_failed_operations_exports_and_reset_undo(self):
         a = self.app
         with TemporaryDirectory() as folder:
@@ -155,8 +264,16 @@ class ControllerTests(unittest.TestCase):
             self.assertEqual(template.slices, a.document.board.slices)
             a.history.undo()
             self.assertIs(a.document.reference, reference)
+            self.assertEqual(a.document.path, path)
+            self.assertTrue(a.documents.dirty)
+            a.history.undo()
+            self.assertEqual(a.document.path, path)
+            self.assertFalse(a.documents.dirty)
+            a.history.redo()
             a.history.redo()
             self.assertIs(a.document.reference, template)
+            self.assertIsNone(a.document.path)
+            self.assertTrue(a.documents.dirty)
             a.documents.open(path)
             self.assertIsNot(a.document.reference, template)
             self.assertEqual(a.document.reference.slices, reference.slices)
