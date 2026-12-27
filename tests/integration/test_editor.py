@@ -147,6 +147,27 @@ class GuiTests(unittest.TestCase):
         self.drag((SECTION, APEX, 2), "anchor", QPoint(20, 6), True)
         self.assertEqual(e.board.slices, last)
 
+    def test_drag_passive_in_each_view(self):
+        e = self.e
+        for key in ((TOP, APEX, 1), (SIDE, BASE, 1), (SECTION, "Rail", 2)):
+            with self.subTest(key=key):
+                e.select(key)
+                e.editing.set_tangent_mode("Passive")
+                chain, i = e.board.chain(*key)
+                before = deepcopy(chain)
+                self.drag(key, "anchor", QPoint(-19, 5))
+                after = deepcopy(chain)
+                self.assertNotEqual(after[i].p, before[i].p)
+                self.assertEqual(after[i].mode, "Passive")
+                self.assertEqual(after[i - 1].outgoing, before[i - 1].outgoing)
+                self.assertEqual(after[i + 1].incoming, before[i + 1].incoming)
+                e.undo.click()
+                self.assertEqual(e.board.chain(*key)[0], before)
+                e.redo.click()
+                self.assertEqual(e.board.chain(*key)[0], after)
+                self.drag(key, "anchor", QPoint(12, 3), cancel=True)
+                self.assertEqual(e.board.chain(*key)[0], after)
+
     def test_tangent_ownership_gui(self):
         e = self.e
         self.assertNotIn((APEX, TOP), e.auto_fit)

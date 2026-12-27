@@ -247,7 +247,7 @@ def refresh(window):
     if not policy.editable:
         detail = "Guide locked"
     elif policy.mode == "Passive":
-        detail = "Passive · follows parent curve"
+        detail = "Passive · drag along curve" if policy.can_slide else "Passive · position locked"
     elif window.part != "anchor" and policy.mode == "Fixed angle":
         detail = policy.mode
     else:

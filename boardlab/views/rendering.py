@@ -126,7 +126,7 @@ class Frame:
         self.canvas.hits.append((key, part, pos))
         if active and part == self.editor.part:
             return  # The selection is painted last, above overlapping points.
-        locked = part == "anchor" and all(self.board.locks(*key))
+        locked = part == "anchor" and self.board.point_rules(*key).anchor_locked
         if locked:
             self.locked_dot(pos)
             return
@@ -321,7 +321,7 @@ class Frame:
     def selection(self):
         for key, part, pos in self.canvas.hits:
             if key == self.editor.key and part == self.editor.part:
-                locked = part == "anchor" and all(self.board.locks(*key))
+                locked = part == "anchor" and self.board.point_rules(*key).anchor_locked
                 # Repaint the chosen part last. Even a zero-length handle
                 # must remain visible above the anchor at the same pixel.
                 color = LOCKED_GREY if locked else INK[PARTS.index(part)]

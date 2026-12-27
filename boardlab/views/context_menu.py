@@ -154,7 +154,7 @@ def choose_point(canvas, pos, hits, numeric):
             place = f"Point {index + 1}"
         axes = AXES[view]
         coords = f"{axes[0]} {e.prefs.units.show(e.display_x(z.real, view), True)}    {axes[1]} {e.prefs.units.show(z.imag, True)}"
-        locked = part == "anchor" and all(e.board.locks(*key))
+        locked = part == "anchor" and e.board.point_rules(*key).anchor_locked
         title = f"{name}   ·   {place}   ·   {part.title()}" + (" (locked)" if locked else "")
         icon = QPixmap(12, 12)
         icon.fill(QColor(e.color(name) if part == "anchor" else INK[PARTS.index(part)]))

@@ -463,7 +463,7 @@ Internal X is projected distance from the tail in mm. The display can instead me
 | Slice Stringer top or Stringer bottom | Horizontal or Angular | Horizontal keeps the handle level. Angular lets you change both Y and Z. Both anchor coordinates stay locked |
 | Slice Apex | Vertical only | Adjust the two handle lengths independently. Top owns Apex Y. Change Apex Z in Slice when Side Edit is off, or in Side when it is on |
 
-In Top and Side, the tail and nose anchors stay at X = 0 and X = board length respectively. Each handle stays within the adjoining X interval. Switching to Horizontal or Vertical keeps the handle length, including zero, up to that limit. Switching to Angular keeps the current slope until you move the handle. Interior points retain their usual tangent choices. Passive anchors remain locked.
+In Top and Side, the tail and nose anchors stay at X = 0 and X = board length respectively. Each handle stays within the adjoining X interval. Switching to Horizontal or Vertical keeps the handle length, including zero, up to that limit. Switching to Angular keeps the current slope until you move the handle. Interior points retain their usual tangent choices. Passive anchors can slide along editable curves.
 
 **Imported geometry.** Opening a file or selecting a point preserves the original controls. A sloping Slice stringer handle appears as Angular even on an older board. Pasting a profile scales both components of the handle. Inserting a slice keeps the interpolated slope.
 
@@ -523,6 +523,11 @@ Use **Longitudinal Curves > Auto-fit** in the sidebar. Top and Side have indepen
 - Inserting a slice into a manual curve subdivides its cubic. This can shorten handles while preserving the path. Removing a slice keeps the surviving manual vectors.
 
 ### Passive points
+
+**Drag a passive point** to slide it along its existing curve. It stops just short of either immediate neighbour, including another passive point. The point stays passive. Numeric coordinates and arrow keys remain locked. Press Esc to cancel or Ctrl+Z to undo the drag.
+
+- In Top or Side, enable **Edit** for that projection. The other projection's Edit setting is independent.
+- In Slice, both **Top Edit** and **Side Edit** must be off for that feature. Sliding keeps the selected section's shape but moves the feature on its calculated Top and Side curves. This can change intermediate sections and board volume.
 
 Select an interior anchor and choose **Passive** under Tangent type. BoardLab fits the same curve as **Remove point** and keeps the selected point on it without independent handles. It skips consecutive passive points to find the nearest active point on each side. For example, when Bot 2 and Bot 1 are passive, making Rail passive fits the span from Apex to Stringer bottom.
 
@@ -897,6 +902,7 @@ For an ordinary cubic, the four controls are the start anchor, start plus outgoi
 A passive point marks a position on a parent cubic. Its parameter is measured on that parent. The active endpoints retain the parent handles. The split handles describe the smaller spans used for drawing and export. Recomputing these on every read could discard precision from the source file.
 
 - `rebuild_run` re-subdivides a changed parent using the stored parameters.
+- `PointConstraints.can_slide` checks ownership separately from direct coordinate locks. During a drag, `slide_passive` uses `slide_knot` to find the closest position in display proportions, including Side exaggeration. Only the two adjoining spans get new split controls.
 - `insert_knot` and `activate_knot` use the same cubic subdivision. Inside a passive run, insertion splits the displayed segment at its local parameter and activates that subdivision on the parent. The parameters of the remaining passive points are rescaled on each side.
 - `release_runs` promotes the existing split controls when the parent relationship can no longer hold.
 - `join_knot` uses `join_bounds` for both Passive and Remove. It passes the two unsplit parent cubics to `joined_handles`, then rebuilds the remaining subdivisions. The fit uses fixed projected X for longitudinal curves and arc length for transverse curves.
@@ -1569,6 +1575,7 @@ This index covers the main interfaces and numerical helpers. The [source map](#s
 | `subdivide(a, b, t)` | Split a cubic at parameter t and return the new interior Point. |
 | `passive_runs(points)` | Yield the two active endpoints of each subdivided cubic. |
 | `rebuild_run(points, lo, hi)` | Subdivide the original parent at absolute u values, in order. |
+| `slide_knot(points, index, target, vertical_scale)` | Move a passive subdivision between its immediate neighbours on the parent cubic. |
 | `release_runs(points, index=None)` | Keep exact segment geometry when topology or a constraint breaks a run. |
 | `insert_knot(points, index, t)` | Split the visible span after index and insert an active point, preserving passive neighbours. |
 | `activate_knot(points, index)` | Split the parent once, retaining passive siblings on either side. |

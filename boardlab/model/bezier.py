@@ -172,6 +172,62 @@ def rebuild_run(points, lo, hi):
     b.split_incoming = right.incoming
 
 
+def slide_knot(points, index, target, vertical_scale):
+    """Project a drag onto the parent cubic between the two immediate neighbours."""
+    lo, hi = next((i, j) for i, j in passive_runs(points) if i < index < j)
+    a, b = points[lo], points[hi]
+    left, knot, right = points[index - 1 : index + 2]
+    start = left.passive_u if index - 1 > lo else 0.0
+    end = right.passive_u if index + 1 < hi else 1.0
+    # Keep a small gap without displacing knots imported closer than that.
+    lower = min(knot.passive_u, start + 0.0001)
+    upper = max(knot.passive_u, end - 0.0001)
+    p, q, r, s = a.p, a.p + a.outgoing, b.p + b.incoming, b.p
+
+    def position(t):
+        u = 1 - t
+        return u**3 * p + 3 * u * t * (u * q + t * r) + t**3 * s
+
+    def distance(t):
+        delta = position(t) - target
+        return delta.real**2 + (vertical_scale * delta.imag) ** 2
+
+    # Folded rails can have multiple local minima. Refine each sampled minimum
+    # and include both limits for drags beyond a neighbouring anchor.
+    grid = [blend(lower, upper, i / 32) for i in range(33)]
+    errors = [distance(t) for t in grid]
+    candidates = [knot.passive_u, lower, upper]
+    for i, error in enumerate(errors):
+        first, last = max(0, i - 1), min(32, i + 1)
+        if error > min(errors[first], errors[last]):
+            continue
+        lbound, ubound = grid[first], grid[last]
+        for _ in range(60):
+            x, y = blend(lbound, ubound, 1 / 3), blend(lbound, ubound, 2 / 3)
+            if distance(x) < distance(y):
+                ubound = y
+            else:
+                lbound = x
+        candidates.append((lbound + ubound) / 2)
+    t = min(candidates, key=distance)
+    if abs(t - knot.passive_u) < 1e-12:
+        return False
+
+    def arm(u):
+        """One third of the parent derivative, before scaling to a subspan."""
+        v = 1 - u
+        return v * v * (q - p) + 2 * u * v * (r - q) + u * u * (s - r)
+
+    # Only the two adjacent spans change. Preserve imported sibling positions
+    # exactly, including any coordinates owned by another projection.
+    knot.passive_u, knot.p = t, position(t)
+    left.split_outgoing = arm(start) * (t - start)
+    knot.split_incoming = arm(t) * (start - t)
+    knot.split_outgoing = arm(t) * (end - t)
+    right.split_incoming = arm(end) * (t - end)
+    return True
+
+
 def release_runs(points, index=None):
     """Keep exact segment geometry when topology or a constraint breaks a run.
 

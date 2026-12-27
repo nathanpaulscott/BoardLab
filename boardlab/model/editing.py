@@ -1,4 +1,4 @@
-"""Apply edits to active knots, then reconcile passive spans and related views."""
+"""Apply knot edits and reconcile passive spans and related views."""
 
 from math import isfinite
 
@@ -7,12 +7,22 @@ from boardlab.model.bezier import (
     passive_runs,
     rebuild_run,
     release_runs,
+    slide_knot,
     unit,
 )
 from boardlab.model.constraints import align_slice_point, edit_handle, move_anchor, set_mode
 from boardlab.model.entities import APEX, BASE, DECK, SECTION, SIDE, TOP
 from boardlab.model.joins import join_knot, refresh_features
 from boardlab.model.rules import SLICE_ROLES
+
+
+def slide_passive(board, key, target, vertical_scale):
+    """Slide a subdivision without refitting its parent or changing ownership."""
+    if not board.point_rules(*key).can_slide:
+        return
+    chain, index = board.chain(*key)
+    if slide_knot(chain, index, target, vertical_scale) and key[0] == SECTION:
+        refresh_features(board, [key[1]])
 
 
 def make_passive(board, key):

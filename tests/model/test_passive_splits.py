@@ -11,6 +11,7 @@ from boardlab.model.bezier import (
     insert_knot,
     passive_runs,
     rebuild_run,
+    slide_knot,
     value,
 )
 from boardlab.model.board import Board
@@ -28,6 +29,33 @@ def subdivided(parameters):
 
 
 class PassiveSplits(TestCase):
+    def test_slide_stops_inside_passive_neighbours_and_keeps_parent(self):
+        points = subdivided([0.2, 0.5, 0.7])
+        for neighbour in (1, 3):
+            old = deepcopy(points)
+            slide_knot(points, 2, points[neighbour].p, 1)
+            t = points[2].passive_u
+            self.assertTrue(0.2 < t < 0.7)
+            self.assertLess(abs(t - points[neighbour].passive_u), 0.001)
+            expected = subdivided([0.2, t, 0.7])
+            for i, point in enumerate(points):
+                if i != 2:
+                    self.assertEqual(point.p, old[i].p)
+                if i:
+                    controls = cubic(expected[i - 1], expected[i])
+                    for actual, wanted in zip(cubic(points[i - 1], point), controls):
+                        self.assertAlmostEqual(actual, wanted, 10)
+
+    def test_slide_uses_display_scale(self):
+        points = [
+            Point(0j, outgoing=1 + 1j),
+            Point(0j, mode="Passive", passive_u=0.5),
+            Point(3 + 3j, incoming=-1 - 1j),
+        ]
+        rebuild_run(points, 0, 2)
+        slide_knot(points, 1, 3j, 2)
+        self.assertAlmostEqual(points[1].p, 2.4 + 2.4j)
+
     def test_inserting_on_each_subspan_matches_reactivation(self):
         params = [0.2, 0.7]
         for i, (start, end) in enumerate(((0, 0.2), (0.2, 0.7), (0.7, 1))):

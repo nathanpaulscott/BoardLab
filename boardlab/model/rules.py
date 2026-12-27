@@ -84,13 +84,13 @@ SLICE_APEX = PointRule(
 GUIDE_INTERIOR = PointRule(
     "Top and Side · interior",
     MODES,
-    "Enable Edit to move an active anchor between its neighbours.",
+    "Enable Edit to move anchors. Passive points slide along the curve.",
     "Keep each handle within the adjoining X interval.",
 )
 SLICE_INTERIOR = PointRule(
     "Slice · other points",
     MODES,
-    "Top Edit locks Y. Side Edit locks Z. Passive locks both.",
+    "Top Edit locks Y. Side Edit locks Z. Passive points slide only if both are free.",
     "Active handles remain available even when the anchor is locked.",
 )
 POINT_RULES = (TOP_END, SIDE_END, STRINGER, SLICE_APEX, GUIDE_INTERIOR, SLICE_INTERIOR)
@@ -170,9 +170,15 @@ class PointConstraints:
     view: str
     name: str
     anchor: Locks
+    can_slide: bool
     incoming: Locks
     outgoing: Locks
     passive_reason: str | None
+
+    @property
+    def anchor_locked(self) -> bool:
+        """Whether dragging the anchor is completely blocked."""
+        return self.anchor == LOCKED and not self.can_slide
 
     @property
     def slice_axis(self) -> complex | None:
@@ -218,7 +224,7 @@ def resolve(board, view, name, index) -> PointConstraints:
     rule = point_rule(view, name, i, points)
     mode = rule.effective_mode(point)
     editable = is_editable(board, view, name)
-    anchor = LOCKED if mode == "Passive" else _anchor_locks(board, view, name, rule)
+    ownership = _anchor_locks(board, view, name, rule)
     if not editable or mode == "Passive":
         handles = LOCKED
     elif mode == "Fixed angle":
@@ -232,7 +238,8 @@ def resolve(board, view, name, index) -> PointConstraints:
         editable=editable,
         view=view,
         name=name,
-        anchor=anchor,
+        anchor=LOCKED if mode == "Passive" else ownership,
+        can_slide=mode == "Passive" and ownership == FREE,
         incoming=LOCKED if point.incoming is None else handles,
         outgoing=LOCKED if point.outgoing is None else handles,
         passive_reason=reason,

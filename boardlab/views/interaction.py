@@ -156,7 +156,8 @@ def mouseMoveEvent(canvas, event):
         target = canvas.world(pos + offset)
         if abs(target) < 1e6:
             try:
-                canvas.e.editing.update_drag(part, target)
+                sx, sy = canvas.scales()
+                canvas.e.editing.update_drag(part, target, vertical_scale=sy / sx)
             except ValueError:
                 canvas.drag = None
     else:

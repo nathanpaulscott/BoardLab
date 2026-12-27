@@ -8,6 +8,7 @@ from boardlab.controllers.history import History, Snapshot
 from boardlab.controllers.interpolation import preview
 from boardlab.controllers.selection import SelectionController
 from boardlab.model.board import Board
+from boardlab.model.editing import slide_passive
 from boardlab.model.entities import APEX, BASE, SECTION, SIDE, TOP
 from boardlab.model.fins import FinBox
 from boardlab.model.measurements import stringer
@@ -87,12 +88,15 @@ class EditingController:
             if current.curve == previous.curve:
                 current.tangent_auto = previous.tangent_auto
 
-    def update_drag(self, part: str, target: complex) -> None:
+    def update_drag(self, part: str, target: complex, *, vertical_scale: float = 1.0) -> None:
         old = self.history.pending
         if old is None:
             raise RuntimeError("No active drag")
         try:
-            self._move_part(part, target, old)
+            if part == "anchor" and self.point_rules().mode == "Passive":
+                slide_passive(self.board, self.current.key, target, vertical_scale)
+            else:
+                self._move_part(part, target, old)
             preview(self.board)
         except Exception:
             self.history.cancel_drag()

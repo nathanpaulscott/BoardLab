@@ -63,6 +63,29 @@ class PointRuleTests(TestCase):
         with self.assertRaises(AttributeError):
             rules.mode = "Angular"
 
+    def test_passive_slice_drag_requires_both_axes_free(self):
+        for views in ((), (TOP,), (SIDE,), (TOP, SIDE)):
+            with self.subTest(views=views):
+                app = BoardLabApplication(initial_board=Board())
+                key = SECTION, "Rail", 2
+                app.selection.select(key)
+                app.editing.set_tangent_mode("Passive")
+                for view in views:
+                    app.editing.toggle("Rail", view, True)
+                app.selection.select(key)
+                policy = app.editing.point_rules()
+                self.assertEqual(policy.can_slide, not views)
+                self.assertEqual(policy.anchor_locked, bool(views))
+                b = app.document.board
+                point = b.slices[2].points["Rail"]
+                old = point.p
+                app.history.begin_drag()
+                app.editing.update_drag("anchor", old - 10)
+                app.history.end_drag()
+                self.assertEqual(point.p == old, bool(views))
+                for view in (TOP, SIDE):
+                    self.assertIn(b.samples("Rail", view)[2], [p.p for p in b.curve("Rail", view)])
+
     def test_passive_rules_follow_selection_through_undo_and_redo(self):
         app = self.app
         key = SECTION, "Rail", 2
