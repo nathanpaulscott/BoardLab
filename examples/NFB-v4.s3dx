@@ -1,771 +1,21 @@
-<?xml version="1.0" encoding="iso-8859-1"?>
+<?xml version='1.0' encoding='iso-8859-1'?>
 <Shape3d_design>
 	<Board>
-	<Version>9</Version>
+		<Version>9</Version>
+		<VersionNumber>9.1.3.4</VersionNumber>
 		<Name>nat_ARB</Name>
 		<Author>New</Author>
 		<Comment>I would put a bit of v in the tail and more single int he nose area\nOutline is basically a sampler slightly narrowed (20 1/4 to 20) with a little more area left in the nose and th ewide point back from center but not so far back as the sampler\nThis all means, it has a similar tail, but slightly more vol in the nose\nOr to put it another way, it is very similar to a madcat but just blown up and the tail block slightly widened further.</Comment>
-		<Length>183.98</Length>
-		<LengthDev>185.52</LengthDev>
-		<Width>52.70</Width>
-		<Thickness>7.30</Thickness>
-		<Tail_rocker>6.03</Tail_rocker>
-		<Nose_rocker>11.11</Nose_rocker>
-		<Volume>383.55</Volume>
+		<Length>183.975616</Length>
+		<LengthDev>185.515773</LengthDev>
+		<Width>52.704685</Width>
+		<Thickness>7.302574</Thickness>
+		<Tail_rocker>6.032500</Tail_rocker>
+		<Nose_rocker>11.112500</Nose_rocker>
+		<Volume>384.056170</Volume>
 		<StringerMeasurement>1</StringerMeasurement>
 		<Symmetry>6</Symmetry>
-		<Otl>
-			<Bezier3d>
-				<Name></Name>
-				<Degree>3</Degree>
-				<Open>0</Open>
-				<Symmetry>6</Symmetry>
-				<Plan>1</Plan>
-				<Control_points>
-					<Polygone3d>
-						<Nb_of_points>5</Nb_of_points>
-						<Open>1</Open>
-						<Symmetry>6</Symmetry>
-						<Symmetry_center>
-							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-							</Point3d>
-						</Symmetry_center>
-						<Plan>1</Plan>
-						<Point3d>
-							<x>0.000000</x><y>1.721638</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>2.985142</x><y>11.136953</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>37.946010</x><y>21.886776</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>89.366754</x><y>26.352500</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>183.975616</x><y>0.399630</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-					</Polygone3d>
-				</Control_points>
-				<Tangents_1>
-					<Polygone3d>
-						<Nb_of_points>5</Nb_of_points>
-						<Open>1</Open>
-						<Symmetry>6</Symmetry>
-						<Symmetry_center>
-							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-							</Point3d>
-						</Symmetry_center>
-						<Plan>1</Plan>
-						<Point3d>
-							<x>0.000000</x><y>1.721638</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>0.697725</x><y>9.540555</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>28.290937</x><y>19.970650</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>75.757963</x><y>26.352500</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>181.601723</x><y>3.118458</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-					</Polygone3d>
-				</Tangents_1>
-				<Tangents_2>
-					<Polygone3d>
-						<Nb_of_points>5</Nb_of_points>
-						<Open>1</Open>
-						<Symmetry>6</Symmetry>
-						<Symmetry_center>
-							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-							</Point3d>
-						</Symmetry_center>
-						<Plan>1</Plan>
-						<Point3d>
-							<x>0.000000</x><y>7.208563</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>8.333407</x><y>14.869528</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>54.129308</x><y>25.098478</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>160.630096</x><y>26.352500</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>183.975616</x><y>0.399630</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-					</Polygone3d>
-				</Tangents_2>
-				<Tangents_m>
-					<Polygone3d>
-						<Nb_of_points>4</Nb_of_points>
-						<Open>1</Open>
-						<Symmetry>0</Symmetry>
-						<Symmetry_center>
-							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-							</Point3d>
-						</Symmetry_center>
-						<Plan>0</Plan>
-						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-					</Polygone3d>
-				</Tangents_m>
-				<Control_type_point_0> 32</Control_type_point_0>
-				<Control_type_point_1> 0</Control_type_point_1>
-				<Control_type_point_2> 0</Control_type_point_2>
-				<Control_type_point_3> 0</Control_type_point_3>
-				<Control_type_point_4> 32</Control_type_point_4>
-				<Tangent_type_point_0> 8</Tangent_type_point_0>
-				<Tangent_type_point_1> 64</Tangent_type_point_1>
-				<Tangent_type_point_2> 64</Tangent_type_point_2>
-				<Tangent_type_point_3> 16</Tangent_type_point_3>
-				<Tangent_type_point_4> 2</Tangent_type_point_4>
-			</Bezier3d>
-		</Otl>
-		<StrBot>
-			<Bezier3d>
-				<Name>Stringer Bot</Name>
-				<Degree>3</Degree>
-				<Open>1</Open>
-				<Symmetry>0</Symmetry>
-				<Plan>2</Plan>
-				<Control_points>
-					<Polygone3d>
-						<Nb_of_points>3</Nb_of_points>
-						<Open>1</Open>
-						<Symmetry>0</Symmetry>
-						<Symmetry_center>
-							<Point3d>
-								<x>91.987808</x><y>0.000000</y><z>5.397500</z><u>-1.000000</u><color>0</color>
-							</Point3d>
-						</Symmetry_center>
-						<Plan>2</Plan>
-						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>6.032500</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>92.011633</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>183.975616</x><y>0.000000</y><z>11.112500</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-					</Polygone3d>
-				</Control_points>
-				<Tangents_1>
-					<Polygone3d>
-						<Nb_of_points>3</Nb_of_points>
-						<Open>1</Open>
-						<Symmetry>0</Symmetry>
-						<Symmetry_center>
-							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-							</Point3d>
-						</Symmetry_center>
-						<Plan>2</Plan>
-						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>6.032500</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>56.486051</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>170.524571</x><y>0.000000</y><z>4.006724</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-					</Polygone3d>
-				</Tangents_1>
-				<Tangents_2>
-					<Polygone3d>
-						<Nb_of_points>3</Nb_of_points>
-						<Open>1</Open>
-						<Symmetry>0</Symmetry>
-						<Symmetry_center>
-							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-							</Point3d>
-						</Symmetry_center>
-						<Plan>2</Plan>
-						<Point3d>
-							<x>21.379713</x><y>0.000000</y><z>3.178188</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>140.707785</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>183.975616</x><y>0.000000</y><z>11.112500</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-					</Polygone3d>
-				</Tangents_2>
-				<Tangents_m>
-					<Polygone3d>
-						<Nb_of_points>3</Nb_of_points>
-						<Open>1</Open>
-						<Symmetry>0</Symmetry>
-						<Symmetry_center>
-							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-							</Point3d>
-						</Symmetry_center>
-						<Plan>0</Plan>
-						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-					</Polygone3d>
-				</Tangents_m>
-				<Control_type_point_0> 32</Control_type_point_0>
-				<Control_type_point_1> 0</Control_type_point_1>
-				<Control_type_point_2> 32</Control_type_point_2>
-				<Tangent_type_point_0> 0</Tangent_type_point_0>
-				<Tangent_type_point_1> 32</Tangent_type_point_1>
-				<Tangent_type_point_2> 0</Tangent_type_point_2>
-			</Bezier3d>
-		</StrBot>
-		<StrDeck>
-			<Bezier3d>
-				<Name>Stringer Top</Name>
-				<Degree>3</Degree>
-				<Open>1</Open>
-				<Symmetry>0</Symmetry>
-				<Plan>2</Plan>
-				<Control_points>
-					<Polygone3d>
-						<Nb_of_points>4</Nb_of_points>
-						<Open>1</Open>
-						<Symmetry>0</Symmetry>
-						<Symmetry_center>
-							<Point3d>
-								<x>91.987808</x><y>0.000000</y><z>9.706581</z><u>-1.000000</u><color>0</color>
-							</Point3d>
-						</Symmetry_center>
-						<Plan>2</Plan>
-						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>8.309832</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>92.008603</x><y>0.000000</y><z>7.302574</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>179.805982</x><y>0.000000</y><z>11.461213</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>183.975616</x><y>0.000000</y><z>12.110587</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-					</Polygone3d>
-				</Control_points>
-				<Tangents_1>
-					<Polygone3d>
-						<Nb_of_points>4</Nb_of_points>
-						<Open>1</Open>
-						<Symmetry>0</Symmetry>
-						<Symmetry_center>
-							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-							</Point3d>
-						</Symmetry_center>
-						<Plan>2</Plan>
-						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>8.309832</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>60.130879</x><y>0.000000</y><z>7.302574</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>161.637410</x><y>0.000000</y><z>6.863304</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>182.464278</x><y>0.000000</y><z>11.875110</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-					</Polygone3d>
-				</Tangents_1>
-				<Tangents_2>
-					<Polygone3d>
-						<Nb_of_points>4</Nb_of_points>
-						<Open>1</Open>
-						<Symmetry>0</Symmetry>
-						<Symmetry_center>
-							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-							</Point3d>
-						</Symmetry_center>
-						<Plan>2</Plan>
-						<Point3d>
-							<x>23.916309</x><y>0.000000</y><z>7.861978</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>125.835093</x><y>0.000000</y><z>7.302574</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>181.368789</x><y>0.000000</y><z>11.638511</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>183.975616</x><y>0.000000</y><z>12.110587</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-					</Polygone3d>
-				</Tangents_2>
-				<Tangents_m>
-					<Polygone3d>
-						<Nb_of_points>5</Nb_of_points>
-						<Open>1</Open>
-						<Symmetry>0</Symmetry>
-						<Symmetry_center>
-							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-							</Point3d>
-						</Symmetry_center>
-						<Plan>0</Plan>
-						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-						</Point3d>
-					</Polygone3d>
-				</Tangents_m>
-				<Control_type_point_0> 32</Control_type_point_0>
-				<Control_type_point_1> 0</Control_type_point_1>
-				<Control_type_point_2> 0</Control_type_point_2>
-				<Control_type_point_3> 32</Control_type_point_3>
-				<Tangent_type_point_0> 0</Tangent_type_point_0>
-				<Tangent_type_point_1> 32</Tangent_type_point_1>
-				<Tangent_type_point_2> 0</Tangent_type_point_2>
-				<Tangent_type_point_3> 2</Tangent_type_point_3>
-			</Bezier3d>
-		</StrDeck>
 		<nbcdTop>21</nbcdTop>
-		<curveDefTop1>
-			<BezierDef>
-				<Top>1</Top>
-				<NpCouple>1</NpCouple>
-				<Edited>0</Edited>
-				<Displayed>1</Displayed>
-				<DisplayCurvature>0</DisplayCurvature>
-				<DisplayCurvatureRadius>0</DisplayCurvatureRadius>
-				<DisplayCurvatureRadiusDir>0</DisplayCurvatureRadiusDir>
-				<DisplayGuidelines>0</DisplayGuidelines>
-				<Color>0</Color>
-				<ColorCurvature>255</ColorCurvature>
-				<ColorCurvatureRadius>255</ColorCurvatureRadius>
-				<ColorCurvatureRadiusDir>255</ColorCurvatureRadiusDir>
-				<ColorGuidelines>65280</ColorGuidelines>
-				<FixedRelativeTo>-1</FixedRelativeTo>
-				<BezDiffHorthoValide>1</BezDiffHorthoValide>
-					<Bezier3d>
-						<Name>Bot 1</Name>
-						<Degree>3</Degree>
-						<Open>0</Open>
-						<Symmetry>6</Symmetry>
-						<Plan>1</Plan>
-						<Control_points>
-							<Polygone3d>
-								<Nb_of_points>10</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>6</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>91.987808</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>1</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.592061</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.927304</x><y>3.382476</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>2.985142</x><y>4.278590</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>37.946010</x><y>6.154561</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>37.995109</x><y>6.156322</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>89.366754</x><y>6.957397</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>94.912822</x><y>6.945130</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>141.347807</x><y>5.581174</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>173.163496</x><y>2.301097</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>183.975616</x><y>0.116713</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Control_points>
-						<Tangents_1>
-							<Polygone3d>
-								<Nb_of_points>10</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>6</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>1</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.592061</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.246621</x><y>2.784862</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>2.057659</x><y>4.056373</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>28.290937</x><y>5.736974</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>37.978737</x><y>6.155733</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>75.771721</x><y>6.958821</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>93.098879</x><y>6.953204</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>129.234967</x><y>6.322746</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>166.498068</x><y>3.328566</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>183.139599</x><y>0.391117</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_1>
-						<Tangents_2>
-							<Polygone3d>
-								<Nb_of_points>10</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>6</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>1</Plan>
-								<Point3d>
-									<x>0.000000</x><y>1.713888</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>1.391534</x><y>3.790053</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>8.333407</x><y>5.559990</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>37.962371</x><y>6.155269</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>54.173032</x><y>6.737575</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>91.250384</x><y>6.957199</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>113.983344</x><y>6.860248</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>156.321063</x><y>4.664481</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>179.997002</x><y>1.247719</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>183.975616</x><y>0.116713</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_2>
-						<Tangents_m>
-							<Polygone3d>
-								<Nb_of_points>4</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>0</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_m>
-						<Control_type_point_0> 32</Control_type_point_0>
-						<Control_type_point_1> 0</Control_type_point_1>
-						<Control_type_point_2> 0</Control_type_point_2>
-						<Control_type_point_3> 0</Control_type_point_3>
-						<Control_type_point_4> 0</Control_type_point_4>
-						<Control_type_point_5> 0</Control_type_point_5>
-						<Control_type_point_6> 0</Control_type_point_6>
-						<Control_type_point_7> 0</Control_type_point_7>
-						<Control_type_point_8> 0</Control_type_point_8>
-						<Control_type_point_9> 32</Control_type_point_9>
-						<Tangent_type_point_0> 2</Tangent_type_point_0>
-						<Tangent_type_point_1> 2</Tangent_type_point_1>
-						<Tangent_type_point_2> 2</Tangent_type_point_2>
-						<Tangent_type_point_3> 2</Tangent_type_point_3>
-						<Tangent_type_point_4> 2</Tangent_type_point_4>
-						<Tangent_type_point_5> 2</Tangent_type_point_5>
-						<Tangent_type_point_6> 2</Tangent_type_point_6>
-						<Tangent_type_point_7> 2</Tangent_type_point_7>
-						<Tangent_type_point_8> 2</Tangent_type_point_8>
-						<Tangent_type_point_9> 2</Tangent_type_point_9>
-					</Bezier3d>
-			</BezierDef>
-		</curveDefTop1>
-		<curveDefTop2>
-			<BezierDef>
-				<Top>1</Top>
-				<NpCouple>2</NpCouple>
-				<Edited>0</Edited>
-				<Displayed>1</Displayed>
-				<DisplayCurvature>0</DisplayCurvature>
-				<DisplayCurvatureRadius>0</DisplayCurvatureRadius>
-				<DisplayCurvatureRadiusDir>0</DisplayCurvatureRadiusDir>
-				<DisplayGuidelines>0</DisplayGuidelines>
-				<Color>0</Color>
-				<ColorCurvature>255</ColorCurvature>
-				<ColorCurvatureRadius>255</ColorCurvatureRadius>
-				<ColorCurvatureRadiusDir>255</ColorCurvatureRadiusDir>
-				<ColorGuidelines>65280</ColorGuidelines>
-				<FixedRelativeTo>-1</FixedRelativeTo>
-				<BezDiffHorthoValide>1</BezDiffHorthoValide>
-					<Bezier3d>
-						<Name>Bot 2</Name>
-						<Degree>3</Degree>
-						<Open>0</Open>
-						<Symmetry>6</Symmetry>
-						<Plan>1</Plan>
-						<Control_points>
-							<Polygone3d>
-								<Nb_of_points>10</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>6</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>91.987808</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>1</Plan>
-								<Point3d>
-									<x>0.000000</x><y>1.422292</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.927304</x><y>6.391884</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>2.985142</x><y>8.044309</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>37.946010</x><y>12.434841</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>37.995109</x><y>12.438466</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>89.366754</x><y>13.895541</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>94.912822</x><y>13.837677</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>141.347807</x><y>10.951869</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>173.163496</x><y>4.677960</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>183.975616</x><y>0.231803</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Control_points>
-						<Tangents_1>
-							<Polygone3d>
-								<Nb_of_points>10</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>6</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>1</Plan>
-								<Point3d>
-									<x>0.000000</x><y>1.422292</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.246621</x><y>5.265130</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>2.057659</x><y>7.639159</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>28.290937</x><y>11.581836</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>37.978737</x><y>12.437258</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>75.771721</x><y>13.972981</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>93.098879</x><y>13.863607</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>129.234967</x><y>12.430871</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>166.498068</x><y>6.774383</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>183.139599</x><y>0.778796</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_1>
-						<Tangents_2>
-							<Polygone3d>
-								<Nb_of_points>10</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>6</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>1</Plan>
-								<Point3d>
-									<x>0.000000</x><y>4.117230</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>1.391534</x><y>7.160336</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>8.333407</x><y>10.380575</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>37.962371</x><y>12.436287</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>54.173032</x><y>13.632216</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>91.250384</x><y>13.884812</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>113.983344</x><y>13.565069</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>156.321063</x><y>9.123605</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>179.997002</x><y>2.528672</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>183.975616</x><y>0.231803</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_2>
-						<Tangents_m>
-							<Polygone3d>
-								<Nb_of_points>4</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>0</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_m>
-						<Control_type_point_0> 32</Control_type_point_0>
-						<Control_type_point_1> 0</Control_type_point_1>
-						<Control_type_point_2> 0</Control_type_point_2>
-						<Control_type_point_3> 0</Control_type_point_3>
-						<Control_type_point_4> 0</Control_type_point_4>
-						<Control_type_point_5> 0</Control_type_point_5>
-						<Control_type_point_6> 0</Control_type_point_6>
-						<Control_type_point_7> 0</Control_type_point_7>
-						<Control_type_point_8> 0</Control_type_point_8>
-						<Control_type_point_9> 32</Control_type_point_9>
-						<Tangent_type_point_0> 2</Tangent_type_point_0>
-						<Tangent_type_point_1> 2</Tangent_type_point_1>
-						<Tangent_type_point_2> 2</Tangent_type_point_2>
-						<Tangent_type_point_3> 2</Tangent_type_point_3>
-						<Tangent_type_point_4> 2</Tangent_type_point_4>
-						<Tangent_type_point_5> 2</Tangent_type_point_5>
-						<Tangent_type_point_6> 2</Tangent_type_point_6>
-						<Tangent_type_point_7> 2</Tangent_type_point_7>
-						<Tangent_type_point_8> 2</Tangent_type_point_8>
-						<Tangent_type_point_9> 2</Tangent_type_point_9>
-					</Bezier3d>
-			</BezierDef>
-		</curveDefTop2>
 		<curveDefTop4>
 			<BezierDef>
 				<Top>1</Top>
@@ -783,334 +33,226 @@
 				<ColorGuidelines>65280</ColorGuidelines>
 				<FixedRelativeTo>-1</FixedRelativeTo>
 				<BezDiffHorthoValide>1</BezDiffHorthoValide>
-					<Bezier3d>
-						<Name>Apex</Name>
-						<Degree>3</Degree>
-						<Open>0</Open>
-						<Symmetry>6</Symmetry>
-						<Plan>1</Plan>
-						<Control_points>
-							<Polygone3d>
-								<Nb_of_points>5</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>6</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>91.987808</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>1</Plan>
+				<Bezier3d>
+					<Name>Apex</Name>
+					<Degree>3</Degree>
+					<Open>0</Open>
+					<Symmetry>6</Symmetry>
+					<Plan>1</Plan>
+					<Control_points>
+						<Polygone3d>
+							<Nb_of_points>5</Nb_of_points>
+							<Open>1</Open>
+							<Symmetry>6</Symmetry>
+							<Symmetry_center>
 								<Point3d>
-									<x>0.000000</x><y>1.721638</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+									<x>91.987808</x>
+									<y>0.000000</y>
+									<z>0.000000</z>
+									<u>-1.000000</u>
+									<color>0</color>
 								</Point3d>
+							</Symmetry_center>
+							<Plan>1</Plan>
+							<Point3d>
+								<x>0.000000</x>
+								<y>1.721638</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>2.985142</x>
+								<y>11.136953</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>37.946010</x>
+								<y>21.886776</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>89.366754</x>
+								<y>26.352500</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>183.975616</x>
+								<y>0.399630</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+						</Polygone3d>
+					</Control_points>
+					<Tangents_1>
+						<Polygone3d>
+							<Nb_of_points>5</Nb_of_points>
+							<Open>1</Open>
+							<Symmetry>6</Symmetry>
+							<Symmetry_center>
 								<Point3d>
-									<x>2.985142</x><y>11.136953</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+									<x>0.000000</x>
+									<y>0.000000</y>
+									<z>0.000000</z>
+									<u>-1.000000</u>
+									<color>0</color>
 								</Point3d>
+							</Symmetry_center>
+							<Plan>1</Plan>
+							<Point3d>
+								<x>0.000000</x>
+								<y>1.721638</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>0.697725</x>
+								<y>9.540555</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>28.290937</x>
+								<y>19.970650</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>75.757963</x>
+								<y>26.352500</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>181.601723</x>
+								<y>3.118458</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+						</Polygone3d>
+					</Tangents_1>
+					<Tangents_2>
+						<Polygone3d>
+							<Nb_of_points>5</Nb_of_points>
+							<Open>1</Open>
+							<Symmetry>6</Symmetry>
+							<Symmetry_center>
 								<Point3d>
-									<x>37.946010</x><y>21.886776</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+									<x>0.000000</x>
+									<y>0.000000</y>
+									<z>0.000000</z>
+									<u>-1.000000</u>
+									<color>0</color>
 								</Point3d>
+							</Symmetry_center>
+							<Plan>1</Plan>
+							<Point3d>
+								<x>0.000000</x>
+								<y>7.208563</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>8.333407</x>
+								<y>14.869528</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>54.129308</x>
+								<y>25.098478</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>160.630096</x>
+								<y>26.352500</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>183.975616</x>
+								<y>0.399630</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+						</Polygone3d>
+					</Tangents_2>
+					<Tangents_m>
+						<Polygone3d>
+							<Nb_of_points>4</Nb_of_points>
+							<Open>1</Open>
+							<Symmetry>0</Symmetry>
+							<Symmetry_center>
 								<Point3d>
-									<x>89.366754</x><y>26.352500</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+									<x>0.000000</x>
+									<y>0.000000</y>
+									<z>0.000000</z>
+									<u>-1.000000</u>
+									<color>0</color>
 								</Point3d>
-								<Point3d>
-									<x>183.975616</x><y>0.399630</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Control_points>
-						<Tangents_1>
-							<Polygone3d>
-								<Nb_of_points>5</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>6</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>1</Plan>
-								<Point3d>
-									<x>0.000000</x><y>1.721638</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.697725</x><y>9.540555</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>28.290937</x><y>19.970650</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>75.757963</x><y>26.352500</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>181.601723</x><y>3.118458</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_1>
-						<Tangents_2>
-							<Polygone3d>
-								<Nb_of_points>5</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>6</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>1</Plan>
-								<Point3d>
-									<x>0.000000</x><y>7.208563</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>8.333407</x><y>14.869528</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>54.129308</x><y>25.098478</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>160.630096</x><y>26.352500</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>183.975616</x><y>0.399630</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_2>
-						<Tangents_m>
-							<Polygone3d>
-								<Nb_of_points>4</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>0</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_m>
-						<Control_type_point_0> 32</Control_type_point_0>
-						<Control_type_point_1> 0</Control_type_point_1>
-						<Control_type_point_2> 0</Control_type_point_2>
-						<Control_type_point_3> 0</Control_type_point_3>
-						<Control_type_point_4> 32</Control_type_point_4>
-						<Tangent_type_point_0> 8</Tangent_type_point_0>
-						<Tangent_type_point_1> 64</Tangent_type_point_1>
-						<Tangent_type_point_2> 64</Tangent_type_point_2>
-						<Tangent_type_point_3> 16</Tangent_type_point_3>
-						<Tangent_type_point_4> 2</Tangent_type_point_4>
-					</Bezier3d>
+							</Symmetry_center>
+							<Plan>0</Plan>
+							<Point3d>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+						</Polygone3d>
+					</Tangents_m>
+					<Control_type_point_0> 32</Control_type_point_0>
+					<Control_type_point_1> 0</Control_type_point_1>
+					<Control_type_point_2> 0</Control_type_point_2>
+					<Control_type_point_3> 0</Control_type_point_3>
+					<Control_type_point_4> 32</Control_type_point_4>
+					<Tangent_type_point_0> 8</Tangent_type_point_0>
+					<Tangent_type_point_1> 64</Tangent_type_point_1>
+					<Tangent_type_point_2> 64</Tangent_type_point_2>
+					<Tangent_type_point_3> 16</Tangent_type_point_3>
+					<Tangent_type_point_4> 2</Tangent_type_point_4>
+				</Bezier3d>
 			</BezierDef>
 		</curveDefTop4>
-		<curveDefTop6>
-			<BezierDef>
-				<Top>1</Top>
-				<NpCouple>6</NpCouple>
-				<Edited>0</Edited>
-				<Displayed>1</Displayed>
-				<DisplayCurvature>0</DisplayCurvature>
-				<DisplayCurvatureRadius>0</DisplayCurvatureRadius>
-				<DisplayCurvatureRadiusDir>0</DisplayCurvatureRadiusDir>
-				<DisplayGuidelines>0</DisplayGuidelines>
-				<Color>0</Color>
-				<ColorCurvature>255</ColorCurvature>
-				<ColorCurvatureRadius>255</ColorCurvatureRadius>
-				<ColorCurvatureRadiusDir>255</ColorCurvatureRadiusDir>
-				<ColorGuidelines>65280</ColorGuidelines>
-				<FixedRelativeTo>-1</FixedRelativeTo>
-				<BezDiffHorthoValide>1</BezDiffHorthoValide>
-					<Bezier3d>
-						<Name>Stringer Top</Name>
-						<Degree>3</Degree>
-						<Open>0</Open>
-						<Symmetry>6</Symmetry>
-						<Plan>1</Plan>
-						<Control_points>
-							<Polygone3d>
-								<Nb_of_points>10</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>6</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>1</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.927304</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>2.985142</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>37.946010</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>37.995109</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>89.366754</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>94.912822</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>141.347807</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>173.163496</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>183.975616</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Control_points>
-						<Tangents_1>
-							<Polygone3d>
-								<Nb_of_points>10</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>6</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>1</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.246621</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>2.057659</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>28.290937</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>37.978737</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>75.771721</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>93.098879</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>129.234967</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>166.498068</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>183.139599</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_1>
-						<Tangents_2>
-							<Polygone3d>
-								<Nb_of_points>10</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>6</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>1</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>1.391534</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>8.333407</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>37.962371</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>54.173032</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>91.250384</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>113.983344</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>156.321063</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>179.997002</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>183.975616</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_2>
-						<Tangents_m>
-							<Polygone3d>
-								<Nb_of_points>4</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>0</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_m>
-						<Control_type_point_0> 32</Control_type_point_0>
-						<Control_type_point_1> 0</Control_type_point_1>
-						<Control_type_point_2> 0</Control_type_point_2>
-						<Control_type_point_3> 0</Control_type_point_3>
-						<Control_type_point_4> 0</Control_type_point_4>
-						<Control_type_point_5> 0</Control_type_point_5>
-						<Control_type_point_6> 0</Control_type_point_6>
-						<Control_type_point_7> 0</Control_type_point_7>
-						<Control_type_point_8> 0</Control_type_point_8>
-						<Control_type_point_9> 32</Control_type_point_9>
-						<Tangent_type_point_0> 8</Tangent_type_point_0>
-						<Tangent_type_point_1> 2</Tangent_type_point_1>
-						<Tangent_type_point_2> 64</Tangent_type_point_2>
-						<Tangent_type_point_3> 64</Tangent_type_point_3>
-						<Tangent_type_point_4> 2</Tangent_type_point_4>
-						<Tangent_type_point_5> 16</Tangent_type_point_5>
-						<Tangent_type_point_6> 2</Tangent_type_point_6>
-						<Tangent_type_point_7> 2</Tangent_type_point_7>
-						<Tangent_type_point_8> 2</Tangent_type_point_8>
-						<Tangent_type_point_9> 2</Tangent_type_point_9>
-					</Bezier3d>
-			</BezierDef>
-		</curveDefTop6>
 		<nbcdSide>21</nbcdSide>
 		<curveDefSide0>
 			<BezierDef>
@@ -1129,503 +271,173 @@
 				<ColorGuidelines>65280</ColorGuidelines>
 				<FixedRelativeTo>-1</FixedRelativeTo>
 				<BezDiffHorthoValide>1</BezDiffHorthoValide>
-					<Bezier3d>
-						<Name>Stringer Bot</Name>
-						<Degree>3</Degree>
-						<Open>1</Open>
-						<Symmetry>0</Symmetry>
-						<Plan>2</Plan>
-						<Control_points>
-							<Polygone3d>
-								<Nb_of_points>3</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>91.987808</x><y>0.000000</y><z>5.397500</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>2</Plan>
+				<Bezier3d>
+					<Name>Stringer Bot</Name>
+					<Degree>3</Degree>
+					<Open>1</Open>
+					<Symmetry>0</Symmetry>
+					<Plan>2</Plan>
+					<Control_points>
+						<Polygone3d>
+							<Nb_of_points>3</Nb_of_points>
+							<Open>1</Open>
+							<Symmetry>0</Symmetry>
+							<Symmetry_center>
 								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>6.032500</z><u>-1.000000</u><color>0</color>
+									<x>91.987808</x>
+									<y>0.000000</y>
+									<z>5.397500</z>
+									<u>-1.000000</u>
+									<color>0</color>
 								</Point3d>
+							</Symmetry_center>
+							<Plan>2</Plan>
+							<Point3d>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>6.032500</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>92.011633</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>183.975616</x>
+								<y>0.000000</y>
+								<z>11.112500</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+						</Polygone3d>
+					</Control_points>
+					<Tangents_1>
+						<Polygone3d>
+							<Nb_of_points>3</Nb_of_points>
+							<Open>1</Open>
+							<Symmetry>0</Symmetry>
+							<Symmetry_center>
 								<Point3d>
-									<x>92.011633</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+									<x>0.000000</x>
+									<y>0.000000</y>
+									<z>0.000000</z>
+									<u>-1.000000</u>
+									<color>0</color>
 								</Point3d>
+							</Symmetry_center>
+							<Plan>2</Plan>
+							<Point3d>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>6.032500</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>56.486051</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>170.524571</x>
+								<y>0.000000</y>
+								<z>4.006724</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+						</Polygone3d>
+					</Tangents_1>
+					<Tangents_2>
+						<Polygone3d>
+							<Nb_of_points>3</Nb_of_points>
+							<Open>1</Open>
+							<Symmetry>0</Symmetry>
+							<Symmetry_center>
 								<Point3d>
-									<x>183.975616</x><y>0.000000</y><z>11.112500</z><u>-1.000000</u><color>0</color>
+									<x>0.000000</x>
+									<y>0.000000</y>
+									<z>0.000000</z>
+									<u>-1.000000</u>
+									<color>0</color>
 								</Point3d>
-							</Polygone3d>
-						</Control_points>
-						<Tangents_1>
-							<Polygone3d>
-								<Nb_of_points>3</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>2</Plan>
+							</Symmetry_center>
+							<Plan>2</Plan>
+							<Point3d>
+								<x>21.379713</x>
+								<y>0.000000</y>
+								<z>3.178188</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>140.707785</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>183.975616</x>
+								<y>0.000000</y>
+								<z>11.112500</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+						</Polygone3d>
+					</Tangents_2>
+					<Tangents_m>
+						<Polygone3d>
+							<Nb_of_points>3</Nb_of_points>
+							<Open>1</Open>
+							<Symmetry>0</Symmetry>
+							<Symmetry_center>
 								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>6.032500</z><u>-1.000000</u><color>0</color>
+									<x>0.000000</x>
+									<y>0.000000</y>
+									<z>0.000000</z>
+									<u>-1.000000</u>
+									<color>0</color>
 								</Point3d>
-								<Point3d>
-									<x>56.486051</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>170.524571</x><y>0.000000</y><z>4.006724</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_1>
-						<Tangents_2>
-							<Polygone3d>
-								<Nb_of_points>3</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>2</Plan>
-								<Point3d>
-									<x>21.379713</x><y>0.000000</y><z>3.178188</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>140.707785</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>183.975616</x><y>0.000000</y><z>11.112500</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_2>
-						<Tangents_m>
-							<Polygone3d>
-								<Nb_of_points>3</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>0</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_m>
-						<Control_type_point_0> 32</Control_type_point_0>
-						<Control_type_point_1> 0</Control_type_point_1>
-						<Control_type_point_2> 32</Control_type_point_2>
-						<Tangent_type_point_0> 0</Tangent_type_point_0>
-						<Tangent_type_point_1> 32</Tangent_type_point_1>
-						<Tangent_type_point_2> 0</Tangent_type_point_2>
-					</Bezier3d>
+							</Symmetry_center>
+							<Plan>0</Plan>
+							<Point3d>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+						</Polygone3d>
+					</Tangents_m>
+					<Control_type_point_0> 32</Control_type_point_0>
+					<Control_type_point_1> 0</Control_type_point_1>
+					<Control_type_point_2> 32</Control_type_point_2>
+					<Tangent_type_point_0> 0</Tangent_type_point_0>
+					<Tangent_type_point_1> 32</Tangent_type_point_1>
+					<Tangent_type_point_2> 0</Tangent_type_point_2>
+				</Bezier3d>
 			</BezierDef>
 		</curveDefSide0>
-		<curveDefSide4>
-			<BezierDef>
-				<Top>0</Top>
-				<NpCouple>4</NpCouple>
-				<Edited>0</Edited>
-				<Displayed>1</Displayed>
-				<DisplayCurvature>0</DisplayCurvature>
-				<DisplayCurvatureRadius>0</DisplayCurvatureRadius>
-				<DisplayCurvatureRadiusDir>0</DisplayCurvatureRadiusDir>
-				<DisplayGuidelines>0</DisplayGuidelines>
-				<Color>0</Color>
-				<ColorCurvature>255</ColorCurvature>
-				<ColorCurvatureRadius>255</ColorCurvatureRadius>
-				<ColorCurvatureRadiusDir>255</ColorCurvatureRadiusDir>
-				<ColorGuidelines>65280</ColorGuidelines>
-				<FixedRelativeTo>-1</FixedRelativeTo>
-				<BezDiffHorthoValide>1</BezDiffHorthoValide>
-					<Bezier3d>
-						<Name>Apex</Name>
-						<Degree>3</Degree>
-						<Open>1</Open>
-						<Symmetry>0</Symmetry>
-						<Plan>2</Plan>
-						<Control_points>
-							<Polygone3d>
-								<Nb_of_points>10</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>91.987808</x><y>0.000000</y><z>6.473414</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>2</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>6.795280</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.927304</x><y>0.000000</y><z>6.492989</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>37.995109</x><y>0.000000</y><z>2.909249</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>92.008603</x><y>0.000000</y><z>1.382956</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>92.011633</x><y>0.000000</y><z>1.382966</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>94.912822</x><y>0.000000</y><z>1.394693</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>141.347807</x><y>0.000000</y><z>2.876663</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>173.163496</x><y>0.000000</y><z>7.891947</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>179.805982</x><y>0.000000</y><z>10.050335</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>183.975616</x><y>0.000000</y><z>11.563873</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Control_points>
-						<Tangents_1>
-							<Polygone3d>
-								<Nb_of_points>10</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>2</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>6.795280</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.615604</x><y>0.000000</y><z>6.529538</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>23.741819</x><y>0.000000</y><z>3.865538</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>73.451768</x><y>0.000000</y><z>1.325798</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>92.010623</x><y>0.000000</y><z>1.382963</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>93.951622</x><y>0.000000</y><z>1.390500</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>128.189573</x><y>0.000000</y><z>1.833699</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>164.998459</x><y>0.000000</y><z>5.747786</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>177.818734</x><y>0.000000</y><z>9.319203</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>182.608379</x><y>0.000000</y><z>11.056535</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_1>
-						<Tangents_2>
-							<Polygone3d>
-								<Nb_of_points>10</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>2</Plan>
-								<Point3d>
-									<x>0.306561</x><y>0.000000</y><z>6.664844</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>11.020029</x><y>0.000000</y><z>5.322130</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>54.693300</x><y>0.000000</y><z>1.800784</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>92.009613</x><y>0.000000</y><z>1.382959</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>92.984545</x><y>0.000000</y><z>1.386361</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>112.600833</x><y>0.000000</y><z>1.473355</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>154.427690</x><y>0.000000</y><z>3.936496</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>175.605967</x><y>0.000000</y><z>8.538727</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>181.349538</x><y>0.000000</y><z>10.536904</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>183.975616</x><y>0.000000</y><z>11.563873</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_2>
-						<Tangents_m>
-							<Polygone3d>
-								<Nb_of_points>3</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>0</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_m>
-						<Control_type_point_0> 32</Control_type_point_0>
-						<Control_type_point_1> 0</Control_type_point_1>
-						<Control_type_point_2> 0</Control_type_point_2>
-						<Control_type_point_3> 0</Control_type_point_3>
-						<Control_type_point_4> 0</Control_type_point_4>
-						<Control_type_point_5> 0</Control_type_point_5>
-						<Control_type_point_6> 0</Control_type_point_6>
-						<Control_type_point_7> 0</Control_type_point_7>
-						<Control_type_point_8> 0</Control_type_point_8>
-						<Control_type_point_9> 32</Control_type_point_9>
-						<Tangent_type_point_0> 0</Tangent_type_point_0>
-						<Tangent_type_point_1> 2</Tangent_type_point_1>
-						<Tangent_type_point_2> 2</Tangent_type_point_2>
-						<Tangent_type_point_3> 2</Tangent_type_point_3>
-						<Tangent_type_point_4> 2</Tangent_type_point_4>
-						<Tangent_type_point_5> 2</Tangent_type_point_5>
-						<Tangent_type_point_6> 2</Tangent_type_point_6>
-						<Tangent_type_point_7> 2</Tangent_type_point_7>
-						<Tangent_type_point_8> 0</Tangent_type_point_8>
-						<Tangent_type_point_9> 0</Tangent_type_point_9>
-					</Bezier3d>
-			</BezierDef>
-		</curveDefSide4>
-		<curveDefSide5>
-			<BezierDef>
-				<Top>0</Top>
-				<NpCouple>5</NpCouple>
-				<Edited>0</Edited>
-				<Displayed>1</Displayed>
-				<DisplayCurvature>1</DisplayCurvature>
-				<DisplayCurvatureRadius>0</DisplayCurvatureRadius>
-				<DisplayCurvatureRadiusDir>0</DisplayCurvatureRadiusDir>
-				<DisplayGuidelines>0</DisplayGuidelines>
-				<Color>0</Color>
-				<ColorCurvature>255</ColorCurvature>
-				<ColorCurvatureRadius>255</ColorCurvatureRadius>
-				<ColorCurvatureRadiusDir>255</ColorCurvatureRadiusDir>
-				<ColorGuidelines>65280</ColorGuidelines>
-				<FixedRelativeTo>-1</FixedRelativeTo>
-				<BezDiffHorthoValide>1</BezDiffHorthoValide>
-					<Bezier3d>
-						<Name>Deck 1</Name>
-						<Degree>3</Degree>
-						<Open>1</Open>
-						<Symmetry>0</Symmetry>
-						<Plan>2</Plan>
-						<Control_points>
-							<Polygone3d>
-								<Nb_of_points>10</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>91.987808</x><y>0.000000</y><z>8.427258</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>2</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>7.745724</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.927304</x><y>0.000000</y><z>7.367365</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>37.995109</x><y>0.000000</y><z>5.116797</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>92.008603</x><y>0.000000</y><z>4.992984</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>92.011633</x><y>0.000000</y><z>4.993017</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>94.912822</x><y>0.000000</y><z>5.021234</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>141.347807</x><y>0.000000</y><z>5.604219</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>173.163496</x><y>0.000000</y><z>9.099994</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>179.805982</x><y>0.000000</y><z>10.815324</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>183.975616</x><y>0.000000</y><z>11.861532</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Control_points>
-						<Tangents_1>
-							<Polygone3d>
-								<Nb_of_points>10</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>2</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>7.745724</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.615893</x><y>0.000000</y><z>7.391313</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>23.983817</x><y>0.000000</y><z>5.617544</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>74.025606</x><y>0.000000</y><z>4.821934</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>92.010623</x><y>0.000000</y><z>4.993006</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>93.947221</x><y>0.000000</y><z>5.013676</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>127.446541</x><y>0.000000</y><z>4.984808</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>164.760535</x><y>0.000000</y><z>7.375798</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>177.807665</x><y>0.000000</y><z>10.203801</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>182.529923</x><y>0.000000</y><z>11.500297</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_1>
-						<Tangents_2>
-							<Polygone3d>
-								<Nb_of_points>10</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>2</Plan>
-								<Point3d>
-									<x>0.306890</x><y>0.000000</y><z>7.572137</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>11.231980</x><y>0.000000</y><z>6.591092</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>55.042998</x><y>0.000000</y><z>4.532868</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>92.009613</x><y>0.000000</y><z>4.992994</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>92.980089</x><y>0.000000</y><z>5.003415</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>111.463002</x><y>0.000000</y><z>5.152856</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>153.928680</x><y>0.000000</y><z>6.198922</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>175.589316</x><y>0.000000</y><z>9.603409</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>181.359976</x><y>0.000000</y><z>11.135262</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>183.975616</x><y>0.000000</y><z>11.861532</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_2>
-						<Tangents_m>
-							<Polygone3d>
-								<Nb_of_points>3</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>0</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_m>
-						<Control_type_point_0> 32</Control_type_point_0>
-						<Control_type_point_1> 0</Control_type_point_1>
-						<Control_type_point_2> 0</Control_type_point_2>
-						<Control_type_point_3> 0</Control_type_point_3>
-						<Control_type_point_4> 0</Control_type_point_4>
-						<Control_type_point_5> 0</Control_type_point_5>
-						<Control_type_point_6> 0</Control_type_point_6>
-						<Control_type_point_7> 0</Control_type_point_7>
-						<Control_type_point_8> 0</Control_type_point_8>
-						<Control_type_point_9> 32</Control_type_point_9>
-						<Tangent_type_point_0> 0</Tangent_type_point_0>
-						<Tangent_type_point_1> 2</Tangent_type_point_1>
-						<Tangent_type_point_2> 2</Tangent_type_point_2>
-						<Tangent_type_point_3> 2</Tangent_type_point_3>
-						<Tangent_type_point_4> 2</Tangent_type_point_4>
-						<Tangent_type_point_5> 2</Tangent_type_point_5>
-						<Tangent_type_point_6> 2</Tangent_type_point_6>
-						<Tangent_type_point_7> 2</Tangent_type_point_7>
-						<Tangent_type_point_8> 0</Tangent_type_point_8>
-						<Tangent_type_point_9> 0</Tangent_type_point_9>
-					</Bezier3d>
-			</BezierDef>
-		</curveDefSide5>
 		<curveDefSide6>
 			<BezierDef>
 				<Top>0</Top>
@@ -1643,263 +455,210 @@
 				<ColorGuidelines>65280</ColorGuidelines>
 				<FixedRelativeTo>-1</FixedRelativeTo>
 				<BezDiffHorthoValide>1</BezDiffHorthoValide>
-					<Bezier3d>
-						<Name>Stringer Top</Name>
-						<Degree>3</Degree>
-						<Open>1</Open>
-						<Symmetry>0</Symmetry>
-						<Plan>2</Plan>
-						<Control_points>
-							<Polygone3d>
-								<Nb_of_points>4</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>91.987808</x><y>0.000000</y><z>9.706581</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>2</Plan>
+				<Bezier3d>
+					<Name>Stringer Top</Name>
+					<Degree>3</Degree>
+					<Open>1</Open>
+					<Symmetry>0</Symmetry>
+					<Plan>2</Plan>
+					<Control_points>
+						<Polygone3d>
+							<Nb_of_points>4</Nb_of_points>
+							<Open>1</Open>
+							<Symmetry>0</Symmetry>
+							<Symmetry_center>
 								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>8.309832</z><u>-1.000000</u><color>0</color>
+									<x>91.987808</x>
+									<y>0.000000</y>
+									<z>9.706581</z>
+									<u>-1.000000</u>
+									<color>0</color>
 								</Point3d>
+							</Symmetry_center>
+							<Plan>2</Plan>
+							<Point3d>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>8.309832</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>92.008603</x>
+								<y>0.000000</y>
+								<z>7.302574</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>179.805982</x>
+								<y>0.000000</y>
+								<z>11.461213</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>183.975616</x>
+								<y>0.000000</y>
+								<z>12.110587</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+						</Polygone3d>
+					</Control_points>
+					<Tangents_1>
+						<Polygone3d>
+							<Nb_of_points>4</Nb_of_points>
+							<Open>1</Open>
+							<Symmetry>0</Symmetry>
+							<Symmetry_center>
 								<Point3d>
-									<x>92.008603</x><y>0.000000</y><z>7.302574</z><u>-1.000000</u><color>0</color>
+									<x>0.000000</x>
+									<y>0.000000</y>
+									<z>0.000000</z>
+									<u>-1.000000</u>
+									<color>0</color>
 								</Point3d>
+							</Symmetry_center>
+							<Plan>2</Plan>
+							<Point3d>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>8.309832</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>60.130879</x>
+								<y>0.000000</y>
+								<z>7.302574</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>161.637410</x>
+								<y>0.000000</y>
+								<z>6.863304</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>182.464278</x>
+								<y>0.000000</y>
+								<z>11.875110</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+						</Polygone3d>
+					</Tangents_1>
+					<Tangents_2>
+						<Polygone3d>
+							<Nb_of_points>4</Nb_of_points>
+							<Open>1</Open>
+							<Symmetry>0</Symmetry>
+							<Symmetry_center>
 								<Point3d>
-									<x>179.805982</x><y>0.000000</y><z>11.461213</z><u>-1.000000</u><color>0</color>
+									<x>0.000000</x>
+									<y>0.000000</y>
+									<z>0.000000</z>
+									<u>-1.000000</u>
+									<color>0</color>
 								</Point3d>
+							</Symmetry_center>
+							<Plan>2</Plan>
+							<Point3d>
+								<x>23.916309</x>
+								<y>0.000000</y>
+								<z>7.861978</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>125.835093</x>
+								<y>0.000000</y>
+								<z>7.302574</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>181.368789</x>
+								<y>0.000000</y>
+								<z>11.638511</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>183.975616</x>
+								<y>0.000000</y>
+								<z>12.110587</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+						</Polygone3d>
+					</Tangents_2>
+					<Tangents_m>
+						<Polygone3d>
+							<Nb_of_points>5</Nb_of_points>
+							<Open>1</Open>
+							<Symmetry>0</Symmetry>
+							<Symmetry_center>
 								<Point3d>
-									<x>183.975616</x><y>0.000000</y><z>12.110587</z><u>-1.000000</u><color>0</color>
+									<x>0.000000</x>
+									<y>0.000000</y>
+									<z>0.000000</z>
+									<u>-1.000000</u>
+									<color>0</color>
 								</Point3d>
-							</Polygone3d>
-						</Control_points>
-						<Tangents_1>
-							<Polygone3d>
-								<Nb_of_points>4</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>2</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>8.309832</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>60.130879</x><y>0.000000</y><z>7.302574</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>161.637410</x><y>0.000000</y><z>6.863304</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>182.464278</x><y>0.000000</y><z>11.875110</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_1>
-						<Tangents_2>
-							<Polygone3d>
-								<Nb_of_points>4</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>2</Plan>
-								<Point3d>
-									<x>23.916309</x><y>0.000000</y><z>7.861978</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>125.835093</x><y>0.000000</y><z>7.302574</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>181.368789</x><y>0.000000</y><z>11.638511</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>183.975616</x><y>0.000000</y><z>12.110587</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_2>
-						<Tangents_m>
-							<Polygone3d>
-								<Nb_of_points>5</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>0</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_m>
-						<Control_type_point_0> 32</Control_type_point_0>
-						<Control_type_point_1> 0</Control_type_point_1>
-						<Control_type_point_2> 0</Control_type_point_2>
-						<Control_type_point_3> 32</Control_type_point_3>
-						<Tangent_type_point_0> 0</Tangent_type_point_0>
-						<Tangent_type_point_1> 32</Tangent_type_point_1>
-						<Tangent_type_point_2> 0</Tangent_type_point_2>
-						<Tangent_type_point_3> 2</Tangent_type_point_3>
-					</Bezier3d>
+							</Symmetry_center>
+							<Plan>0</Plan>
+							<Point3d>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+							<Point3d>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
+							</Point3d>
+						</Polygone3d>
+					</Tangents_m>
+					<Control_type_point_0> 32</Control_type_point_0>
+					<Control_type_point_1> 0</Control_type_point_1>
+					<Control_type_point_2> 0</Control_type_point_2>
+					<Control_type_point_3> 32</Control_type_point_3>
+					<Tangent_type_point_0> 0</Tangent_type_point_0>
+					<Tangent_type_point_1> 32</Tangent_type_point_1>
+					<Tangent_type_point_2> 0</Tangent_type_point_2>
+					<Tangent_type_point_3> 2</Tangent_type_point_3>
+				</Bezier3d>
 			</BezierDef>
 		</curveDefSide6>
-		<ProfilTopDef>
-			<BezierDef>
-				<Top>0</Top>
-				<NpCouple>-1</NpCouple>
-				<Edited>0</Edited>
-				<Displayed>1</Displayed>
-				<DisplayCurvature>0</DisplayCurvature>
-				<DisplayCurvatureRadius>0</DisplayCurvatureRadius>
-				<DisplayCurvatureRadiusDir>0</DisplayCurvatureRadiusDir>
-				<DisplayGuidelines>0</DisplayGuidelines>
-				<Color>0</Color>
-				<ColorCurvature>255</ColorCurvature>
-				<ColorCurvatureRadius>255</ColorCurvatureRadius>
-				<ColorCurvatureRadiusDir>255</ColorCurvatureRadiusDir>
-				<ColorGuidelines>65280</ColorGuidelines>
-				<FixedRelativeTo>-1</FixedRelativeTo>
-				<BezDiffHorthoValide>1</BezDiffHorthoValide>
-					<Bezier3d>
-						<Name>Profile Top</Name>
-						<Degree>3</Degree>
-						<Open>1</Open>
-						<Symmetry>0</Symmetry>
-						<Plan>0</Plan>
-						<Control_points>
-							<Polygone3d>
-								<Nb_of_points>4</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>2</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>6.622205</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>90.782193</x><y>0.000000</y><z>6.945313</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>177.409295</x><y>0.000000</y><z>11.435939</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>181.520000</x><y>0.000000</y><z>11.928554</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Control_points>
-						<Tangents_1>
-							<Polygone3d>
-								<Nb_of_points>4</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>2</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>6.622205</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>56.206634</x><y>0.000000</y><z>6.498852</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>154.414540</x><y>0.000000</y><z>6.872049</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>180.375869</x><y>0.000000</y><z>11.834851</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_1>
-						<Tangents_2>
-							<Polygone3d>
-								<Nb_of_points>4</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>2</Plan>
-								<Point3d>
-									<x>36.711250</x><y>0.000000</y><z>6.456011</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>121.745408</x><y>0.000000</y><z>7.345128</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>178.999735</x><y>0.000000</y><z>11.474339</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>181.520000</x><y>0.000000</y><z>11.928554</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_2>
-						<Tangents_m>
-							<Polygone3d>
-								<Nb_of_points>5</Nb_of_points>
-								<Open>1</Open>
-								<Symmetry>0</Symmetry>
-								<Symmetry_center>
-									<Point3d>
-										<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-									</Point3d>
-								</Symmetry_center>
-								<Plan>0</Plan>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-								<Point3d>
-									<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
-								</Point3d>
-							</Polygone3d>
-						</Tangents_m>
-						<Control_type_point_0> 32</Control_type_point_0>
-						<Control_type_point_1> 0</Control_type_point_1>
-						<Control_type_point_2> 0</Control_type_point_2>
-						<Control_type_point_3> 32</Control_type_point_3>
-						<Tangent_type_point_0> 0</Tangent_type_point_0>
-						<Tangent_type_point_1> 64</Tangent_type_point_1>
-						<Tangent_type_point_2> 0</Tangent_type_point_2>
-						<Tangent_type_point_3> 2</Tangent_type_point_3>
-					</Bezier3d>
-			</BezierDef>
-		</ProfilTopDef>
 		<ThicknessZStretch>1</ThicknessZStretch>
 		<AfficheCourbureThck>0</AfficheCourbureThck>
 		<ColorThck>0</ColorThck>
@@ -1907,7 +666,7 @@
 		<DisplayAllSlices>0</DisplayAllSlices>
 		<AfficheCourbureCpl>1</AfficheCourbureCpl>
 		<AfficheGuidelinesCpl>0</AfficheGuidelinesCpl>
-	 	<ColorCpl>0</ColorCpl>
+		<ColorCpl>0</ColorCpl>
 		<ColorCourbureCpl>255</ColorCourbureCpl>
 		<ColorGuidelinesCpl>65280</ColorGuidelinesCpl>
 		<nbTracesMesuresTopView>0</nbTracesMesuresTopView>
@@ -1930,30 +689,48 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>0.000000000</y>
+							<z>6.032500000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.592061</y><z>0.072522</z><u>0.456908</u><color>0</color>
+							<x>0.000000000</x>
+							<y>0.592061000</y>
+							<z>6.105022000</z>
+							<u>0.456908</u>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.422292</y><z>0.217336</z><u>0.920165</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.422292000</y>
+							<z>6.249836000</z>
+							<u>0.920165</u>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.596336</y><z>0.241495</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.596336000</y>
+							<z>6.273995000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.721638</y><z>0.762780</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.721638000</y>
+							<z>6.807468596</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.441918</y><z>1.713224</z><u>0.281103</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.441918000</y>
+							<z>7.745724000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>2.277332</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>0.000000000</y>
+							<z>8.309832000</z>
 						</Point3d>
 					</Polygone3d>
 				</Control_points>
@@ -1964,30 +741,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>0.000000000</y>
+							<z>6.032500000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.362803</y><z>0.030728</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>0.362803000</y>
+							<z>6.063228000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.095456</y><z>0.169318</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.095456000</y>
+							<z>6.201818000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.536602</y><z>0.233696</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.536602000</y>
+							<z>6.266196000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.721638</y><z>0.439709</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.721638000</y>
+							<z>6.484397596</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.609671</y><z>1.493295</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.609671000</y>
+							<z>7.525795000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.219030</y><z>2.277332</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>0.219030000</y>
+							<z>8.309832000</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_1>
@@ -1998,30 +791,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>0.000000</x><y>0.171007</y><z>0.000653</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>0.171007000</y>
+							<z>6.033153000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.824504</y><z>0.114896</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>0.824504000</y>
+							<z>6.147396000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.478617</y><z>0.225611</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.478617000</y>
+							<z>6.258111000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.677708</y><z>0.405048</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.677708000</y>
+							<z>6.437548000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.721638</y><z>1.187623</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.721638000</y>
+							<z>7.232311596</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.012905</y><z>2.275673</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.012905000</y>
+							<z>8.308173000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>2.277332</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>0.000000000</y>
+							<z>8.309832000</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_2>
@@ -2032,30 +841,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>0.000000000</y>
+							<z>6.032500000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.476301</y><z>0.009996</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>0.592061000</y>
+							<z>6.105022000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.153968</y><z>0.023474</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.422292000</y>
+							<z>6.249836000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.848125</y><z>0.143793</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>0.848125000</y>
+							<z>6.176293000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.721638</y><z>0.439709</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.721638000</y>
+							<z>6.484397596</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.652435</y><z>1.320941</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.609671000</y>
+							<z>7.525795000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.304675</y><z>2.277332</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>0.219030000</y>
+							<z>8.309832000</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_1_Passifs>
@@ -2066,30 +891,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>0.000000</x><y>0.374270</y><z>0.001429</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>0.374270000</y>
+							<z>6.033929000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.928504</y><z>0.019108</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>0.592061000</y>
+							<z>6.105022000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.871026</y><z>0.018070</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.422292000</y>
+							<z>6.249836000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.677708</y><z>0.405048</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.677708000</y>
+							<z>6.437548000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.721638</y><z>2.274123</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.721638000</y>
+							<z>7.232311596</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>1.249866</y><z>1.912084</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>1.012905000</y>
+							<z>8.308173000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>2.277332</z><u>-1.000000</u><color>0</color>
+							<x>0.000000000</x>
+							<y>0.000000000</y>
+							<z>8.309832000</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_2_Passifs>
@@ -2100,46 +941,70 @@
 						<Symmetry>0</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>0</Plan>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_m>
-				<Control_type_point_0> 224</Control_type_point_0>
-				<Control_type_point_1> 32</Control_type_point_1>
-				<Control_type_point_2> 32</Control_type_point_2>
-				<Control_type_point_3> 33</Control_type_point_3>
-				<Control_type_point_4> 98</Control_type_point_4>
-				<Control_type_point_5> 32</Control_type_point_5>
-				<Control_type_point_6> 224</Control_type_point_6>
-				<Tangent_type_point_0> 0</Tangent_type_point_0>
-				<Tangent_type_point_1> 128</Tangent_type_point_1>
-				<Tangent_type_point_2> 128</Tangent_type_point_2>
-				<Tangent_type_point_3> 0</Tangent_type_point_3>
-				<Tangent_type_point_4> 16</Tangent_type_point_4>
-				<Tangent_type_point_5> 128</Tangent_type_point_5>
-				<Tangent_type_point_6> 32</Tangent_type_point_6>
+				<Control_type_point_0>224</Control_type_point_0>
+				<Control_type_point_1>32</Control_type_point_1>
+				<Control_type_point_2>32</Control_type_point_2>
+				<Control_type_point_3>33</Control_type_point_3>
+				<Control_type_point_4>98</Control_type_point_4>
+				<Control_type_point_5>32</Control_type_point_5>
+				<Control_type_point_6>224</Control_type_point_6>
+				<Tangent_type_point_0>0</Tangent_type_point_0>
+				<Tangent_type_point_1>128</Tangent_type_point_1>
+				<Tangent_type_point_2>128</Tangent_type_point_2>
+				<Tangent_type_point_3>0</Tangent_type_point_3>
+				<Tangent_type_point_4>16</Tangent_type_point_4>
+				<Tangent_type_point_5>2</Tangent_type_point_5>
+				<Tangent_type_point_6>32</Tangent_type_point_6>
 			</Bezier3d>
 		</Couples_0>
 		<Couples_1>
 			<Bezier3d>
-				<Name></Name>
+				<Name>cpl</Name>
 				<Degree>3</Degree>
 				<Open>0</Open>
 				<Symmetry>6</Symmetry>
@@ -2151,30 +1016,48 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>0.927304</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>0.000000000</y>
+							<z>5.909633754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>3.382476</y><z>0.071515</z><u>0.446262</u><color>0</color>
+							<x>0.927304000</x>
+							<y>3.382476000</y>
+							<z>5.981148754</z>
+							<u>0.44626199999999994</u>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>6.391884</y><z>0.132726</z><u>0.745495</u><color>0</color>
+							<x>0.927304000</x>
+							<y>6.391884000</y>
+							<z>6.042359754</z>
+							<u>0.745495</u>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>8.512434</y><z>0.175227</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>8.512434000</y>
+							<z>6.084860754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>8.670981</y><z>0.583355</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>8.670981000</y>
+							<z>6.552989000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>7.671648</y><z>1.457731</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>7.671648000</y>
+							<z>7.497364754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>0.000000</y><z>2.382893</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>0.000000000</y>
+							<z>8.292526754</z>
 						</Point3d>
 					</Polygone3d>
 				</Control_points>
@@ -2185,30 +1068,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>0.927304</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>0.000000000</y>
+							<z>5.909633754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>1.906477</y><z>0.041202</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>1.906477000</y>
+							<z>5.950835754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>5.432819</y><z>0.113380</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>5.432819000</y>
+							<z>6.023013754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>7.949822</y><z>0.164046</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>7.949822000</y>
+							<z>6.073679754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>8.670981</y><z>0.343234</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>8.670981000</y>
+							<z>6.312868000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>8.052964</y><z>1.332348</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>8.052964000</y>
+							<z>7.371981754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>3.893093</y><z>2.382893</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>3.893093000</y>
+							<z>8.292526754</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_1>
@@ -2219,30 +1118,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>0.927304</x><y>0.588250</y><z>0.013593</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>0.588250000</y>
+							<z>5.923226754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>4.372179</y><z>0.091840</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>4.372179000</y>
+							<z>6.001473754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>7.207592</y><z>0.149180</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>7.207592000</y>
+							<z>6.058813754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>8.616259</y><z>0.286661</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>8.616259000</y>
+							<z>6.196294754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>8.670981</y><z>1.080999</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>8.670981000</y>
+							<z>7.050633000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>6.667996</y><z>1.787746</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>6.667996000</y>
+							<z>7.827379754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>0.000000</y><z>2.382893</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>0.000000000</y>
+							<z>8.292526754</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_2>
@@ -2253,30 +1168,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>0.927304</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>0.000000000</y>
+							<z>5.909633754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>2.749765</y><z>-0.131630</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>3.382476000</y>
+							<z>5.981148754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>6.806392</y><z>0.043745</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>6.391884000</y>
+							<z>6.042359754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>6.301819</y><z>0.131298</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>6.301819000</y>
+							<z>6.040931754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>8.670981</y><z>0.343234</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>8.670981000</y>
+							<z>6.312868000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>8.052964</y><z>1.332348</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>8.052964000</y>
+							<z>7.371981754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>3.893093</y><z>2.382893</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>3.893093000</y>
+							<z>8.292526754</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_1_Passifs>
@@ -2287,30 +1218,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>0.927304</x><y>1.318171</y><z>0.030461</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>1.318171000</y>
+							<z>5.940094754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>5.416023</y><z>-0.118776</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>3.382476000</y>
+							<z>5.981148754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>4.671230</y><z>0.043747</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>6.391884000</y>
+							<z>6.042359754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>8.616259</y><z>0.286661</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>8.616259000</y>
+							<z>6.196294754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>8.670981</y><z>1.080999</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>8.670981000</y>
+							<z>7.050633000</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>6.667996</y><z>1.787746</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>6.667996000</y>
+							<z>7.827379754</z>
 						</Point3d>
 						<Point3d>
-							<x>0.927304</x><y>0.000000</y><z>2.382893</z><u>-1.000000</u><color>0</color>
+							<x>0.927304000</x>
+							<y>0.000000000</y>
+							<z>8.292526754</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_2_Passifs>
@@ -2321,46 +1268,70 @@
 						<Symmetry>0</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>0</Plan>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_m>
-				<Control_type_point_0> 224</Control_type_point_0>
-				<Control_type_point_1> 32</Control_type_point_1>
-				<Control_type_point_2> 32</Control_type_point_2>
-				<Control_type_point_3> 33</Control_type_point_3>
-				<Control_type_point_4> 98</Control_type_point_4>
-				<Control_type_point_5> 32</Control_type_point_5>
-				<Control_type_point_6> 224</Control_type_point_6>
-				<Tangent_type_point_0> 0</Tangent_type_point_0>
-				<Tangent_type_point_1> 128</Tangent_type_point_1>
-				<Tangent_type_point_2> 128</Tangent_type_point_2>
-				<Tangent_type_point_3> 0</Tangent_type_point_3>
-				<Tangent_type_point_4> 16</Tangent_type_point_4>
-				<Tangent_type_point_5> 2</Tangent_type_point_5>
-				<Tangent_type_point_6> 32</Tangent_type_point_6>
+				<Control_type_point_0>224</Control_type_point_0>
+				<Control_type_point_1>32</Control_type_point_1>
+				<Control_type_point_2>32</Control_type_point_2>
+				<Control_type_point_3>33</Control_type_point_3>
+				<Control_type_point_4>98</Control_type_point_4>
+				<Control_type_point_5>32</Control_type_point_5>
+				<Control_type_point_6>224</Control_type_point_6>
+				<Tangent_type_point_0>0</Tangent_type_point_0>
+				<Tangent_type_point_1>128</Tangent_type_point_1>
+				<Tangent_type_point_2>128</Tangent_type_point_2>
+				<Tangent_type_point_3>0</Tangent_type_point_3>
+				<Tangent_type_point_4>16</Tangent_type_point_4>
+				<Tangent_type_point_5>2</Tangent_type_point_5>
+				<Tangent_type_point_6>32</Tangent_type_point_6>
 			</Bezier3d>
 		</Couples_1>
 		<Couples_2>
 			<Bezier3d>
-				<Name></Name>
+				<Name>cpl</Name>
 				<Degree>3</Degree>
 				<Open>0</Open>
 				<Symmetry>6</Symmetry>
@@ -2372,30 +1343,48 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>37.995109</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>0.000000000</y>
+							<z>2.146644133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>6.156322</y><z>0.144490</z><u>0.260493</u><color>0</color>
+							<x>37.995109000</x>
+							<y>6.156322000</y>
+							<z>2.291134133</z>
+							<u>0.260493</u>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>12.438466</y><z>0.091116</z><u>0.522801</u><color>0</color>
+							<x>37.995109000</x>
+							<y>12.438466000</y>
+							<z>2.237760133</z>
+							<u>0.522801</u>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>21.176594</y><z>-0.458933</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>21.176594000</y>
+							<z>1.687711133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>21.896510</y><z>0.762605</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>21.896510000</y>
+							<z>2.909249000</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>19.604194</y><z>2.970153</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>19.604194000</y>
+							<z>5.116797133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>0.000000</y><z>5.555189</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>0.000000000</y>
+							<z>7.701833133</z>
 						</Point3d>
 					</Polygone3d>
 				</Control_points>
@@ -2406,30 +1395,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>37.995109</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>0.000000000</y>
+							<z>2.146644133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>4.041713</y><z>0.130117</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>4.041713000</y>
+							<z>2.276761133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>10.429218</y><z>0.140170</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>10.429218000</y>
+							<z>2.286814133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>19.304535</y><z>-0.187510</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>19.304535000</y>
+							<z>1.959134133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>21.896510</y><z>0.143903</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>21.896510000</y>
+							<z>2.290547000</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>20.719417</y><z>2.506276</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>20.719417000</y>
+							<z>4.652920133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>8.894936</y><z>5.555189</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>8.894936000</y>
+							<z>7.701833133</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_1>
@@ -2440,30 +1445,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>37.995109</x><y>1.941121</y><z>0.082936</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>1.941121000</y>
+							<z>2.229580133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>8.285664</y><z>0.158964</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>8.285664000</y>
+							<z>2.305608133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>16.093752</y><z>0.001877</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>16.093752000</y>
+							<z>2.148521133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>21.472077</y><z>-0.251344</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>21.472077000</y>
+							<z>1.895300133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>21.896510</y><z>1.834321</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>21.896510000</y>
+							<z>3.980965000</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>16.140963</y><z>4.410684</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>16.140963000</y>
+							<z>6.557328133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>0.000000</y><z>5.555189</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>0.000000000</y>
+							<z>7.701833133</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_2>
@@ -2474,30 +1495,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>37.995109</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>0.000000000</y>
+							<z>2.146644133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>3.623690</y><z>0.103125</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>6.156322000</y>
+							<z>2.291134133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>10.792432</y><z>0.119788</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>12.438466000</y>
+							<z>2.237760133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>17.253578</y><z>0.109852</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>17.253578000</y>
+							<z>2.256496133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>21.896510</y><z>0.143903</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>21.896510000</y>
+							<z>2.290547000</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>20.719417</y><z>2.506276</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>20.719417000</y>
+							<z>4.652920133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>8.894936</y><z>5.555189</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>8.894936000</y>
+							<z>7.701833133</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_1_Passifs>
@@ -2508,30 +1545,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>37.995109</x><y>7.451718</y><z>0.318380</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>7.451718000</y>
+							<z>2.465024133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>8.149029</y><z>0.139641</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>6.156322000</y>
+							<z>2.291134133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>11.221387</y><z>0.163104</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>12.438466000</y>
+							<z>2.237760133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>21.472077</y><z>-0.251344</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>21.472077000</y>
+							<z>1.895300133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>21.896510</y><z>1.834321</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>21.896510000</y>
+							<z>3.980965000</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>16.140963</y><z>4.410684</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>16.140963000</y>
+							<z>6.557328133</z>
 						</Point3d>
 						<Point3d>
-							<x>37.995109</x><y>0.000000</y><z>5.555189</z><u>-1.000000</u><color>0</color>
+							<x>37.995109000</x>
+							<y>0.000000000</y>
+							<z>7.701833133</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_2_Passifs>
@@ -2542,41 +1595,65 @@
 						<Symmetry>0</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>0</Plan>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_m>
-				<Control_type_point_0> 224</Control_type_point_0>
-				<Control_type_point_1> 32</Control_type_point_1>
-				<Control_type_point_2> 32</Control_type_point_2>
-				<Control_type_point_3> 33</Control_type_point_3>
-				<Control_type_point_4> 98</Control_type_point_4>
-				<Control_type_point_5> 32</Control_type_point_5>
-				<Control_type_point_6> 224</Control_type_point_6>
-				<Tangent_type_point_0> 0</Tangent_type_point_0>
-				<Tangent_type_point_1> 128</Tangent_type_point_1>
-				<Tangent_type_point_2> 128</Tangent_type_point_2>
-				<Tangent_type_point_3> 0</Tangent_type_point_3>
-				<Tangent_type_point_4> 16</Tangent_type_point_4>
-				<Tangent_type_point_5> 64</Tangent_type_point_5>
-				<Tangent_type_point_6> 32</Tangent_type_point_6>
+				<Control_type_point_0>224</Control_type_point_0>
+				<Control_type_point_1>32</Control_type_point_1>
+				<Control_type_point_2>32</Control_type_point_2>
+				<Control_type_point_3>33</Control_type_point_3>
+				<Control_type_point_4>98</Control_type_point_4>
+				<Control_type_point_5>32</Control_type_point_5>
+				<Control_type_point_6>224</Control_type_point_6>
+				<Tangent_type_point_0>0</Tangent_type_point_0>
+				<Tangent_type_point_1>128</Tangent_type_point_1>
+				<Tangent_type_point_2>128</Tangent_type_point_2>
+				<Tangent_type_point_3>0</Tangent_type_point_3>
+				<Tangent_type_point_4>16</Tangent_type_point_4>
+				<Tangent_type_point_5>64</Tangent_type_point_5>
+				<Tangent_type_point_6>32</Tangent_type_point_6>
 			</Bezier3d>
 		</Couples_2>
 		<Couples_3>
@@ -2593,30 +1670,48 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>94.912822</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>0.000000000</y>
+							<z>0.004807664</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>6.945130</y><z>0.146593</z><u>0.220185</u><color>0</color>
+							<x>94.912822000</x>
+							<y>6.945130000</y>
+							<z>0.151400664</z>
+							<u>0.22018499999999996</u>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>13.837677</y><z>0.014813</z><u>0.456576</u><color>0</color>
+							<x>94.912822000</x>
+							<y>13.837677000</y>
+							<z>0.019620664</z>
+							<u>0.456576</u>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>24.357451</y><z>-0.428303</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>24.357451000</y>
+							<z>-0.423495336</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>26.304611</y><z>1.389885</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>26.304611000</y>
+							<z>1.394693000</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>22.379977</y><z>5.016427</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>22.379977000</y>
+							<z>5.021234664</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>0.000000</y><z>7.296819</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>0.000000000</y>
+							<z>7.301626664</z>
 						</Point3d>
 					</Polygone3d>
 				</Control_points>
@@ -2627,30 +1722,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>94.912822</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>0.000000000</y>
+							<z>0.004807664</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>4.686449</y><z>0.149996</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>4.686449000</y>
+							<z>0.154803664</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>11.699902</y><z>0.088672</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>11.699902000</y>
+							<z>0.093479664</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>22.651437</y><z>-0.428303</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>22.651437000</y>
+							<z>-0.423495336</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>26.304611</y><z>0.241272</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>26.304611000</y>
+							<z>0.246080000</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>24.503366</y><z>4.236196</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>24.503366000</y>
+							<z>4.241003664</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>12.041306</y><z>7.296819</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>12.041306000</y>
+							<z>7.301626664</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_1>
@@ -2661,30 +1772,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>94.912822</x><y>2.345278</y><z>0.109488</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>2.345278000</y>
+							<z>0.114295664</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>9.370055</y><z>0.142939</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>9.370055000</y>
+							<z>0.147746664</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>18.752071</y><z>-0.154977</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>18.752071000</y>
+							<z>-0.150169336</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>25.388887</y><z>-0.428303</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>25.388887000</y>
+							<z>-0.423495336</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>26.304611</y><z>3.081481</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>26.304611000</y>
+							<z>3.086289000</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>18.644195</y><z>6.389125</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>18.644195000</y>
+							<z>6.393932664</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>0.000000</y><z>7.296819</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>0.000000000</y>
+							<z>7.301626664</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_2>
@@ -2695,30 +1822,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>94.912822</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>0.000000000</y>
+							<z>0.004807664</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>3.996793</y><z>0.111352</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>6.945130000</y>
+							<z>0.151400664</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>10.983327</y><z>0.074245</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>13.837677000</y>
+							<z>0.019620664</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>21.218071</y><z>-0.428303</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>21.218071000</y>
+							<z>-0.423495336</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>26.304611</y><z>0.241272</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>26.304611000</y>
+							<z>0.246080000</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>24.503366</y><z>4.236196</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>24.503366000</y>
+							<z>4.241003664</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>12.041306</y><z>7.296819</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>12.041306000</y>
+							<z>7.301626664</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_1_Passifs>
@@ -2729,30 +1872,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>94.912822</x><y>10.651398</y><z>0.497256</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>10.651398000</y>
+							<z>0.502063664</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>8.509203</y><z>0.118494</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>6.945130000</y>
+							<z>0.151400664</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>14.910677</y><z>0.031565</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>13.837677000</y>
+							<z>0.019620664</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>25.388887</y><z>-0.428303</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>25.388887000</y>
+							<z>-0.423495336</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>26.304611</y><z>3.081481</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>26.304611000</y>
+							<z>3.086289000</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>18.644195</y><z>6.389125</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>18.644195000</y>
+							<z>6.393932664</z>
 						</Point3d>
 						<Point3d>
-							<x>94.912822</x><y>0.000000</y><z>7.296819</z><u>-1.000000</u><color>0</color>
+							<x>94.912822000</x>
+							<y>0.000000000</y>
+							<z>7.301626664</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_2_Passifs>
@@ -2763,46 +1922,70 @@
 						<Symmetry>0</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>0</Plan>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_m>
-				<Control_type_point_0> 224</Control_type_point_0>
-				<Control_type_point_1> 32</Control_type_point_1>
-				<Control_type_point_2> 32</Control_type_point_2>
-				<Control_type_point_3> 33</Control_type_point_3>
-				<Control_type_point_4> 98</Control_type_point_4>
-				<Control_type_point_5> 32</Control_type_point_5>
-				<Control_type_point_6> 224</Control_type_point_6>
-				<Tangent_type_point_0> 0</Tangent_type_point_0>
-				<Tangent_type_point_1> 128</Tangent_type_point_1>
-				<Tangent_type_point_2> 128</Tangent_type_point_2>
-				<Tangent_type_point_3> 32</Tangent_type_point_3>
-				<Tangent_type_point_4> 16</Tangent_type_point_4>
-				<Tangent_type_point_5> 2</Tangent_type_point_5>
-				<Tangent_type_point_6> 32</Tangent_type_point_6>
+				<Control_type_point_0>224</Control_type_point_0>
+				<Control_type_point_1>32</Control_type_point_1>
+				<Control_type_point_2>32</Control_type_point_2>
+				<Control_type_point_3>33</Control_type_point_3>
+				<Control_type_point_4>98</Control_type_point_4>
+				<Control_type_point_5>32</Control_type_point_5>
+				<Control_type_point_6>224</Control_type_point_6>
+				<Tangent_type_point_0>0</Tangent_type_point_0>
+				<Tangent_type_point_1>128</Tangent_type_point_1>
+				<Tangent_type_point_2>128</Tangent_type_point_2>
+				<Tangent_type_point_3>32</Tangent_type_point_3>
+				<Tangent_type_point_4>16</Tangent_type_point_4>
+				<Tangent_type_point_5>2</Tangent_type_point_5>
+				<Tangent_type_point_6>32</Tangent_type_point_6>
 			</Bezier3d>
 		</Couples_3>
 		<Couples_4>
 			<Bezier3d>
-				<Name></Name>
+				<Name>cpl</Name>
 				<Degree>3</Degree>
 				<Open>0</Open>
 				<Symmetry>6</Symmetry>
@@ -2814,30 +1997,48 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>141.347807</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>0.000000000</y>
+							<z>1.847373573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>5.581174</y><z>0.065696</z><u>0.201951</u><color>0</color>
+							<x>141.347807000</x>
+							<y>5.581174000</y>
+							<z>1.913069573</z>
+							<u>0.201951</u>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>10.951869</y><z>-0.017373</z><u>0.421906</u><color>0</color>
+							<x>141.347807000</x>
+							<y>10.951869000</y>
+							<z>1.830000573</z>
+							<u>0.421906</u>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>19.212648</y><z>-0.333874</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>19.212648000</y>
+							<z>1.513499573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>21.130365</y><z>1.029290</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>21.130365000</y>
+							<z>2.876663000</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>17.977714</y><z>3.756846</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>17.977714000</y>
+							<z>5.604219573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>0.000000</y><z>5.797492</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>0.000000000</y>
+							<z>7.644865573</z>
 						</Point3d>
 					</Polygone3d>
 				</Control_points>
@@ -2848,30 +2049,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>141.347807</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>0.000000000</y>
+							<z>1.847373573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>3.809374</y><z>0.070795</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>3.809374000</y>
+							<z>1.918168573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>9.319113</y><z>0.027298</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>9.319113000</y>
+							<z>1.874671573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>18.322632</y><z>-0.333874</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>18.322632000</y>
+							<z>1.513499573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>21.130365</y><z>0.053900</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>21.130365000</y>
+							<z>1.901273000</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>19.698771</y><z>3.172222</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>19.698771000</y>
+							<z>5.019595573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>9.672722</y><z>5.797492</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>9.672722000</y>
+							<z>7.644865573</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_1>
@@ -2882,30 +2099,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>141.347807</x><y>1.935089</y><z>0.052886</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>1.935089000</y>
+							<z>1.900259573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>7.510930</y><z>0.060143</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>7.510930000</y>
+							<z>1.907516573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>15.243141</y><z>-0.134778</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>15.243141000</y>
+							<z>1.712595573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>20.020825</y><z>-0.333874</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>20.020825000</y>
+							<z>1.513499573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>21.130365</y><z>2.399130</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>21.130365000</y>
+							<z>4.246503000</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>15.349321</y><z>4.649682</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>15.349321000</y>
+							<z>6.497055573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>0.000000</y><z>5.797492</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>0.000000000</y>
+							<z>7.644865573</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_2>
@@ -2916,30 +2149,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>141.347807</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>0.000000000</y>
+							<z>1.847373573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>3.545958</y><z>0.094378</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>5.581174000</y>
+							<z>1.913069573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>9.313153</y><z>0.070427</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>10.951869000</y>
+							<z>1.830000573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>17.673078</y><z>-0.333874</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>17.673078000</y>
+							<z>1.513499573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>21.130365</y><z>0.053900</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>21.130365000</y>
+							<z>1.901273000</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>19.698771</y><z>3.172222</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>19.698771000</y>
+							<z>5.019595573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>9.672722</y><z>5.797492</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>9.672722000</y>
+							<z>7.644865573</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_1_Passifs>
@@ -2950,30 +2199,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>141.347807</x><y>9.581974</y><z>0.261876</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>9.581974000</y>
+							<z>2.109249573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>7.328733</y><z>0.104287</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>5.581174000</y>
+							<z>1.913069573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>11.859675</y><z>0.011826</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>10.951869000</y>
+							<z>1.830000573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>20.020825</y><z>-0.333874</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>20.020825000</y>
+							<z>1.513499573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>21.130365</y><z>2.399130</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>21.130365000</y>
+							<z>4.246503000</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>15.349321</y><z>4.649682</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>15.349321000</y>
+							<z>6.497055573</z>
 						</Point3d>
 						<Point3d>
-							<x>141.347807</x><y>0.000000</y><z>5.797492</z><u>-1.000000</u><color>0</color>
+							<x>141.347807000</x>
+							<y>0.000000000</y>
+							<z>7.644865573</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_2_Passifs>
@@ -2984,46 +2249,70 @@
 						<Symmetry>0</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>0</Plan>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_m>
-				<Control_type_point_0> 224</Control_type_point_0>
-				<Control_type_point_1> 32</Control_type_point_1>
-				<Control_type_point_2> 32</Control_type_point_2>
-				<Control_type_point_3> 33</Control_type_point_3>
-				<Control_type_point_4> 98</Control_type_point_4>
-				<Control_type_point_5> 32</Control_type_point_5>
-				<Control_type_point_6> 224</Control_type_point_6>
-				<Tangent_type_point_0> 0</Tangent_type_point_0>
-				<Tangent_type_point_1> 128</Tangent_type_point_1>
-				<Tangent_type_point_2> 128</Tangent_type_point_2>
-				<Tangent_type_point_3> 32</Tangent_type_point_3>
-				<Tangent_type_point_4> 16</Tangent_type_point_4>
-				<Tangent_type_point_5> 2</Tangent_type_point_5>
-				<Tangent_type_point_6> 32</Tangent_type_point_6>
+				<Control_type_point_0>224</Control_type_point_0>
+				<Control_type_point_1>32</Control_type_point_1>
+				<Control_type_point_2>32</Control_type_point_2>
+				<Control_type_point_3>33</Control_type_point_3>
+				<Control_type_point_4>98</Control_type_point_4>
+				<Control_type_point_5>32</Control_type_point_5>
+				<Control_type_point_6>224</Control_type_point_6>
+				<Tangent_type_point_0>0</Tangent_type_point_0>
+				<Tangent_type_point_1>128</Tangent_type_point_1>
+				<Tangent_type_point_2>128</Tangent_type_point_2>
+				<Tangent_type_point_3>32</Tangent_type_point_3>
+				<Tangent_type_point_4>16</Tangent_type_point_4>
+				<Tangent_type_point_5>2</Tangent_type_point_5>
+				<Tangent_type_point_6>32</Tangent_type_point_6>
 			</Bezier3d>
 		</Couples_4>
 		<Couples_5>
 			<Bezier3d>
-				<Name></Name>
+				<Name>cpl</Name>
 				<Degree>3</Degree>
 				<Open>0</Open>
 				<Symmetry>6</Symmetry>
@@ -3035,30 +2324,48 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>173.163496</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>0.000000000</y>
+							<z>7.012247321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>2.301097</y><z>0.015276</z><u>0.200990</u><color>0</color>
+							<x>173.163496000</x>
+							<y>2.301097000</y>
+							<z>7.027523321</z>
+							<u>0.20099</u>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>4.677960</y><z>0.022629</z><u>0.454251</u><color>0</color>
+							<x>173.163496000</x>
+							<y>4.677960000</y>
+							<z>7.034876321</z>
+							<u>0.45425099999999996</u>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>7.616180</y><z>0.053979</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>7.616180000</y>
+							<z>7.066226321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>8.994416</y><z>0.879700</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>8.994416000</y>
+							<z>7.891947000</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>7.754100</y><z>2.087747</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>7.444100000</y>
+							<z>9.219994321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>0.000000</y><z>3.101866</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>0.000000000</y>
+							<z>10.114113321</z>
 						</Point3d>
 					</Polygone3d>
 				</Control_points>
@@ -3069,30 +2376,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>173.163496</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>0.000000000</y>
+							<z>7.012247321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>1.593659</y><z>0.012051</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>1.593659000</y>
+							<z>7.024298321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>3.987319</y><z>0.021039</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>3.987319000</y>
+							<z>7.033286321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>7.170783</y><z>0.028975</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>7.170783000</y>
+							<z>7.041222321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>8.994416</y><z>0.411429</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>8.994416000</y>
+							<z>7.423676000</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>8.624601</y><z>1.738068</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>8.548424289</y>
+							<z>8.859131659</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>4.511759</y><z>3.101866</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>4.511759000</y>
+							<z>10.114113321</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_1>
@@ -3103,30 +2426,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>173.163496</x><y>0.825370</y><z>0.007335</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>0.825370000</y>
+							<z>7.019582321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>3.192517</y><z>0.019341</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>3.192517000</y>
+							<z>7.031588321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>6.166212</y><z>0.026055</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>6.166212000</y>
+							<z>7.038302321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>8.643535</y><z>0.111653</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>8.643535000</y>
+							<z>7.123900321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>8.994416</y><z>1.363007</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>8.994416000</y>
+							<z>8.375254000</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>6.754520</y><z>2.489277</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>6.440442042</y>
+							<z>9.547962008</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>0.000000</y><z>3.101866</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>0.000000000</y>
+							<z>10.114113321</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_2>
@@ -3137,30 +2476,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>173.163496</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>0.000000000</y>
+							<z>7.012247321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>1.594834</y><z>0.009614</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>2.301097000</y>
+							<z>7.027523321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>3.995423</y><z>0.000701</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>4.677960000</y>
+							<z>7.034876321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>6.800059</y><z>0.008164</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>6.800059000</y>
+							<z>7.020411321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>8.994416</y><z>0.411429</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>8.994416000</y>
+							<z>7.423676000</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>8.624601</y><z>1.738068</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>8.548424289</y>
+							<z>8.859131659</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>4.511759</y><z>3.101866</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>4.511759000</y>
+							<z>10.114113321</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_1_Passifs>
@@ -3171,30 +2526,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>173.163496</x><y>4.106521</y><z>0.036492</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>4.106521000</y>
+							<z>7.048739321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>3.197606</y><z>0.007271</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>2.301097000</y>
+							<z>7.027523321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>5.190616</y><z>0.011586</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>4.677960000</y>
+							<z>7.034876321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>8.643535</y><z>0.111653</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>8.643535000</y>
+							<z>7.123900321</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>8.994416</y><z>1.363007</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>8.994416000</y>
+							<z>8.375254000</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>6.754520</y><z>2.489277</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>6.440442042</y>
+							<z>9.547962008</z>
 						</Point3d>
 						<Point3d>
-							<x>173.163496</x><y>0.000000</y><z>3.101866</z><u>-1.000000</u><color>0</color>
+							<x>173.163496000</x>
+							<y>0.000000000</y>
+							<z>10.114113321</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_2_Passifs>
@@ -3205,41 +2576,65 @@
 						<Symmetry>0</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>0</Plan>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_m>
-				<Control_type_point_0> 224</Control_type_point_0>
-				<Control_type_point_1> 32</Control_type_point_1>
-				<Control_type_point_2> 32</Control_type_point_2>
-				<Control_type_point_3> 33</Control_type_point_3>
-				<Control_type_point_4> 98</Control_type_point_4>
-				<Control_type_point_5> 32</Control_type_point_5>
-				<Control_type_point_6> 224</Control_type_point_6>
-				<Tangent_type_point_0> 0</Tangent_type_point_0>
-				<Tangent_type_point_1> 128</Tangent_type_point_1>
-				<Tangent_type_point_2> 128</Tangent_type_point_2>
-				<Tangent_type_point_3> 2</Tangent_type_point_3>
-				<Tangent_type_point_4> 16</Tangent_type_point_4>
-				<Tangent_type_point_5> 2</Tangent_type_point_5>
-				<Tangent_type_point_6> 32</Tangent_type_point_6>
+				<Control_type_point_0>224</Control_type_point_0>
+				<Control_type_point_1>32</Control_type_point_1>
+				<Control_type_point_2>32</Control_type_point_2>
+				<Control_type_point_3>33</Control_type_point_3>
+				<Control_type_point_4>98</Control_type_point_4>
+				<Control_type_point_5>32</Control_type_point_5>
+				<Control_type_point_6>224</Control_type_point_6>
+				<Tangent_type_point_0>0</Tangent_type_point_0>
+				<Tangent_type_point_1>128</Tangent_type_point_1>
+				<Tangent_type_point_2>128</Tangent_type_point_2>
+				<Tangent_type_point_3>2</Tangent_type_point_3>
+				<Tangent_type_point_4>16</Tangent_type_point_4>
+				<Tangent_type_point_5>2</Tangent_type_point_5>
+				<Tangent_type_point_6>32</Tangent_type_point_6>
 			</Bezier3d>
 		</Couples_5>
 		<Couples_6>
@@ -3256,30 +2651,49 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>183.975616</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.000000000</y>
+							<z>11.112500000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.116713</y><z>0.007184</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.116713000</y>
+							<z>11.119684000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.231803</y><z>0.039142</z><u>0.213055</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.231803000</y>
+							<z>11.151642000</z>
+							<u>0.213055</u>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.354062</y><z>0.163647</z><u>0.573774</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.354062000</y>
+							<z>11.276147000</z>
+							<u>0.573774</u>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.399630</y><z>0.451373</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.399630000</y>
+							<z>11.563873000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.353091</y><z>0.749032</z><u>0.331219</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.353091000</y>
+							<z>11.861532000</z>
+							<u>0.33121899999999993</u>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.000000</y><z>0.998087</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.000000000</y>
+							<z>12.110587000</z>
 						</Point3d>
 					</Polygone3d>
 				</Control_points>
@@ -3290,30 +2704,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>183.975616</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.000000000</y>
+							<z>11.112500000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.081663</y><z>0.002266</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.081663000</y>
+							<z>11.114766000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.199052</y><z>0.023775</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.199052000</y>
+							<z>11.136275000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.327131</y><z>0.105425</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.327131000</y>
+							<z>11.217925000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.399630</y><z>0.326309</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.399630000</y>
+							<z>11.438809000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.383672</y><z>0.668310</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.383672000</y>
+							<z>11.780810000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.169981</y><z>0.998087</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.169981000</y>
+							<z>12.110587000</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_1>
@@ -3324,30 +2754,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>183.975616</x><y>0.042848</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.042848000</y>
+							<z>11.112500000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.160869</y><z>0.013377</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.160869000</y>
+							<z>11.125877000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.287252</y><z>0.065161</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.287252000</y>
+							<z>11.177661000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.385884</y><z>0.232442</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.385884000</y>
+							<z>11.344942000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.399630</y><z>0.568721</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.399630000</y>
+							<z>11.681221000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.291344</y><z>0.912022</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.291344000</y>
+							<z>12.024522000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.000000</y><z>0.998087</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.000000000</y>
+							<z>12.110587000</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_2>
@@ -3358,30 +2804,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>183.975616</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.000000000</y>
+							<z>11.112500000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.080974</y><z>0.002171</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.081663000</y>
+							<z>11.114766000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.980864</x><y>0.199052</y><z>0.023774</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.231803000</y>
+							<z>11.151642000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.980864</x><y>0.312689</y><z>0.074243</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.354062000</y>
+							<z>11.276147000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.399630</y><z>0.157952</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.399630000</y>
+							<z>11.270452000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.987325</x><y>0.332776</y><z>0.539738</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.353091000</y>
+							<z>11.861532000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.254166</y><z>0.998087</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.254166000</y>
+							<z>12.110587000</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_1_Passifs>
@@ -3392,30 +2854,46 @@
 						<Symmetry>6</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000000</x>
+								<y>0.000000000</y>
+								<z>0.000000000</z>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>3</Plan>
 						<Point3d>
-							<x>183.975616</x><y>0.042848</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.042848000</y>
+							<z>11.112500000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.323965</y><z>0.036252</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.323965000</y>
+							<z>11.148752000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.980864</x><y>0.240770</y><z>0.027168</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.231803000</y>
+							<z>11.151642000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.995928</x><y>0.336184</y><z>0.293608</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.354062000</y>
+							<z>11.276147000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.399630</y><z>0.805663</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.399630000</y>
+							<z>11.918163000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.987325</x><y>0.249605</y><z>0.817553</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.353091000</y>
+							<z>11.861532000</z>
 						</Point3d>
 						<Point3d>
-							<x>183.975616</x><y>0.000000</y><z>0.998087</z><u>-1.000000</u><color>0</color>
+							<x>183.975616000</x>
+							<y>0.000000000</y>
+							<z>12.110587000</z>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_2_Passifs>
@@ -3426,41 +2904,65 @@
 						<Symmetry>0</Symmetry>
 						<Symmetry_center>
 							<Point3d>
-								<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+								<x>0.000000</x>
+								<y>0.000000</y>
+								<z>0.000000</z>
+								<u>-1.000000</u>
+								<color>0</color>
 							</Point3d>
 						</Symmetry_center>
 						<Plan>0</Plan>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 						<Point3d>
-							<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+							<u>-1.000000</u>
+							<color>0</color>
 						</Point3d>
 					</Polygone3d>
 				</Tangents_m>
-				<Control_type_point_0> 224</Control_type_point_0>
-				<Control_type_point_1> 32</Control_type_point_1>
-				<Control_type_point_2> 32</Control_type_point_2>
-				<Control_type_point_3> 33</Control_type_point_3>
-				<Control_type_point_4> 98</Control_type_point_4>
-				<Control_type_point_5> 32</Control_type_point_5>
-				<Control_type_point_6> 224</Control_type_point_6>
-				<Tangent_type_point_0> 32</Tangent_type_point_0>
-				<Tangent_type_point_1> 2</Tangent_type_point_1>
-				<Tangent_type_point_2> 128</Tangent_type_point_2>
-				<Tangent_type_point_3> 128</Tangent_type_point_3>
-				<Tangent_type_point_4> 16</Tangent_type_point_4>
-				<Tangent_type_point_5> 128</Tangent_type_point_5>
-				<Tangent_type_point_6> 32</Tangent_type_point_6>
+				<Control_type_point_0>224</Control_type_point_0>
+				<Control_type_point_1>32</Control_type_point_1>
+				<Control_type_point_2>32</Control_type_point_2>
+				<Control_type_point_3>33</Control_type_point_3>
+				<Control_type_point_4>98</Control_type_point_4>
+				<Control_type_point_5>32</Control_type_point_5>
+				<Control_type_point_6>224</Control_type_point_6>
+				<Tangent_type_point_0>32</Tangent_type_point_0>
+				<Tangent_type_point_1>2</Tangent_type_point_1>
+				<Tangent_type_point_2>128</Tangent_type_point_2>
+				<Tangent_type_point_3>128</Tangent_type_point_3>
+				<Tangent_type_point_4>16</Tangent_type_point_4>
+				<Tangent_type_point_5>128</Tangent_type_point_5>
+				<Tangent_type_point_6>32</Tangent_type_point_6>
 			</Bezier3d>
 		</Couples_6>
 		<Sandwich>0.00</Sandwich>
@@ -3488,7 +2990,11 @@
 		<DecoSideMarginBot>    0.00</DecoSideMarginBot>
 		<Deco_origin>
 			<Point3d>
-				<x>0.000000</x><y>0.000000</y><z>0.000000</z><u>-1.000000</u><color>0</color>
+				<x>0.000000</x>
+				<y>0.000000</y>
+				<z>0.000000</z>
+				<u>-1.000000</u>
+				<color>0</color>
 			</Point3d>
 		</Deco_origin>
 		<NbLogos>0</NbLogos>
@@ -3526,61 +3032,123 @@
 				<SuperpositionOrder>1</SuperpositionOrder>
 			</LisereD3D>
 		</Lisere_0>
-		<Nb_of_fins_systems>3</Nb_of_fins_systems>
-		<Fin_System_0>
-		<Box>
-			<Name>Fin_center</Name>
-			<Ref. point>
-			<Point3d>
-				<x>6.549784</x><y>0.000000</y><z>5.151720</z><u>-1.000000</u><color>0</color>
-			</Point3d></Ref. point>
-			<Length>14.90</Length>
-			<Width>3.10</Width>
-			<Height>1.60</Height>
-			<Diameter>3.10</Diameter>
-			<C1C2>11.80</C1C2>
-			<Angle>-0.11</Angle>
-			<Color>0</Color>
-			<Reflexion_coef>31</Reflexion_coef>
-			<Even>0</Even>
-			<Central>1</Central>
-			<PtConvergence>12.063513</PtConvergence>
-			<Style>3</Style>
-			<Face>1</Face>
-			<DisplayD3D>1</DisplayD3D>
-			<MappingD3D>1</MappingD3D>
-			<ImageMappedD3D>White</ImageMappedD3D>
-		</Box>
-		</Fin_System_0>
-		<Fin_System_1>
-		<Box>
-			<Name>Fin_twin</Name>
-			<Ref. point>
-			<Point3d>
-				<x>25.893176</x><y>17.305585</y><z>2.798594</z><u>-1.000000</u><color>0</color>
-			</Point3d></Ref. point>
-			<Length>14.90</Length>
-			<Width>3.10</Width>
-			<Height>1.60</Height>
-			<Diameter>3.10</Diameter>
-			<C1C2>11.80</C1C2>
-			<Angle>0.07</Angle>
-			<Color>0</Color>
-			<Reflexion_coef>31</Reflexion_coef>
-			<Even>1</Even>
-			<Central>0</Central>
-			<PtConvergence>331.589063</PtConvergence>
-			<Style>3</Style>
-			<Face>1</Face>
-			<DisplayD3D>1</DisplayD3D>
-			<MappingD3D>1</MappingD3D>
-			<ImageMappedD3D>White</ImageMappedD3D>
-		</Box>
-		</Fin_System_1>
+		<Nb_of_fins_systems>0</Nb_of_fins_systems>
 		<Nb_of_front_footstraps>0</Nb_of_front_footstraps>
 		<Nb_of_rear_footstraps>0</Nb_of_rear_footstraps>
 		<FootWidth>12.00</FootWidth>
-		<Nb_Boxes>0</Nb_Boxes>
+		<Nb_Boxes>2</Nb_Boxes>
+		<Box_0>
+			<Box>
+				<MinVersion>0</MinVersion>
+				<IFixedToBt>-1</IFixedToBt>
+				<FixedNose>0</FixedNose>
+				<FixedCenter>0</FixedCenter>
+				<SymNoseTail>0</SymNoseTail>
+				<DisplayedPlanTop>1</DisplayedPlanTop>
+				<DisplayedPlanSide>0</DisplayedPlanSide>
+				<DisplayedPlanCpl>0</DisplayedPlanCpl>
+				<DisplayD3D>1</DisplayD3D>
+				<DisplayPlanToe>0</DisplayPlanToe>
+				<DisplayPlanConvPt>0</DisplayPlanConvPt>
+				<Name>Fin_center</Name>
+				<Style2>3</Style2>
+				<Style>3</Style>
+				<Even>0</Even>
+				<Central>1</Central>
+				<FixedTail>1</FixedTail>
+				<FixedRail>0</FixedRail>
+				<Face>1</Face>
+				<RefPointCenter>0</RefPointCenter>
+				<AngleOz>0.0</AngleOz>
+				<AutoAjusteSurface>1</AutoAjusteSurface>
+				<AngleOx>-0.0</AngleOx>
+				<AngleOy>-0.11032031048314418</AngleOy>
+				<CutCNC>0</CutCNC>
+				<Length>15.001874999999998</Length>
+				<Width>3.2146875</Width>
+				<Height>1.5478124999999998</Height>
+				<CornerRadius>1.55</CornerRadius>
+				<FinLength>2.54</FinLength>
+				<PointRefDx>-1.508125</PointRefDx>
+				<PointRefDy>0.0</PointRefDy>
+				<PointRef>
+					<Point3d>
+						<x>6.549784</x>
+						<y>0.0</y>
+						<z>5.201622508242776</z>
+					</Point3d>
+				</PointRef>
+				<PointCenter>
+					<Point3d>
+						<x>12.542596499999998</x>
+						<y>0.0</y>
+						<z>4.508759631070679</z>
+					</Point3d>
+				</PointCenter>
+				<Color>0</Color>
+				<Reflexion_coef>31</Reflexion_coef>
+				<MappingD3D>1</MappingD3D>
+				<ImageMappedD3D>White</ImageMappedD3D>
+			</Box>
+		</Box_0>
+		<Box_1>
+			<Box>
+				<MinVersion>0</MinVersion>
+				<IFixedToBt>-1</IFixedToBt>
+				<FixedNose>0</FixedNose>
+				<FixedCenter>0</FixedCenter>
+				<SymNoseTail>0</SymNoseTail>
+				<DisplayedPlanTop>1</DisplayedPlanTop>
+				<DisplayedPlanSide>0</DisplayedPlanSide>
+				<DisplayedPlanCpl>0</DisplayedPlanCpl>
+				<DisplayD3D>1</DisplayD3D>
+				<DisplayPlanToe>1</DisplayPlanToe>
+				<DisplayPlanConvPt>1</DisplayPlanConvPt>
+				<Name>Fin_twin</Name>
+				<Style2>3</Style2>
+				<Style>3</Style>
+				<Even>1</Even>
+				<Central>0</Central>
+				<FixedTail>1</FixedTail>
+				<FixedRail>1</FixedRail>
+				<Face>1</Face>
+				<RefPointCenter>0</RefPointCenter>
+				<AngleOz>0.048869219055841226</AngleOz>
+				<AutoAjusteSurface>1</AutoAjusteSurface>
+				<AngleOx>0.06442933377404593</AngleOx>
+				<AngleOy>-0.07542453031678278</AngleOy>
+				<CutCNC>0</CutCNC>
+				<Length>15.001874999999998</Length>
+				<Width>3.2146875</Width>
+				<Height>1.5478124999999998</Height>
+				<CornerRadius>1.5875</CornerRadius>
+				<FinLength>2.54</FinLength>
+				<PointRefDx>-1.508125</PointRefDx>
+				<PointRefDy>0.3175</PointRefDy>
+				<PtConvergence>325.74982799752786</PtConvergence>
+				<PointRef>
+					<Point3d>
+						<x>25.893176</x>
+						<y>15.93182451901593</y>
+						<z>3.0337475753960326</z>
+					</Point3d>
+				</PointRef>
+				<PointCenter>
+					<Point3d>
+						<x>31.89434370684657</x>
+						<y>15.956197956568563</y>
+						<z>2.556553893109573</z>
+					</Point3d>
+				</PointCenter>
+				<Color>0</Color>
+				<Reflexion_coef>31</Reflexion_coef>
+				<MappingD3D>1</MappingD3D>
+				<ImageMappedD3D>White</ImageMappedD3D>
+				<DistRail>3.175</DistRail>
+			</Box>
+		</Box_1>
+		<NbBoxesFastLoad>2</NbBoxesFastLoad>
+		<SurfaceProj>7523.945492</SurfaceProj>
 	</Board>
 	<Scene>
 		<Version>1.2</Version>
@@ -3588,9 +3156,14 @@
 		<Lighting>
 			<Version>1.2</Version>
 			<Ecl>
-			<Point3d>
-				<x>-121.049163</x><y>-78.694683</y><z>516.597451</z><u>-1.000000</u><color>0</color>
-			</Point3d></Ecl>
+				<Point3d>
+					<x>-121.049163</x>
+					<y>-78.694683</y>
+					<z>516.597451</z>
+					<u>-1.000000</u>
+					<color>0</color>
+				</Point3d>
+			</Ecl>
 			<Color>16777215</Color>
 			<Intensity>1.35</Intensity>
 			<IntensitySpec>0.50</IntensitySpec>
@@ -3598,26 +3171,51 @@
 		<Camera>
 			<Version>1.2</Version>
 			<Crot>
-			<Point3d>
-				<x>-1.392854</x><y>0.000000</y><z>-0.472478</z><u>-1.000000</u><color>0</color>
-			</Point3d></Crot>
+				<Point3d>
+					<x>-1.392854</x>
+					<y>0.000000</y>
+					<z>-0.472478</z>
+					<u>-1.000000</u>
+					<color>0</color>
+				</Point3d>
+			</Crot>
 			<Cvis>
-			<Point3d>
-				<x>1.543605</x><y>-0.303156</y><z>0.164945</z><u>-1.000000</u><color>0</color>
-			</Point3d></Cvis>
+				<Point3d>
+					<x>1.543605</x>
+					<y>-0.303156</y>
+					<z>0.164945</z>
+					<u>-1.000000</u>
+					<color>0</color>
+				</Point3d>
+			</Cvis>
 			<Ccam>
-			<Point3d>
-				<x>358.904271</x><y>-41.338048</y><z>77.650774</z><u>-1.000000</u><color>0</color>
-			</Point3d></Ccam>
+				<Point3d>
+					<x>358.904271</x>
+					<y>-41.338048</y>
+					<z>77.650774</z>
+					<u>-1.000000</u>
+					<color>0</color>
+				</Point3d>
+			</Ccam>
 			<Alpha>0.00</Alpha>
 			<Oy>
-			<Point3d>
-				<x>-0.209207</x><y>0.024023</y><z>0.977576</z><u>-1.000000</u><color>0</color>
-			</Point3d></Oy>
+				<Point3d>
+					<x>-0.209207</x>
+					<y>0.024023</y>
+					<z>0.977576</z>
+					<u>-1.000000</u>
+					<color>0</color>
+				</Point3d>
+			</Oy>
 			<Ur>
-			<Point3d>
-				<x>0.000000</x><y>0.000000</y><z>1.000000</z><u>-1.000000</u><color>0</color>
-			</Point3d></Ur>
+				<Point3d>
+					<x>0.000000</x>
+					<y>0.000000</y>
+					<z>1.000000</z>
+					<u>-1.000000</u>
+					<color>0</color>
+				</Point3d>
+			</Ur>
 			<DimObj>183.00</DimObj>
 			<View>
 				<Version>1.2</Version>

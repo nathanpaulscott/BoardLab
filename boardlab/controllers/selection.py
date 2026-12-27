@@ -2,6 +2,7 @@
 
 from boardlab.controllers.events import Change, Changes
 from boardlab.model.entities import SECTION
+from boardlab.model.rules import is_editable
 from boardlab.state.document import Document
 from boardlab.state.workspace import Key, Workspace
 
@@ -12,9 +13,6 @@ class SelectionController:
         self.state = workspace.selection
 
     def select(self, key: Key, part: str | None = "anchor") -> None:
-        w = self.workspace
-        if w.before is not None and w.before_view != key[0]:
-            w.clear_before()
         self.state.key, self.state.part = key, part
         self.changes.emit(Change.SELECTION)
 
@@ -24,19 +22,13 @@ class SelectionController:
 
     def station(self, index: int) -> None:
         s = self.state
-        if index != s.station:
-            self.workspace.clear_before()
         s.station = index
         s.key, s.part = (SECTION, s.key[1], index), "anchor"
         self.changes.emit(Change.STRUCTURE)
 
     def inactive(self) -> bool:
         view, name, _ = self.state.key
-        return (
-            self.state.part is not None
-            and view != SECTION
-            and view not in self.document.board.longitudinal[name].editable
-        )
+        return self.state.part is not None and not is_editable(self.document.board, view, name)
 
     def visibility(self, name: str, view: str, on: bool) -> None:
         hidden = self.workspace.hidden

@@ -14,7 +14,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication, QDialogButtonBox
 
 from boardlab.application import BoardLabApplication
-from boardlab.controllers.document import DEFAULT_BOARD, default_board
+from boardlab.controllers.document import default_board
 from boardlab.io.s3dx import digest, load_s3dx, save_s3dx
 from boardlab.io.shape3d import export_shape, load_shape, parse
 from boardlab.model.bezier import value
@@ -24,10 +24,14 @@ from boardlab.model.fins import half_width, starter, underside
 from boardlab.units import Units
 from boardlab.views.dialogs.fins import FinDialog, manage
 from boardlab.views.main_window import Editor
+from tests.fixtures import LEGACY_BOARD
 
 
 class FinTests(unittest.TestCase):
     def setUp(self):
+        template = patch("boardlab.controllers.document.DEFAULT_BOARD", LEGACY_BOARD)
+        template.start()
+        self.addCleanup(template.stop)
         self.b = Board()
         self.b.fin_boxes = [starter(self.b, pair) for pair in (False, True)]
 
@@ -105,7 +109,7 @@ class FinTests(unittest.TestCase):
         self.assertEqual(digest(reverted), digest(source))
 
     def test_unsupported_legacy_placements_are_left_in_source(self):
-        root = parse(DEFAULT_BOARD.read_bytes())
+        root = parse(LEGACY_BOARD.read_bytes())
         node = root.find("Board")
         ET.SubElement(node.find("Fin_System_0/Box"), "RefPointCenter").text = "1"
         node.find("Fin_System_1/Box/Ref_point/Point3d/y").text = "28"
@@ -116,7 +120,7 @@ class FinTests(unittest.TestCase):
             self.assertEqual(digest(saved.find(tag)), digest(node.find(tag)))
 
     def test_mixed_families_and_opaque_legacy_box(self):
-        root = parse(DEFAULT_BOARD.read_bytes())
+        root = parse(LEGACY_BOARD.read_bytes())
         node = root.find("Board")
         modern = ET.fromstring(export_shape(default_board())).find("Board/Box_0")
         node.append(modern)
@@ -134,7 +138,7 @@ class FinTests(unittest.TestCase):
 
     def test_older_native_snapshot_without_legacy_fins(self):
         root = ET.fromstring(save_s3dx(default_board(), {"Rail": {"width": 2}}))
-        old = parse(DEFAULT_BOARD.read_bytes()).find("Board")
+        old = parse(LEGACY_BOARD.read_bytes()).find("Board")
         root.remove(root.find("Board"))
         root.insert(0, old)
         ext = root.find("BoardLab")
@@ -265,14 +269,25 @@ class FinWindowTests(unittest.TestCase):
             d.fields[k].setText(v)
             d.edit(k)
 
+        self.assertFalse(d.fields["toe"].styleSheet())
+        for key in ("shift", "fin_length", "convergence"):
+            self.assertTrue(d.fields[key].styleSheet())
+            self.assertTrue(d.fields[key].isEnabled())
+        type_value("fin_length", "101.6")
+        self.assertFalse(d.fields["fin_length"].styleSheet())
         type_value("shift", "5")
+        self.assertFalse(d.fields["shift"].styleSheet())
+        self.assertTrue(d.fields["toe"].styleSheet())
         self.assertAlmostEqual(d.current.toe, atan(5 / 101.6))
         type_value("convergence", "3000")
+        self.assertEqual(d.convergence_feet.text(), f"({self.e.prefs.units.feet_inches(3000)})")
+        self.assertFalse(d.fields["convergence"].styleSheet())
         self.assertAlmostEqual(d.current.convergence(self.e.board), 3000)
         y = d.current.lateral(self.e.board)
         d.rail.click()
         self.assertAlmostEqual(d.current.offset, y)
         type_value("toe", "0")
+        self.assertEqual(d.convergence_feet.text(), "")
         self.assertEqual(d.fields["convergence"].text(), "Parallel")
         type_value("width", "-1")
         self.assertFalse(d.buttons.button(QDialogButtonBox.Ok).isEnabled())
@@ -283,6 +298,9 @@ class FinWindowTests(unittest.TestCase):
         self.e.prefs.units = Units(3, 64)
         d = FinDialog(self.e)
         d.add(True)
+        d.fields["convergence"].setText("122 57/64")
+        d.edit("convergence")
+        self.assertEqual(d.convergence_feet.text(), "(10\u2032 2 57/64\u2033)")
         x = d.current.x
         d.fields["shift"].setText("3/16")
         d.edit("shift")

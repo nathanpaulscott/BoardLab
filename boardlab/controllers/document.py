@@ -44,6 +44,11 @@ class DocumentController:
     def __init__(self, history: History, preferences: Preferences):
         self.history, self.preferences = history, preferences
         self.state = history.document
+        self._mark_saved()
+
+    def _mark_saved(self) -> None:
+        """Keep the display reference in step with the clean document."""
+        self.state.capture_reference()
         self.state.saved = self.signature()
 
     def signature(self) -> str:
@@ -77,7 +82,7 @@ class DocumentController:
         s.key, s.part = (SECTION, APEX, s.station), "anchor"
         d.path = p if styles is not None else None
         d.stem = p.stem + ("_BoardLab" if not d.path and p.suffix.lower() == ".s3dx" else "")
-        d.saved = self.signature()
+        self._mark_saved()
         h.changes.emit(Change.DOCUMENT)
         return warning
 
@@ -90,7 +95,9 @@ class DocumentController:
         d = self.state
         data = save_s3dx(d.board, d.styles, along_stringer=self.preferences.along_stringer)
         writer(p, data)
-        d.path, d.stem, d.saved = p, p.stem, self.signature()
+        d.path, d.stem = p, p.stem
+        self._mark_saved()
+        self.history.changes.emit(Change.SAVED)
 
     def export(
         self,

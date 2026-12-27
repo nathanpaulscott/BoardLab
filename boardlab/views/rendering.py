@@ -61,8 +61,8 @@ class Frame:
         self.board = self.editor.board
         self.view = canvas.view
         self.scan = self.editor.preview
-        self.before = self.editor.before if self.scan is None else None
-        self.guide_color = QColor("#b1a3ff")
+        self.before = self.editor.before if self.editor.prefs.show_saved_outline else None
+        self.guide_color = QColor("#b8bec4")
         self.guide_color.setAlpha(110)
         self.nodes = []
         canvas.hits = []
@@ -200,35 +200,51 @@ class Frame:
             self.canvas.ghost_paths = [stroke.createStroke(path) for path in paths]
 
     def section(self):
-        if self.view == SECTION and self.scan is not None:
-            pts = [self.scan.points[n] for n in self.board.names]
+        live = self.scan if self.scan is not None else self.board.slices[self.editor.station]
+        pts = live.curve
+        if self.scan is None and self.editor.overlay.isChecked():
+            ghost = QColor("#92cde6")
+            ghost.setAlpha(113)
+            for i, other in enumerate(self.board.slices):
+                if i != self.editor.station:
+                    for mirror in (False, True):
+                        self.trace(other.curve, ghost, 1.6, mirror, self.canvas.offset(i))
+        if self.before is not None and 0 <= live.x <= self.before.length:
+            # Use the saved curves at the same physical X, including between
+            # stations. Avoid copying a whole slice on each regular repaint.
+            original = next((s for s in self.before.slices if s.x == live.x), None)
+            if original is None:
+                original = self.before.section_at(live.x)
+            previous = original.curve
+            if previous != pts:
+                for mirror in (True, False):
+                    self.trace(previous, self.guide_color, 1.35, mirror)
+        if self.scan is not None:
             for mirror in (True, False):
                 self.trace(pts, MINT, 2.1, mirror)
-        elif self.view == SECTION:
-            if self.editor.overlay.isChecked():
-                ghost = QColor("#92cde6")
-                ghost.setAlpha(113)
-                for i in range(len(self.board.slices)):
-                    if i == self.editor.station:
-                        continue
-                    other, _ = self.board.chain(self.view, APEX, i)
-                    for mirror in (False, True):
-                        self.trace(other, ghost, 1.6, mirror, self.canvas.offset(i))
-            pts, _ = self.board.chain(self.view, APEX, self.editor.station)
-            if self.before is not None:
-                # The old index can refer to a different slice after deletion.
-                original = next(
-                    s for s in self.before.slices if s.x == self.board.slices[self.editor.station].x
-                )
-                previous = [original.points[n] for n in self.before.names]
-                if previous != pts:
-                    for mirror in (True, False):
-                        self.trace(previous, self.guide_color, 1.35, mirror)
+        else:
             self.trace(pts, "#7293a9", 1.7, True)
             self.trace(pts, "#dcf1fa", 2)
             self.nodes = [
                 ((self.view, n, self.editor.station), a) for n, a in zip(self.board.names, pts)
             ]
+
+    def reference_curves(self):
+        """Draw changed and removed features behind the live curves, without hits."""
+        if self.before is None:
+            return
+        current = {feature.id: feature for feature in self.board.longitudinal.values()}
+        for saved in self.before.longitudinal.values():
+            previous = saved.projections.get(self.view)
+            live = current.get(saved.id)
+            name = live.name if live else saved.name
+            if previous is None or (self.view, name) in self.editor.hidden:
+                continue
+            if live and previous.curve == live.projections[self.view].curve:
+                continue
+            self.trace(previous.curve, self.guide_color, 1.35)
+            if self.view == TOP:
+                self.trace(previous.curve, self.guide_color, 1.35, True)
 
     def longitudinal(self):
         for i, s in enumerate(self.board.slices):
@@ -240,6 +256,7 @@ class Frame:
             )
             self.line(P(x, 26), P(x, self.canvas.height() - 18))
             self.painter.drawText(P(x - 4, 21), str(i + 1))
+        self.reference_curves()
         for n in sorted(
             self.board.names, key=lambda n: self.view in self.board.longitudinal[n].editable
         ):
@@ -247,12 +264,6 @@ class Frame:
                 continue
             editable = self.view in self.board.longitudinal[n].editable
             pts = self.board.curve(n, self.view)
-            if self.before is not None:
-                previous = self.before.curve(n, self.view)
-                if previous != pts:
-                    self.trace(previous, self.guide_color, 1.35)
-                    if self.view == TOP:
-                        self.trace(previous, self.guide_color, 1.35, True)
             color = QColor(self.editor.color(n))
             local = self.editor.styles.get(n, {}).get("width")
             if not editable:

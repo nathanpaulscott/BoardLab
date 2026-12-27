@@ -1,7 +1,7 @@
 """Context menus and the overlap chooser."""
 
-from PySide6.QtCore import QLineF, Qt
-from PySide6.QtGui import QActionGroup, QColor, QIcon, QPixmap
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor, QIcon, QPixmap
 from PySide6.QtWidgets import QMenu
 
 from boardlab.model.bezier import value
@@ -83,46 +83,6 @@ def insertion_actions(canvas, menu, pos):
         heading("No available guide at this X")
 
 
-def tangent_actions(canvas, menu, pos, hits):
-    """Offer tangent ownership actions on editable and locked projections."""
-    view, editor = canvas.view, canvas.e
-    if view == SECTION:
-        return
-    board = editor.board
-    world = canvas.world(pos)
-    x = min(board.length, max(0, world.real))
-    for name in board.names:
-        if (view, name) in editor.hidden or not board.can_toggle(name, view):
-            continue
-        projection = board.projection(name, view)
-        touched = any(key[1] == name for key, _, _ in hits) or any(
-            QLineF(pos, canvas.screen(point.p)).length() < 9 for point in projection.curve
-        )
-        y = value(projection.curve, x)
-        if view == TOP and world.imag < 0:
-            y = -y
-        if not touched and QLineF(pos, canvas.screen(complex(x, y))).length() >= 9:
-            continue
-        menu.addSeparator()
-        group = QActionGroup(menu)
-        for key, title, automatic in (
-            ("auto", "Reset curve tangents to automatic", True),
-            ("manual", "Set curve tangents to manual", False),
-        ):
-            action = menu.addAction(f"{title}   ·   {name}".replace("&", "&&"))
-            group.addAction(action)
-            action.setData((key, view, name))
-            action.setCheckable(True)
-            action.setChecked(projection.tangent_auto == automatic)
-            # Reset is useful even when the curve already has automatic tangents.
-            action.setEnabled(automatic or projection.tangent_auto)
-            action.triggered.connect(
-                lambda checked=False, n=name, auto=automatic: editor.set_tangent_ownership(
-                    view, n, auto
-                )
-            )
-
-
 def choose_point(canvas, pos, hits, numeric):
     """Let the user disambiguate overlapping parts before editing or entering values."""
     menu = QMenu(canvas)
@@ -141,7 +101,6 @@ def choose_point(canvas, pos, hits, numeric):
             paste.setEnabled(e.profile is not None)
             menu.addSeparator()
         canvas.insertion_actions(menu, pos)
-        canvas.tangent_actions(menu, pos, hits)
         board = e.board
         if canvas.view == SECTION:
             stations = [e.station]
@@ -214,6 +173,5 @@ def pick(canvas, key, part, numeric):
     """Select a part and optionally transfer focus to its numeric field."""
     canvas.e.select(key, part)
     canvas.setFocus(Qt.MouseFocusReason)
-    canvas.e.enter_view(canvas.view)
     if numeric:
         canvas.e.focus_field(part)

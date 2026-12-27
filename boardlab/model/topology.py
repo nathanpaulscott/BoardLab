@@ -2,16 +2,15 @@
 
 from boardlab.model.bezier import (
     crossings,
-    passive_runs,
-    rebuild_run,
+    insert_knot,
     release_runs,
     split_at_x,
-    subdivide,
 )
 from boardlab.model.constraints import align_slice_point
 from boardlab.model.entities import APEX, CORE, EPS, SECTION, SIDE, TOP, LongitudinalCurve
-from boardlab.model.fitting import joined_handles
+from boardlab.model.joins import join_knot, refresh_features
 from boardlab.model.longitudinal.registry import join_automatic
+from boardlab.model.rules import join_bounds
 
 
 def insert_slice(board, x):
@@ -101,8 +100,7 @@ def insert_longitudinal_curve(board, after, name, t=0.5):
     entries.insert(i + 1, (name, feature))
     updated = dict(entries)
     for s in board.slices:
-        release_runs([s.points[n] for n in board.names], i, segment=True)
-        point = subdivide(s.points[after], s.points[board.names[i + 1]], t)
+        point = insert_knot(s.curve, i, t)
         s.points.bind(updated, feature, point)
     board.longitudinal = updated
     for view in (TOP, SIDE):
@@ -120,14 +118,30 @@ def insert(board, name, view, x):
     return index
 
 
+def _check_removal(board, view, name, index):
+    """Apply structural limits in addition to the common join requirements."""
+    if name not in board.longitudinal:
+        raise ValueError("Unknown curve.")
+    if view == SECTION:
+        if name in CORE or not 0 <= index < len(board.slices):
+            raise ValueError("Choose an added slice point.")
+    else:
+        points = board.longitudinal[name].active(view) or []
+        if not 0 <= index < len(points):
+            raise ValueError("Choose a point on an editable projection.")
+        if len(points) <= 3:
+            raise ValueError("Keep at least three points on the projection.")
+    points, i = board.chain(view, name, index)
+    join_bounds(points, i, view, name)
+
+
 def can_remove(board, view, name, index):
     """Check the feature or projection deletion rules for a selection key."""
-    if name not in board.longitudinal:
+    try:
+        _check_removal(board, view, name, index)
+    except ValueError:
         return False
-    if view == SECTION:
-        return name not in CORE and 0 <= index < len(board.slices)
-    points = board.longitudinal[name].active(view) or []
-    return len(points) > 3 and 0 < index < len(points) - 1
+    return True
 
 
 def remove(board, name, view, i):
@@ -136,24 +150,10 @@ def remove(board, name, view, i):
     A passive deletion retains its parent cubic. An active deletion joins the
     neighbouring spans, which can require an approximate fit.
     """
-    if view not in (TOP, SIDE) or not board.can_remove(view, name, i):
-        raise ValueError(
-            "Only interior points of editable projections with more than three points can be removed."
-        )
-    points = board.editable_curve(name, view)
-    if points[i].mode == "Passive":
-        lo, hi = next((start, h) for start, h in passive_runs(points) if start < i < h)
-        points.pop(i)
-        if hi - lo == 2:
-            points[lo].split_outgoing = points[lo + 1].split_incoming = None
-        else:
-            rebuild_run(points, lo, hi - 1)
-        board.sync(name, view)
-        return
-    release_runs(points, i)
-    left, mid, right = points[i - 1 : i + 2]
-    left.outgoing, right.incoming = joined_handles(left, mid, right, plan=view == TOP)
-    points.pop(i)
+    if view not in (TOP, SIDE):
+        raise ValueError("Choose a Top or Side projection.")
+    _check_removal(board, view, name, i)
+    join_knot(board, (view, name, i), keep=False)
     board.sync(name, view)
 
 
@@ -161,10 +161,10 @@ def remove_longitudinal_curve(board, name):
     """Remove a non-core feature across all sections and refit each affected join."""
     if name in CORE or name not in board.names:
         raise ValueError("Choose an added slice point")
-    i = board.names.index(name)
+    moved = []
+    for station in range(len(board.slices)):
+        moved.extend(join_knot(board, (SECTION, name, station), keep=False))
     for section in board.slices:
-        release_runs([section.points[n] for n in board.names], i)
-        a, m, b = [section.points[n] for n in board.names[i - 1 : i + 2]]
-        a.outgoing, b.incoming = joined_handles(a, m, b, section=True)
         del section.points[name]
     del board.longitudinal[name]
+    refresh_features(board, moved)

@@ -1,22 +1,44 @@
 from copy import deepcopy
 from importlib.util import find_spec
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
 from boardlab.application import BoardLabApplication
-from boardlab.controllers.document import DEFAULT_BOARD
 from boardlab.io.s3dx import load_s3dx, save_s3dx
 from boardlab.io.shape3d import export_shape, load_shape
 from boardlab.model.bezier import value
 from boardlab.model.entities import APEX, BASE, SECTION, SIDE, TOP
 from boardlab.model.geometry import section_extents
 from boardlab.model.longitudinal.registry import calculate
+from tests.fixtures import LEGACY_BOARD
 
 
 class InterpolationTests(TestCase):
     def setUp(self):
+        template = patch("boardlab.controllers.document.DEFAULT_BOARD", LEGACY_BOARD)
+        template.start()
+        self.addCleanup(template.stop)
         self.app = BoardLabApplication()
         self.b = self.app.document.board
+
+    @skipUnless(find_spec("scipy"), "Numerical fits require SciPy")
+    def test_recalculate_leaves_opened_and_saved_outlines_fixed(self):
+        a = self.app
+        x = (self.b.slices[1].x + self.b.slices[2].x) / 2
+        with TemporaryDirectory() as folder:
+            for method in ("solver", "blending"):
+                with self.subTest(method=method):
+                    original = deepcopy(self.b.longitudinal)
+                    section = self.b.section_at(x).curve
+                    a.interpolation.select(method)
+                    self.assertNotEqual(self.b.longitudinal, original)
+                    self.assertNotEqual(self.b.section_at(x).curve, section)
+                    self.assertEqual(a.document.reference.longitudinal, original)
+                    self.assertEqual(a.document.reference.section_at(x).curve, section)
+                    a.documents.save_as(Path(folder) / "board.s3dx")
+                    self.assertEqual(a.document.reference.longitudinal, self.b.longitudinal)
 
     @skipUnless(find_spec("scipy"), "Numerical fits require SciPy")
     def test_manual_curve_stays_frozen_until_reset(self):
@@ -86,7 +108,7 @@ class InterpolationTests(TestCase):
         a = self.app
         a.interpolation.select("solver")
         report = a.interpolation.summary
-        a.ghost.load(DEFAULT_BOARD)
+        a.ghost.load(LEGACY_BOARD)
         self.assertEqual(a.interpolation.summary, report)
         for name, feature in self.b.longitudinal.items():
             self.assertEqual(a.ghost.board.longitudinal[name].projections, feature.projections)
@@ -152,10 +174,7 @@ class InterpolationTests(TestCase):
         original = deepcopy(self.b.longitudinal)
         slices = deepcopy(self.b.slices)
         inferred = {
-            (n, v)
-            for n, f in original.items()
-            for v, p in f.projections.items()
-            if p.tangent_auto
+            (n, v) for n, f in original.items() for v, p in f.projections.items() if p.tangent_auto
         }
         self.assertEqual(
             inferred,

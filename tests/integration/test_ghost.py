@@ -3,6 +3,7 @@
 import os
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -11,13 +12,11 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFileDialog
 
 from boardlab.io.s3dx import save_s3dx
+from boardlab.io.shape3d import export_shape
 from boardlab.model.board import Board
 from boardlab.model.entities import APEX, BASE, SECTION, SIDE, TOP
 from boardlab.views.dialogs.ghost import GhostDialog
 from boardlab.views.main_window import Editor
-
-DEMO = Path(__file__).resolve().parents[2] / "examples" / "BoardLab_demo.s3dx"
-PLAIN = DEMO.with_name("BoardLab_demo_plain.s3dx")
 
 
 class GhostTests(unittest.TestCase):
@@ -26,13 +25,20 @@ class GhostTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.native = Path(folder.name) / "native.s3dx"
+        board = Board()
+        self.native.write_bytes(save_s3dx(board))
+        self.plain = Path(folder.name) / "plain.s3dx"
+        self.plain.write_bytes(export_shape(board))
         self.e = Editor(initial_board=Board())
         self.e.resize(1400, 950)
         self.e.show()
         self.e.activateWindow()
         self.app.processEvents()
         self.g = self.e.ghost
-        self.g.load(DEMO)
+        self.g.load(self.native)
         self.app.processEvents()
 
     def tearDown(self):
@@ -51,10 +57,10 @@ class GhostTests(unittest.TestCase):
         before = save_s3dx(board, e.styles)
         dialog = GhostDialog(g)
         dialog.show()
-        with patch.object(QFileDialog, "getOpenFileName", return_value=(str(PLAIN), "")):
+        with patch.object(QFileDialog, "getOpenFileName", return_value=(str(self.plain), "")):
             dialog.choose()
         self.assertIsNot(board, g.board)
-        self.assertEqual(g.path, PLAIN)
+        self.assertEqual(g.path, self.plain)
         grid = dialog.scroll.widget().layout()
         self.assertFalse(grid.itemAtPosition(g.board.names.index(BASE) + 1, 1).widget().isEnabled())
         grid.itemAtPosition(g.board.names.index(APEX) + 1, 1).widget().click()
@@ -74,7 +80,7 @@ class GhostTests(unittest.TestCase):
         self.assertIs(board, e.board)
         self.assertEqual(e.files.path, path)
         self.assertEqual(before, save_s3dx(e.board, e.styles))
-        g.load(DEMO)
+        g.load(self.native)
         self.assertFalse(g.hidden)
         self.assertEqual(g.xyz, (0, 0, 0))
 
@@ -196,7 +202,7 @@ class GhostTests(unittest.TestCase):
         from boardlab.model.ghost_geometry import Pitch
 
         g = self.g
-        for path in (DEMO, PLAIN):
+        for path in (self.native, self.plain):
             g.load(path)
             b = g.board
             length = b.length

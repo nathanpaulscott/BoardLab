@@ -158,7 +158,10 @@ def unpack(model):
                 # For older native projects never overwrite a single manual arm.
                 automatic = all(p.get("auto") == "1" for p in row.findall("Point"))
             feature.define(
-                view, points, editable, tangent_auto=automatic and board.can_toggle(feature.name, view)
+                view,
+                points,
+                editable,
+                tangent_auto=automatic and board.can_toggle(feature.name, view),
             )
         if set(feature.projections) != {v for v in (TOP, SIDE) if feature.supports(v)}:
             raise ValueError("Missing projection")

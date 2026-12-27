@@ -1,11 +1,14 @@
 import os
 import unittest
 from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QCheckBox
+from PySide6.QtWidgets import QApplication
 
 from boardlab.model.bezier import value
 from boardlab.model.board import Board
@@ -146,76 +149,97 @@ class GuiTests(unittest.TestCase):
 
     def test_tangent_ownership_gui(self):
         e = self.e
-        self.assertNotIn("Automatic tangents", [box.text() for box in e.findChildren(QCheckBox)])
+        self.assertNotIn((APEX, TOP), e.auto_fit)
+        self.assertNotIn((BASE, SIDE), e.auto_fit)
+        self.assertTrue(e.auto_fit[APEX, SIDE].isChecked())
         e.toggle(APEX, SIDE, True)
-        key = (SIDE, APEX, 2)
-        e.select(key, "outgoing")
-        c = e.views[SIDE]
-        self.assertTrue(e.board.projection(APEX, SIDE).tangent_auto)
-        QTest.keyClick(c, Qt.Key_Down)
-        self.assertFalse(e.board.projection(APEX, SIDE).tangent_auto)
+        self.assertFalse(e.auto_fit[APEX, SIDE].isEnabled())
+        e.toggle(APEX, SIDE, False)
+        self.assertTrue(e.auto_fit[APEX, SIDE].isChecked())
+        e.toggle(APEX, SIDE, True)
+        e.select((SIDE, APEX, 2), "outgoing")
+        QTest.keyClick(e.views[SIDE], Qt.Key_Down)
+        self.assertFalse(e.auto_fit[APEX, SIDE].isChecked())
         manual = deepcopy(e.board.projection(APEX, SIDE))
         e.toggle(APEX, SIDE, False)
         self.assertEqual(e.board.curve(APEX, SIDE), manual.curve)
-        self.app.processEvents()
-        pos = c.screen(manual.curve[2].p).toPoint()
-        menu, actions = self.open_picker(c, pos, Qt.RightButton)
-        self.assertFalse(any(a.text().startswith("Reset point") for a in menu.actions()))
-        self.assertTrue(actions["manual", SIDE, APEX].isChecked())
-        self.assertFalse(actions["auto", SIDE, APEX].isChecked())
-        self.choose_action(menu, actions["auto", SIDE, APEX])
+        self.assertTrue(e.auto_fit[APEX, SIDE].isEnabled())
+        e.auto_fit[APEX, SIDE].click()
         self.assertTrue(e.board.projection(APEX, SIDE).tangent_auto)
         self.assertFalse(e.board.projection(APEX, SIDE).editable)
         e.undo.click()
         e.toggle(APEX, SIDE, True)
         self.assertEqual(e.board.projection(APEX, SIDE), manual)
-        self.app.processEvents()
-        menu, actions = self.open_picker(c, pos, Qt.RightButton)
-        self.choose_action(menu, actions["auto", SIDE, APEX])
-        self.assertTrue(e.board.projection(APEX, SIDE).tangent_auto)
-        self.assertTrue(e.board.projection(APEX, SIDE).editable)
 
-    def test_freeze_curve_from_context_menu(self):
+    def test_freeze_curve_from_sidebar(self):
         e = self.e
-        canvas = e.views[TOP]
-        for editable in (False, True):
-            e.toggle("Rail", TOP, editable)
-            self.app.processEvents()
-            plan = deepcopy(e.board.curve("Rail", TOP))
-            side = deepcopy(e.board.projection("Rail", SIDE))
-            slices = deepcopy(e.board.slices)
-            pos = canvas.screen(plan[2].p).toPoint()
-            menu, actions = self.open_picker(canvas, pos, Qt.RightButton)
-            self.assertTrue(actions["auto", TOP, "Rail"].isChecked())
-            self.assertFalse(actions["manual", TOP, "Rail"].isChecked())
-            self.choose_action(menu, actions["manual", TOP, "Rail"])
-            self.assertFalse(e.board.projection("Rail", TOP).tangent_auto)
-            self.assertEqual(e.board.curve("Rail", TOP), plan)
-            self.assertEqual(e.board.projection("Rail", SIDE), side)
-            self.assertEqual(e.board.slices, slices)
-            e.history.undo()
-            self.assertTrue(e.board.projection("Rail", TOP).tangent_auto)
-            self.assertEqual(e.board.curve("Rail", TOP), plan)
-            e.history.redo()
-            self.assertFalse(e.board.projection("Rail", TOP).tangent_auto)
-            self.assertEqual(e.board.curve("Rail", TOP), plan)
-            menu, actions = self.open_picker(canvas, pos, Qt.RightButton)
-            self.assertTrue(actions["manual", TOP, "Rail"].isChecked())
-            self.assertFalse(actions["manual", TOP, "Rail"].isEnabled())
-            self.choose_action(menu, actions["auto", TOP, "Rail"])
-            self.assertTrue(e.board.projection("Rail", TOP).tangent_auto)
-            self.assertEqual(e.board.projection("Rail", SIDE), side)
+        plan = deepcopy(e.board.curve("Rail", TOP))
+        side = deepcopy(e.board.projection("Rail", SIDE))
+        slices = deepcopy(e.board.slices)
+        e.auto_fit["Rail", TOP].click()
+        self.assertFalse(e.board.projection("Rail", TOP).tangent_auto)
+        self.assertEqual(e.board.curve("Rail", TOP), plan)
+        self.assertEqual(e.board.projection("Rail", SIDE), side)
+        self.assertEqual(e.board.slices, slices)
+        e.history.undo()
+        self.assertTrue(e.auto_fit["Rail", TOP].isChecked())
+        self.assertEqual(e.board.curve("Rail", TOP), plan)
+        e.history.redo()
+        self.assertFalse(e.auto_fit["Rail", TOP].isChecked())
+        self.assertEqual(e.board.curve("Rail", TOP), plan)
+        e.auto_fit["Rail", TOP].click()
+        self.assertTrue(e.board.projection("Rail", TOP).tangent_auto)
+        self.assertEqual(e.board.projection("Rail", SIDE), side)
 
     def test_overlapping_curves_have_independent_tangent_choices(self):
         canvas, pos = self.clustered_nose()
         menu, actions = self.open_picker(canvas, pos, Qt.RightButton)
-        self.assertNotIn(("manual", TOP, APEX), actions)
-        self.assertNotIn(("auto", TOP, APEX), actions)
-        self.assertTrue(actions["auto", TOP, "Rail"].isChecked())
-        self.assertTrue(actions["auto", TOP, "Deck 1"].isChecked())
-        self.choose_action(menu, actions["manual", TOP, "Deck 1"])
+        self.assertFalse(any(k[0] in ("auto", "manual") for k in actions))
+        menu.close()
+        self.e.toggle("Deck 1", TOP, False)
+        self.e.auto_fit["Deck 1", TOP].click()
         self.assertFalse(self.e.board.projection("Deck 1", TOP).tangent_auto)
         self.assertTrue(self.e.board.projection("Rail", TOP).tangent_auto)
+
+    def test_startup_slice_two_numeric_height(self):
+        e = Editor()
+        self.addCleanup(e.close)
+        e.select((SECTION, "Deck 1", 1), "anchor")
+        section = e.board.slices[1]
+        e.editing.move_control_point(e.key, "anchor", section.points["Deck 1"].p + 0.5j)
+        e.select((SECTION, APEX, 1), "anchor")
+        old = section.points[APEX].p
+        plan = deepcopy(e.board.curve(APEX, TOP))
+        height = e.fields["anchor", 1]
+        self.assertTrue(height.isEnabled())
+        height.setText("66.25")
+        height.setModified(True)
+        height.editingFinished.emit()
+        self.assertEqual(section.points[APEX].p, complex(old.real, 66.25))
+        self.assertAlmostEqual(value(e.board.curve(APEX, SIDE), section.x), 66.25)
+        self.assertEqual(e.board.curve(APEX, TOP), plan)
+        e.undo.click()
+        self.assertEqual(e.board.slices[1].points[APEX].p, old)
+
+    def test_slice_apex_height_drag(self):
+        e = self.e
+        key = (SECTION, APEX, 2)
+        before = deepcopy(e.board.slices[2].points[APEX])
+        self.drag(key, "anchor", QPoint(9, 6))
+        after = e.board.slices[2].points[APEX]
+        self.assertFalse(e.fields["anchor", 0].isEnabled())
+        self.assertTrue(e.fields["anchor", 1].isEnabled())
+        self.assertEqual(after.p.real, before.p.real)
+        self.assertNotEqual(after.p.imag, before.p.imag)
+        self.assertEqual(after.incoming, before.incoming)
+        self.assertEqual(after.outgoing, before.outgoing)
+        self.assertAlmostEqual(value(e.board.curve(APEX, SIDE), e.board.slices[2].x), after.p.imag)
+        e.undo.click()
+        self.assertEqual(e.board.slices[2].points[APEX], before)
+        e.redo.click()
+        self.assertEqual(e.board.slices[2].points[APEX], after)
+        e.toggle(APEX, SIDE, True)
+        self.assertFalse(e.fields["anchor", 1].isEnabled())
 
     def test_reselect_manual_apex_by_x(self):
         e = self.e
@@ -304,7 +328,7 @@ class GuiTests(unittest.TestCase):
         QTest.keyClick(menu, Qt.Key_Escape)
         self.app.processEvents()
         self.assertIsNone(self.app.activePopupWidget())
-        self.assertEqual((e.key, e.station, e.part), before[1:])
+        self.assertEqual((e.key, e.station, e.part), (before.key, before.station, before.part))
         self.assertEqual(e.board.longitudinal, before[0].longitudinal)
         self.assertEqual(e.board.slices, before[0].slices)
 
@@ -376,7 +400,7 @@ class GuiTests(unittest.TestCase):
         self.app.processEvents()
         self.assertIsNone(e.preview)
         self.assertEqual((s.center, s.span, s.zoom), view)
-        self.assertEqual((e.key, e.station, e.part), old[1:])
+        self.assertEqual((e.key, e.station, e.part), (old.key, old.station, old.part))
         self.assertTrue(e.overlay.isChecked())
         self.assertTrue(s.hits)
         self.assertEqual(e.board.slices, old[0].slices)
@@ -447,7 +471,6 @@ class GuiTests(unittest.TestCase):
             e.undo.click()
 
     def test_right_click_section(self):
-        from unittest.mock import patch
 
         e = self.e
         c = e.views[SECTION]
@@ -491,7 +514,6 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(e.part, "anchor")
 
     def test_locked_markers_follow_knots_not_stations(self):
-        from unittest.mock import patch
 
         from PySide6.QtGui import QPainter
 
@@ -570,13 +592,17 @@ class GuiTests(unittest.TestCase):
         QTest.mouseRelease(c, Qt.LeftButton, pos=pos + d)
         self.assertEqual(e.before.slices, initial)
         image = c.grab().toImage()
-        e.clear_before()
+        hits = list(c.hits)
+        e.prefs.show_saved_outline = False
         self.assertNotEqual(c.grab().toImage(), image)
+        self.assertEqual(c.hits, hits)
+        e.prefs.show_saved_outline = True
+        self.assertEqual(c.grab().toImage(), image)
         e.undo.click()
         self.assertEqual(e.board.slices, initial)
-        self.assertIsNone(e.before)
+        self.assertEqual(e.before.slices, initial)
         self.drag((SECTION, "Deck 1", 2), "outgoing", QPoint(27, 12), True)
-        self.assertIsNone(e.before)
+        self.assertEqual(e.before.slices, initial)
         self.assertEqual(e.board.slices, initial)
 
     def test_comparison_nudge(self):
@@ -590,12 +616,30 @@ class GuiTests(unittest.TestCase):
         self.assertAlmostEqual(p.outgoing, old.outgoing + 1)
         e.select(e.key, "outgoing")
         self.assertEqual(e.before.slices[2].points["Deck 1"], old)
+        QTest.keyClick(c, Qt.Key_Right)
+        self.drag((SECTION, "Deck 1", 2), "outgoing", QPoint(12, 6))
+        self.assertEqual(e.before.slices[2].points["Deck 1"], old)
+        e.select((SECTION, APEX, 2))
+        field = e.fields["anchor", 1]
+        field.setText("30")
+        field.setModified(True)
+        field.editingFinished.emit()
+        self.assertEqual(e.board.slices[2].points[APEX].p.imag, 30)
         QTest.keyClick(c, Qt.Key_Escape)
-        self.assertIsNone(e.before)
+        e.scan(500)
+        comparison = c.grab().toImage()
+        e.prefs.show_saved_outline = False
+        self.assertNotEqual(c.grab().toImage(), comparison)
+        e.prefs.show_saved_outline = True
+        self.assertFalse(c.hits)
+        e.stop_scan()
+        self.assertEqual(e.before.slices[2].points["Deck 1"], old)
+        self.assertNotEqual(e.before.slices[2].points[APEX].p.imag, 30)
 
     def test_paste_comparison_persists(self):
         e = self.e
         c = e.views[SECTION]
+        baseline = deepcopy(e.board.slices)
         e.board.change((SECTION, "Rail", 2), "anchor", 190 + 12j)
         e.copy_profile()
         e.set_station(1)
@@ -604,15 +648,18 @@ class GuiTests(unittest.TestCase):
         self.assertNotEqual(e.board.slices, original)
         image = c.grab().toImage()
         QTest.qWait(1750)
-        self.assertEqual(e.before.slices, original)
+        self.assertEqual(e.before.slices, baseline)
         self.assertEqual(c.grab().toImage(), image)
         QTest.mouseClick(c, Qt.LeftButton, pos=QPoint(20, 35))
-        self.assertEqual(e.before.slices, original)
+        self.assertEqual(e.before.slices, baseline)
         e.set_station(3)
-        self.assertIsNone(e.before)
+        self.assertEqual(e.before.slices, baseline)
+        e.set_station(1)
+        self.assertEqual(e.before.slices, baseline)
 
-    def test_previous_curve_follows_last_edit(self):
+    def test_outline_survives_switching_views(self):
         e = self.e
+        first = deepcopy(e.board.longitudinal)
         for view, name in ((TOP, APEX), (SIDE, DECK)):
             c = e.views[view]
             e.select((view, name, 1), "outgoing")
@@ -621,9 +668,67 @@ class GuiTests(unittest.TestCase):
                 QTest.keyClick(c, Qt.Key_Right, Qt.ShiftModifier)
                 self.assertNotEqual(e.board.curve(name, view), old)
                 e.select(e.key, "outgoing")
-                self.assertEqual(e.before.curve(name, view), old)
+                self.assertEqual(e.before.longitudinal, first)
             QTest.mouseClick(e.views[SECTION], Qt.LeftButton, pos=QPoint(20, 35))
-            self.assertIsNone(e.before)
+            self.assertEqual(e.before.longitudinal, first)
+
+    def test_saved_outline_refreshes_in_all_views(self):
+        e = self.e
+        self.assertTrue(e.prefs.show_saved_outline)
+        e.editing.move_control_point((SECTION, "Deck 1", 2), "anchor", 170 + 32j)
+
+        def images():
+            return {v: c.grab().toImage() for v, c in e.views.items()}
+
+        before = images()
+        cameras = [(c.center, c.zoom) for c in e.views.values()]
+        with patch.object(e.files, "destination", return_value=None):
+            self.assertFalse(e.files.save(True))
+        self.assertEqual(images(), before)
+        e.prefs.show_saved_outline = False
+        hidden = images()
+        for view in (TOP, SIDE, SECTION):
+            self.assertNotEqual(before[view], hidden[view], view)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "test.s3dx"
+            with patch.object(e.files, "destination", return_value=path):
+                self.assertTrue(e.files.save(True))
+            e.prefs.show_saved_outline = True
+            self.assertEqual(images(), hidden)
+            self.assertEqual([(c.center, c.zoom) for c in e.views.values()], cameras)
+            saved = deepcopy(e.board.slices)
+            e.history.undo()
+            self.assertNotEqual(e.board.slices, saved)
+            self.assertEqual(e.before.slices, saved)
+            e.history.redo()
+            self.assertEqual(images(), hidden)
+            e.editing.nudge(1j, 1)
+            self.assertNotEqual(e.board.slices, saved)
+            self.assertTrue(e.files.save())
+            self.assertEqual(e.before.slices, e.board.slices)
+
+    def test_saved_outline_after_topology_changes(self):
+        e = self.e
+        e.editing.add_slice_at(610)
+        with patch.object(e.before, "section_at", wraps=e.before.section_at) as sample:
+            e.views[SECTION].grab()
+            sample.assert_called_with(610)
+        e.editing.insert_curve("Rail", "Channel", 0.5)
+        for canvas in e.views.values():
+            canvas.grab()
+        with TemporaryDirectory() as folder:
+            e.app.documents.save_as(Path(folder) / "channel.s3dx")
+        e.editing.remove_anchor((SECTION, "Channel", e.station))
+        self.assertIn("Channel", e.before.names)
+        self.assertNotIn("Channel", e.board.names)
+        for canvas in e.views.values():
+            canvas.grab()
+            self.assertFalse(any(key[1] == "Channel" for key, _, _ in canvas.hits))
+        e.editing.scale_board(1.1)
+        e.set_station(len(e.board.slices) - 1)
+        with patch.object(e.before, "section_at", wraps=e.before.section_at) as sample:
+            e.views[SECTION].grab()
+            sample.assert_not_called()
 
     def test_toggle_keeps_selection(self):
         e = self.e
@@ -673,7 +778,6 @@ class GuiTests(unittest.TestCase):
             self.assertEqual(len(e.board.curve(n, v)), 3)
 
     def test_remove_added_family(self):
-        from unittest.mock import patch
 
         from PySide6.QtWidgets import QMessageBox
 
@@ -747,6 +851,43 @@ class GuiTests(unittest.TestCase):
         e.redo.click()
         self.assertAlmostEqual(e.board.slices[2].points["Deck 1"].outgoing, 0.1)
 
+    def test_passive_guards_and_reactivation(self):
+        e = self.e
+        for name in (DECK, APEX, BASE):
+            e.select((SECTION, name, 2))
+            self.assertEqual(e.mode.isEnabled(), name != APEX)
+            self.assertEqual(e.mode.findText("Passive"), -1)
+            self.assertEqual(e.mode.findText("Continuous"), -1)
+        for view, name in ((TOP, APEX), (SIDE, DECK), (SIDE, BASE)):
+            for index in (0, len(e.board.curve(name, view)) - 1):
+                e.select((view, name, index))
+                self.assertEqual(e.mode.findText("Passive"), -1)
+                self.assertIn("active point on each side", e.mode.toolTip())
+        original = deepcopy(e.board.slices)
+        with patch("boardlab.views.main_window.QMessageBox.warning") as warning:
+            e.mode.textActivated.emit("Passive")
+            self.assertIn("active point on each side", warning.call_args.args[-1])
+        self.assertEqual(e.board.slices, original)
+        self.assertFalse(e.history.past)
+        e.select((SECTION, "Rail", 2))
+        passive = e.mode.model().item(e.mode.findText("Passive"))
+        self.assertTrue(passive.isEnabled())
+        e.mode.textActivated.emit("Passive")
+        self.assertEqual(e.mode.currentText(), "Passive")
+        joined = deepcopy(e.board.slices)
+        e.mode.textActivated.emit("Angular")
+        self.assertEqual(e.mode.currentText(), "Angular")
+        for p, q in zip(joined[2].curve, e.board.slices[2].curve):
+            self.assertEqual(p.p, q.p)
+            for side in ("incoming", "outgoing"):
+                self.assertEqual(p.segment(side), q.segment(side))
+        e.undo.click()
+        self.assertEqual(e.board.slices, joined)
+        e.undo.click()
+        self.assertEqual(e.board.slices, original)
+        e.redo.click()
+        self.assertEqual(e.board.slices, joined)
+
     def test_missing_handles_never_offered(self):
         e = self.e
         c = e.views[TOP]
@@ -781,7 +922,7 @@ class GuiTests(unittest.TestCase):
             e.undo.click()
             self.assertEqual(e.board.slices, before[0].slices)
             self.assertEqual(e.board.longitudinal, before[0].longitudinal)
-            self.assertEqual((e.key, e.station, e.part), before[1:])
+            self.assertEqual((e.key, e.station, e.part), (before.key, before.station, before.part))
             e.redo.click()
             self.assertEqual(e.stations.count(), 4)
             e.undo.click()
@@ -906,14 +1047,103 @@ class GuiTests(unittest.TestCase):
             old = a.p
             QTest.keyClick(c, Qt.Key_Left)
             QTest.keyClick(c, Qt.Key_Up)
-            self.assertEqual(a.p, old)
-            self.assertFalse(e.mode.isEnabled())
+            self.assertEqual(a.p, old + 0.1j if n == APEX else old)
+            self.assertEqual(e.mode.isEnabled(), n != APEX)
             self.assertEqual(e.mode.currentText(), "Vertical" if n == APEX else "Horizontal")
             for axis in (0, 1):
-                self.assertFalse(e.fields["anchor", axis].isEnabled())
+                self.assertEqual(e.fields["anchor", axis].isEnabled(), n == APEX and axis == 1)
                 part = "outgoing" if n == DECK else "incoming"
                 self.assertEqual(e.fields[part, axis].isEnabled(), axis == int(n == APEX))
-        self.assertFalse(e.past)
+        self.assertEqual(len(e.past), 1)
+
+    def test_single_handle_endpoints(self):
+        e = self.e
+
+        def choices():
+            return [e.mode.itemText(i) for i in range(e.mode.count())]
+
+        for name, part in ((DECK, "outgoing"), (BASE, "incoming")):
+            key = SECTION, name, 2
+            c = self.click_part(key, part)
+            self.assertEqual(choices(), ["Horizontal", "Angular"])
+            a = e.board.slices[2].points[name]
+            anchor = a.p
+            arm = getattr(a, part)
+            e.mode.textActivated.emit("Angular")
+            self.assertEqual(getattr(a, part), arm)
+            self.assertTrue(all(e.fields[part, axis].isEnabled() for axis in (0, 1)))
+            self.assertFalse(any(e.fields["anchor", axis].isEnabled() for axis in (0, 1)))
+            QTest.keyClick(c, Qt.Key_Up)
+            self.assertAlmostEqual(getattr(a, part), arm + 0.1j)
+            self.drag(key, part, QPoint(5, -10))
+            self.assertGreater(getattr(a, part).imag, 0.1)
+            e.fields[part, 1].setText("42")
+            e.fields[part, 1].setModified(True)
+            e.fields[part, 1].editingFinished.emit()
+            self.assertAlmostEqual(a.at(part).imag, 42)
+            self.assertEqual(a.p, anchor)
+            angled = getattr(a, part)
+            e.mode.textActivated.emit("Horizontal")
+            self.assertEqual(getattr(a, part), abs(angled))
+            self.assertFalse(e.fields[part, 1].isEnabled())
+            e.undo.click()
+            self.assertEqual(getattr(e.board.slices[2].points[name], part), angled)
+            self.assertEqual(e.mode.currentText(), "Angular")
+            e.redo.click()
+            self.assertEqual(e.mode.currentText(), "Horizontal")
+        for view, name in ((TOP, APEX), (SIDE, DECK), (SIDE, BASE), (SIDE, "Rail")):
+            if name == "Rail":
+                e.toggle(name, view, True)
+            original = deepcopy(e.board.curve(name, view))
+            for i in (0, len(original) - 1):
+                e.select((view, name, i))
+                self.assertEqual(e.mode.currentText(), "Angular")
+                axis = "Vertical" if view == TOP else "Horizontal"
+                self.assertEqual(choices(), ["Angular", axis])
+                self.assertIn(f"Angular or {axis}", e.mode.toolTip())
+                self.assertFalse(e.fields["outgoing" if i else "incoming", 1].isEnabled())
+            e.select((view, name, 1))
+            self.assertIn("Continuous", choices())
+            self.assertIn("Passive", choices())
+            self.assertEqual(e.board.curve(name, view), original)
+
+    def test_endpoint_handle_controls_follow_view_axis(self):
+        e = self.e
+        e.prefs.along_stringer = False
+        for view, name, mode in ((TOP, APEX, "Vertical"), (SIDE, BASE, "Horizontal")):
+            for i, part in ((0, "outgoing"), (len(e.board.curve(name, view)) - 1, "incoming")):
+                e.select((view, name, i), part)
+                e.mode.textActivated.emit(mode)
+                self.assertEqual(e.mode.currentText(), mode)
+                self.assertEqual(e.fields[part, 0].isEnabled(), view == SIDE)
+                self.assertEqual(e.fields[part, 1].isEnabled(), view == TOP)
+                point = e.board.curve(name, view)[i]
+                old = point.at(part)
+                along_x = Qt.Key_Left if i else Qt.Key_Right
+                dx = -0.1 if i else 0.1
+                blocked, allowed = (along_x, Qt.Key_Up) if view == TOP else (Qt.Key_Up, along_x)
+                QTest.keyClick(e.views[view], blocked)
+                self.assertEqual(point.at(part), old)
+                QTest.keyClick(e.views[view], allowed)
+                self.assertAlmostEqual(point.at(part), old + (0.1j if view == TOP else dx))
+                e.mode.textActivated.emit("Angular")
+                self.assertTrue(all(e.fields[part, axis].isEnabled() for axis in (0, 1)))
+                QTest.keyClick(e.views[view], blocked)
+                self.assertAlmostEqual(point.at(part), old + 0.1j + dx)
+
+    def test_legacy_side_endpoint_uses_displayed_mode_along_stringer(self):
+        e = self.e
+        e.prefs.along_stringer = True
+        point = e.board.curve(DECK, SIDE)[0]
+        point.mode = "Fixed angle"
+        point.direction = point.outgoing / abs(point.outgoing)
+        e.select((SIDE, DECK, 0), "outgoing")
+        self.assertEqual(e.mode.currentText(), "Angular")
+        old = point.at("outgoing")
+        QTest.keyClick(e.views[SIDE], Qt.Key_Right)
+        moved = point.at("outgoing")
+        self.assertEqual(moved.imag, old.imag)
+        self.assertAlmostEqual(e.display_x(moved.real) - e.display_x(old.real), 0.1)
 
     def test_overlay_fit_all(self):
         e = self.e
@@ -949,7 +1179,6 @@ class GuiTests(unittest.TestCase):
         self.assertGreater(c.scales()[0], scale[0])
 
     def test_preferences(self):
-        from tempfile import TemporaryDirectory
 
         from PySide6.QtCore import QSettings, QTimer
         from PySide6.QtWidgets import QCheckBox, QComboBox, QDoubleSpinBox
@@ -968,6 +1197,7 @@ class GuiTests(unittest.TestCase):
             points.setValue(0.5)
             mode.setCurrentIndex(1)
             dialog.findChild(QCheckBox).click()
+            dialog.findChild(QCheckBox, "showSavedOutline").click()
             basis.setCurrentIndex(1)
             u.setCurrentIndex(3)
             d.setCurrentIndex(2)
@@ -984,6 +1214,7 @@ class GuiTests(unittest.TestCase):
             self.assertEqual(e.board.slices, old)
             self.assertTrue(e.overlay.isChecked())
             self.assertFalse(e.prefs.align)
+            self.assertFalse(e.prefs.show_saved_outline)
             self.assertAlmostEqual(side.scales()[1] / side.scales()[0], 2.5)
             e.absolute.click()
             other = Editor(QSettings(path, QSettings.IniFormat))
@@ -996,6 +1227,7 @@ class GuiTests(unittest.TestCase):
             self.assertEqual(other.prefs.z_factor, 2.5)
             self.assertTrue(other.overlay.isChecked())
             self.assertFalse(other.prefs.align)
+            self.assertFalse(other.prefs.show_saved_outline)
             other.close()
             other.settings = e.settings = None
 
@@ -1040,7 +1272,6 @@ class GuiTests(unittest.TestCase):
             self.assertIn(shown, e.stations.itemText(2))
 
     def test_stringer_insert_and_nudge(self):
-        from unittest.mock import patch
 
         e = self.e
         e.prefs.along_stringer = True

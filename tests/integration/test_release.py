@@ -49,20 +49,18 @@ class Geometry(unittest.TestCase):
                 z.imag * 14 / (src[DECK].p - src[BASE].p).imag,
             )
 
+        modes = {APEX: "Vertical", DECK: "Angular", BASE: "Angular"}
         for n in b.names:
             p = dst[n]
             y, z = b.locks(SECTION, n, 0)
             wanted = 55j + scale(src[n].p - src[BASE].p)
             self.assertAlmostEqual(p.p.real, old[n].p.real if y else wanted.real)
             self.assertAlmostEqual(p.p.imag, old[n].p.imag if z else wanted.imag)
-            self.assertEqual(p.mode, "Vertical" if n == APEX else src[n].mode)
+            self.assertEqual(p.mode, modes.get(n, src[n].mode))
             for key in ("incoming", "outgoing"):
                 v = getattr(src[n], key)
                 if v is not None:
-                    if n in (BASE, DECK):
-                        self.assertAlmostEqual(getattr(p, key), abs(scale(v)))
-                    else:
-                        self.assertAlmostEqual(getattr(p, key), scale(v))
+                    self.assertAlmostEqual(getattr(p, key), scale(v))
 
     def test_bad_profiles(self):
         b = Board()
@@ -159,15 +157,16 @@ class Startup(unittest.TestCase):
         app = QApplication.instance() or QApplication([])
         template = Path(__file__).resolve().parents[2] / "examples" / "NFB-v4.s3dx"
         raw = template.read_bytes()
+        expected = load_shape(raw)
         e = Editor()
         self.addCleanup(e.close)
         e.show()
         app.processEvents()
         self.assertEqual(e.board.source, raw)
-        self.assertEqual(len(e.board.slices), 7)
-        self.assertEqual(e.station, 3)
-        self.assertIn("Bot 2", e.board.names)
-        self.assertAlmostEqual(e.board.length, 1839.75616)
+        self.assertEqual(len(e.board.slices), len(expected.slices))
+        self.assertEqual(e.station, len(expected.slices) // 2)
+        self.assertEqual(e.board.names, expected.names)
+        self.assertEqual(e.board.length, expected.length)
         self.assertFalse(e.app.documents.dirty)
         self.assertFalse(e.history.past)
         self.assertIsNone(e.files.path)
@@ -184,7 +183,7 @@ class Startup(unittest.TestCase):
             e.reset()
             self.assertIsNone(e.files.path)
             self.assertEqual(e.board.slices, saved.slices)
-            self.assertEqual(e.station, 3)
+            self.assertEqual(e.station, len(expected.slices) // 2)
             e.history.undo()
             self.assertEqual(e.board.length, length)
             self.assertEqual(template.read_bytes(), raw)

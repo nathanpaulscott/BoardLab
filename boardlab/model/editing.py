@@ -1,102 +1,28 @@
 """Apply edits to active knots, then reconcile passive spans and related views."""
 
-from copy import deepcopy
 from math import isfinite
 
 from boardlab.model.bezier import (
-    Point,
     activate_knot,
-    crossings,
-    locate,
     passive_runs,
     rebuild_run,
     release_runs,
-    subdivide,
     unit,
 )
-from boardlab.model.constraints import (
-    SLICE_AXES,
-    align_slice_point,
-    edit_handle,
-    move_anchor,
-    set_mode,
-    slice_mode,
-)
+from boardlab.model.constraints import align_slice_point, edit_handle, move_anchor, set_mode
 from boardlab.model.entities import APEX, BASE, DECK, SECTION, SIDE, TOP
+from boardlab.model.joins import join_knot, refresh_features
+from boardlab.model.rules import SLICE_ROLES
 
 
 def make_passive(board, key):
-    """Let the adjacent active anchors define a single cubic.
-
-    A former exact split can recover the original parent. Otherwise the new cubic
-    can change shape. Reject incompatible locked coordinates or parameter order
-    before assigning the passive parameters.
-    """
-    view, name, index = key
-    if slice_mode(view, name):
-        raise ValueError("Fixed Slice tangent")
-    chain, i = board.chain(*key)
-    lo = next((j for j in range(i - 1, -1, -1) if chain[j].mode != "Passive"), None)
-    hi = next((j for j in range(i + 1, len(chain)) if chain[j].mode != "Passive"), None)
-    if lo is None or hi is None:
-        raise ValueError("Only interior points can be passive.")
-    a, b = chain[lo], chain[hi]
-    left, right = Point(a.p, outgoing=a.outgoing), Point(b.p, incoming=b.incoming)
-    # Invert an exact previous subdivision, otherwise retain the two
-    # surviving controls. Never use the removed knot to fit a new curve.
-    mid = chain[i]
-    inc, out = abs(mid.incoming or 0), abs(mid.outgoing or 0)
-    if inc and out:
-        t = inc / (inc + out)
-        left_point = Point(a.p, outgoing=(a.outgoing or 0) / t)
-        r = Point(b.p, incoming=(b.incoming or 0) / (1 - t))
-        knot = subdivide(deepcopy(left_point), deepcopy(r), t)
-        if (
-            max(
-                abs(knot.p - mid.p),
-                abs(knot.incoming - mid.incoming),
-                abs(knot.outgoing - mid.outgoing),
-            )
-            < 0.0001
-        ):
-            left, right = left_point, r
-    params = []
-    for j in range(lo + 1, hi):
-        z = chain[j].p
-        if view != SECTION:
-            t = locate([left, right], z.real)[1]
-        else:
-            y_lock, z_lock = board.projection_locks(SECTION, board.names[j], index)
-            # Rotate Z onto the real axis when only height is fixed, so the same
-            # crossing solver can enforce either coordinate.
-            factor = -1j if z_lock and not y_lock else 1
-            left_point = Point(left.p * factor, outgoing=(left.outgoing or 0) * factor)
-            r = Point(right.p * factor, incoming=(right.incoming or 0) * factor)
-            choices = [
-                (abs(pos - z * factor), u)
-                for u, pos in crossings(left_point, r, (z * factor).real)
-                if not (y_lock and z_lock) or abs(pos - z * factor) < 0.0001
-            ]
-            if choices:
-                t = min(choices)[1]
-            elif y_lock or z_lock:
-                raise ValueError("The parent curve cannot meet the locked slice coordinate.")
-            else:
-                d = abs(z - left.p)
-                t = d / (d + abs(z - right.p)) if d else 0.5
-        if not (params[-1] if params else 0) < t < 1:
-            raise ValueError("Passive points must stay in order on the parent curve.")
-        params.append(t)
-    a.outgoing, b.incoming = left.outgoing, right.incoming
-    for j, t in enumerate(params, lo + 1):
-        pt = chain[j]
-        pt.mode, pt.passive_u = "Passive", t
-        pt.incoming = pt.outgoing = None
-    rebuild_run(chain, lo, hi)
+    """Use the removal fit, keeping the selected knot as a subdivision."""
+    view, name, _ = key
+    if view != SECTION:
+        board.editable_curve(name, view)
+    moved = join_knot(board, key, keep=True)
     if view == SECTION:
-        for n in board.names[lo + 1 : hi]:
-            for v in board.longitudinal[n].locked_views():
-                board.refresh_locked(n, v)
+        refresh_features(board, moved)
     else:
         if board.can_toggle(name, view):
             board.set_tangent_auto(view, name, False)
@@ -119,12 +45,21 @@ def change(board, key, part, target, *, baseline=None):
         board.editable_curve(name, view)
     chain, selected = board.chain(*key)
     a = chain[selected]
-    if slice_mode(view, name) and part in ("mode", "anchor"):
-        return
+    policy = board.point_rules(*key)
+    if part == "mode":
+        reason = policy.reason(target)
+        if reason:
+            raise ValueError(reason)
+        if target == policy.mode:
+            return
     if a.mode == "Passive":
         if part != "mode" or target == "Passive":
             return
         activate_knot(chain, selected)
+        if target == "Angular":
+            # Angular frees the directions. It must not lengthen a collapsed
+            # handle or change the split that was just recovered.
+            a.mode = target
     elif part == "mode" and target == "Passive":
         board.make_passive(key)
         return
@@ -142,7 +77,7 @@ def change(board, key, part, target, *, baseline=None):
     before = a.p
     handles = a.incoming, a.outgoing
     long = view != SECTION
-    _edit_active(board, key, points, i, part, target, baseline)
+    _edit_active(board, key, points, i, part, target, policy, baseline)
     for (lo, hi), old in originals.items():
         if parent(lo, hi) == old:
             continue
@@ -170,7 +105,9 @@ def change(board, key, part, target, *, baseline=None):
         # The plan fit also uses the transverse handles to estimate clearance.
         projection = board.longitudinal[name].projections.get(TOP)
         if (
-            projection and projection.tangent_auto and not projection.editable
+            projection
+            and projection.tangent_auto
+            and not projection.editable
             and handles != (a.incoming, a.outgoing)
         ):
             projection.pending = True
@@ -180,13 +117,16 @@ def change(board, key, part, target, *, baseline=None):
             board.refresh_locked(name, SIDE)
 
 
-def _edit_active(board, key, points, i, part, target, baseline):
+def _edit_active(board, key, points, i, part, target, policy, baseline):
     """Apply a local change before rebuilding dependent geometry."""
     view, name, _ = key
     a = points[i]
     long = view != SECTION
     optional = board.can_toggle(name, view)
     if part == "mode":
+        if policy.slice_axis is not None:
+            align_slice_point(name, a, target)
+            return
         if optional and target != a.mode:
             board.set_tangent_auto(view, name, False)
         set_mode(points, i, target, long)
@@ -194,18 +134,11 @@ def _edit_active(board, key, points, i, part, target, baseline):
         raise ValueError("Invalid coordinates")
     elif part != "anchor":
         old_handles = (a.incoming, a.outgoing)
-        if slice_mode(view, name):
-            if target == a.at(part):
-                return
-            align_slice_point(name, a)
-            axis = SLICE_AXES[name][1] * (1 if part == "outgoing" else -1)
-            setattr(a, part, axis * max(0, ((target - a.p) * axis.conjugate()).real))
-        else:
-            edit_handle(points, i, part, target, long, baseline)
+        edit_handle(points, i, part, target, policy, baseline)
         if optional and old_handles != (a.incoming, a.outgoing):
             board.set_tangent_auto(view, name, False)
     else:
-        move_anchor(board, key, points, i, target)
+        move_anchor(view, points, i, target, policy.anchor)
 
 
 def paste_profile(board, source, index):
@@ -237,7 +170,7 @@ def paste_profile(board, source, index):
     constrained = []
     for name, a in source.items():
         p = target[name]
-        y, z = (True, True) if name in SLICE_AXES else board.projection_locks(SECTION, name, index)
+        y, z = board.projection_locks(SECTION, name, index)
         dest = target[BASE].p + scale(a.p - source[BASE].p)
         before = p.p
         p.p = complex(p.p.real if y else dest.real, p.p.imag if z else dest.imag)
@@ -259,8 +192,11 @@ def paste_profile(board, source, index):
 
     # Route axis corrections through normal editing so passive neighbours and
     # dependent projections follow the corrected parent handles.
-    for name, (_, axis) in SLICE_AXES.items():
+    for name, (rule, axis) in SLICE_ROLES.items():
         point = target[name]
+        if rule.effective_mode(point) == "Angular":
+            align_slice_point(name, point)
+            continue
         for part, sign in (("incoming", -1), ("outgoing", 1)):
             arm = getattr(point, part)
             if arm is not None and arm != sign * axis * abs(arm):

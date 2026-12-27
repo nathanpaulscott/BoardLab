@@ -3,8 +3,8 @@
 import numpy as np
 from scipy.optimize import least_squares
 
-from boardlab.model.longitudinal.clearance import limit_to_half_board
 from boardlab.model.entities import TOP
+from boardlab.model.longitudinal.clearance import limit_to_half_board
 from boardlab.model.longitudinal.frame import CLEARANCE_MARGIN, Frame, ordinates, positions
 
 
@@ -35,6 +35,18 @@ class Handles:
         self.low = np.r_[np.full(self.n, -np.inf), np.where(vertical, -np.inf, 0.025).ravel()]
         self.high = np.r_[np.full(self.n, np.inf), np.where(vertical, np.inf, 0.975).ravel()]
         self.initial = np.clip(self.initial, self.low, self.high)
+
+    def restart(self, intervals):
+        """Seed selected spans as cubic Hermite segments, linear in X.
+
+        One-third spacing gives constant X speed. Preserve vertical arms
+        and fixed handles, which cannot use this parameterisation.
+        """
+        seed = self.initial.copy()
+        lengths = seed[self.n :].reshape(-1, 2)
+        movable = self.movables[self.n :].reshape(-1, 2)
+        lengths[intervals[:, None] & movable & ~self.vertical] = 1 / 3
+        return seed
 
     def vectors(self, params):
         full = self.initial.astype(params.dtype)

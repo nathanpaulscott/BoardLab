@@ -1,6 +1,6 @@
 """Run numerical fits off the GUI thread, keeping each edit atomic."""
 
-from PySide6.QtCore import QEventLoop, QThread, QTimer, Qt
+from PySide6.QtCore import QEventLoop, Qt, QThread, QTimer
 from PySide6.QtWidgets import QApplication
 
 

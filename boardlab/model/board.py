@@ -10,6 +10,7 @@ from boardlab.model import (
     geometry,
     interpolation,
     projections,
+    rules,
     template,
     topology,
 )
@@ -183,7 +184,7 @@ class Board:
         """Return a writable projection or reject an edit to a locked projection."""
         pts = self.longitudinal[name].active(view)
         if pts is None:
-            raise ValueError("Enable editing for this projection first.")
+            raise ValueError(rules.LOCKED_GUIDE)
         return pts
 
     def sync(self, name, view):
@@ -192,7 +193,7 @@ class Board:
 
     def can_toggle(self, name, view):
         """Check whether the user can transfer control of this axis to or from slices."""
-        return constraints.can_toggle(self, name, view)
+        return rules.can_toggle(self, name, view)
 
     def set_projection_editable(self, name, view, on):
         """Change projection ownership without resampling or replacing any knots."""
@@ -252,13 +253,17 @@ class Board:
             return [self.slices[index].points[n] for n in self.names], self.names.index(name)
         return self.curve(name, view), index
 
+    def point_rules(self, view, name, index) -> rules.PointConstraints:
+        """Return a read-only snapshot of the point's current editing constraints."""
+        return rules.resolve(self, view, name, index)
+
     def locks(self, view, name, index):
         """Return horizontal and vertical anchor locks, including passive status."""
-        return constraints.locks(self, view, name, index)
+        return self.point_rules(view, name, index).anchor
 
     def projection_locks(self, view, name, index):
         """Return axis locks from ownership and endpoint rules alone."""
-        return constraints.projection_locks(self, view, name, index)
+        return rules.projection_locks(self, view, name, index)
 
     def make_passive(self, key):
         """Let the adjacent active anchors define a single cubic."""

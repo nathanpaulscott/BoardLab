@@ -61,6 +61,7 @@ class Editor(QWidget):
                 else default
             )
 
+        self.prefs.show_saved_outline = pref("showSavedOutline", True)
         self.prefs.show_fins = pref("showFins", True)
         self.prefs.fin_guides = pref("finGuides", True)
         self.prefs.units = Units(pref("unit", 0), pref("denominator", 64))
@@ -119,6 +120,10 @@ class Editor(QWidget):
             Change.DRAG,
         ):
             self.guide_tools.changed(change)
+        if change is Change.SAVED:
+            for canvas in self.views.values():
+                canvas.update()
+            return
         if change is Change.GUIDES:
             return
         if change is Change.IMAGES:
@@ -149,17 +154,6 @@ class Editor(QWidget):
                 self.volume.schedule()
             self.refresh()
 
-    def enter_view(self, view):
-        """Retire the before-edit overlay when focus moves to another view."""
-        if self.before is not None and self.before_view != view:
-            self.clear_before()
-
-    def clear_before(self):
-        """Drop comparison geometry and schedule a repaint across the three views."""
-        self.app.workspace.clear_before()
-        for c in self.views.values():
-            c.update()
-
     def scan(self, x):
         """Show a detached section at projected X while retaining the editing viewport."""
         first = self.preview is None
@@ -172,7 +166,6 @@ class Editor(QWidget):
                 self.preview.points[BASE].p.imag - old.points[BASE].p.imag
             )
         if first:
-            self.clear_before()
             c = self.views[SECTION]
             self.saved_slice_view = c.center, c.span, c.zoom
             c.fit()
@@ -258,6 +251,7 @@ class Editor(QWidget):
                 linePercent=self.prefs.line_percent,
                 linePoints=self.prefs.line_points,
                 align=self.prefs.align,
+                showSavedOutline=self.prefs.show_saved_outline,
                 followBottom=self.prefs.follow_bottom,
                 curveStyles=json.dumps(self.prefs.default_styles),
                 absolute=self.absolute.isChecked(),
@@ -354,19 +348,17 @@ class Editor(QWidget):
         self.refresh()
 
     def set_station(self, i):
-        self.enter_view(SECTION)
         self.selection.station(i)
         self.views[SECTION].setFocus()
 
     def escape(self):
-        """Cancel the active interaction and dismiss any comparison overlay."""
+        """Cancel the active interaction without changing the saved reference."""
         if self.guide_tools.escape():
             return
         if self.app.images.active and self.preview is None:
             self.app.images.escape()
             return
         self.cancel()
-        self.clear_before()
 
     def cancel(self):
         """Leave scan mode, clear pending picks and roll a live drag back to its start."""
@@ -526,11 +518,7 @@ class Editor(QWidget):
 
     @property
     def before(self):
-        return self.app.workspace.before
-
-    @property
-    def before_view(self):
-        return self.app.workspace.before_view
+        return self.app.document.reference
 
     @property
     def preview(self):

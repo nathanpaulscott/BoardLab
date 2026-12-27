@@ -325,7 +325,7 @@ class Variables:
             tilted = params.get("angle") or params.get("incoming_z") or params.get("outgoing_z")
             if self.section and p.mode == "Horizontal" and tilted:
                 # An inclined single arm can no longer be labelled horizontal.
-                p.mode = "Continuous"
+                p.mode = "Angular"
             for part in ("incoming", "outgoing"):
                 v = getattr(p, part)
                 angle = params.get("angle", params.get(part + "_angle", 0))

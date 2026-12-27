@@ -50,14 +50,13 @@ class EngineTests(unittest.TestCase):
         self.assertEqual([s.point_for(key) for s in c.slices], points)
         self.assertNotIn(b"curveId=", export_shape(c))
 
-    def test_bundled_snapshot(self):
-        data = (
-            Path(__file__).resolve().parents[2] / "examples" / "BoardLab_demo.s3dx"
-        ).read_bytes()
+    def test_startup_board_snapshot(self):
+        data = (Path(__file__).resolve().parents[2] / "examples" / "NFB-v4.s3dx").read_bytes()
         b, styles, warning = load_s3dx(data)
         self.assertIsNone(warning)
-        self.assertIsNotNone(styles)
-        c, _, warning = load_s3dx(save_s3dx(b, styles))
+        styles = {"Rail": {"width": 2.5}}
+        c, restored, warning = load_s3dx(save_s3dx(b, styles))
+        self.assertEqual(restored, styles)
         self.assertIsNone(warning)
         self.assertEqual(c.longitudinal, b.longitudinal)
 

@@ -30,9 +30,5 @@ def calculate_tangents(board, pts, view):
             setattr(pt, part, vector)
     for pt in pts:
         pt.mode, pt.direction = "Continuous", 1
-        if (
-            pt.incoming
-            and pt.outgoing
-            and abs((pt.incoming.conjugate() * pt.outgoing).imag) > 1e-7
-        ):
+        if pt.incoming and pt.outgoing and abs((pt.incoming.conjugate() * pt.outgoing).imag) > 1e-7:
             pt.mode = "Angular"

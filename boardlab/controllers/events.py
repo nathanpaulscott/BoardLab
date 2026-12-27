@@ -9,6 +9,7 @@ class Change(Enum):
     DRAG = auto()
     STRUCTURE = auto()
     DOCUMENT = auto()
+    SAVED = auto()
     SELECTION = auto()
     STYLE = auto()
     GHOST = auto()

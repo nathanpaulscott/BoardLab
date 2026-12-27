@@ -45,7 +45,7 @@ def frames(root: Path) -> dict[str, str]:
     editor.travel(False)
     capture("undo")
     g = editor.ghost
-    g.load(root / "examples/BoardLab_demo.s3dx")
+    g.load(Path(__file__).resolve().parent / "examples/NFB-v4.s3dx")
     g.move("Top", 36 + 8j)
     g.preview_angle(1.5)
     g.finish_angle(True)

@@ -8,10 +8,10 @@ from boardlab.controllers.history import History, Snapshot
 from boardlab.controllers.interpolation import preview
 from boardlab.controllers.selection import SelectionController
 from boardlab.model.board import Board
-from boardlab.model.constraints import slice_mode
 from boardlab.model.entities import APEX, BASE, SECTION, SIDE, TOP
 from boardlab.model.fins import FinBox
 from boardlab.model.measurements import stringer
+from boardlab.model.rules import PointConstraints
 from boardlab.state.workspace import Key, Preferences
 
 
@@ -34,8 +34,6 @@ class EditingController:
         *,
         structural: bool = False,
         preserve: bool = False,
-        compare: bool = False,
-        view: str | None = None,
     ) -> None:
         """Rollback partially executed edits, including unexpected model errors."""
         if self.history.pending is not None:
@@ -49,9 +47,7 @@ class EditingController:
         except Exception:
             self.history.restore(old)
             raise
-        self.history.record(
-            old, compare=compare or not structural, view=view, structural=structural
-        )
+        self.history.record(old, structural=structural)
 
     def replace(self, board: Board) -> None:
         """Replace geometry while preserving topology and the current selection."""
@@ -74,14 +70,13 @@ class EditingController:
             self.apply(install, structural=True, preserve=True)
 
     def move_control_point(self, key: Key, part: str, target: complex) -> None:
-        self.apply(lambda: self.board.change(key, part, target), view=key[0])
+        self.apply(lambda: self.board.change(key, part, target))
 
     def _move_part(self, part: str, target: complex, old: Snapshot | None = None) -> None:
         """Low-level edit inside apply or a drag, relative to its initial baseline."""
         base = None
         key = self.current.key
         if old is not None:
-            self.workspace.before_view, self.workspace.before = key[0], old.board
             chain, i = old.board.chain(*key)
             base = chain[i]
         self.board.change(key, part, target, baseline=base)
@@ -110,22 +105,24 @@ class EditingController:
     def paste_profile(self) -> None:
         profile = self.workspace.profile
         if profile is not None and self.workspace.preview is None:
-            self.apply(
-                lambda: self.board.paste_profile(profile, self.current.station), view=SECTION
-            )
+            self.apply(lambda: self.board.paste_profile(profile, self.current.station))
+
+    def point_rules(self, key: Key | None = None) -> PointConstraints:
+        """Query the selected point or an explicit key without changing selection."""
+        return self.board.point_rules(*(self.current.key if key is None else key))
 
     def set_tangent_mode(self, mode: str) -> None:
         self.apply(lambda: self.board.change(self.current.key, "mode", mode))
 
     def auto_tangents(self, view: str, name: str, automatic: bool = True) -> None:
-        self.apply(
-            lambda: self.board.set_tangent_auto(view, name, automatic, defer=True), view=view
-        )
+        self.apply(lambda: self.board.set_tangent_auto(view, name, automatic, defer=True))
 
     def commit_field(self, part: str, axis: int, text: str) -> None:
         """Preserve unrounded coordinates when accepting a rounded display field."""
         units = self.preferences.units
         key = self.current.key
+        if self.point_rules().locks(part)[axis]:
+            return
         points, i = self.board.chain(*key)
         p = points[i].at(part)
         val = units.read(text)
@@ -150,14 +147,8 @@ class EditingController:
         if target is None:
             return
         axis = int(bool(direction.imag))
-        if part == "anchor" and self.board.locks(*key)[axis]:
+        if self.point_rules().locks(part)[axis]:
             return
-        fixed = slice_mode(key[0], key[1])
-        if fixed and axis != int(fixed == "Vertical"):
-            return
-        if not fixed and part != "anchor" and a.mode in ("Vertical", "Horizontal", "Fixed angle"):
-            if abs(a.direction.imag if axis else a.direction.real) < 1e-12:
-                return
         if not axis and key[0] != SECTION and self.preferences.along_stringer:
             distance = self.display_x(target.real) + step * direction.real
             self.apply(lambda: self._move_measured_x(part, distance))
@@ -189,10 +180,11 @@ class EditingController:
         points, i = self.board.chain(*self.current.key)
         pt = points[i]
         start = pt.at(part)
+        mode = self.point_rules().mode
 
         def target(x: float) -> complex:
             """Preserve the tangent line for fixed-angle handles as X changes."""
-            if part != "anchor" and pt.mode == "Fixed angle" and abs(pt.direction.real) > 1e-10:
+            if part != "anchor" and mode == "Fixed angle" and abs(pt.direction.real) > 1e-10:
                 return pt.p + (x - pt.p.real) / pt.direction.real * pt.direction
             return complex(x, start.imag)
 
@@ -290,7 +282,7 @@ class EditingController:
                     self.current.part = None
                 self.current.key = (v, n, 0 if j is None else j)
 
-        self.apply(edit, structural=True, preserve=True, compare=True)
+        self.apply(edit, structural=True, preserve=True)
 
     def remove_anchor(self, key: Key | None = None) -> None:
         """Remove a longitudinal knot or a whole section family according to the view."""
@@ -315,4 +307,4 @@ class EditingController:
                     if self.current.key[2] >= i:
                         self.current.key = (v, n, self.current.key[2] - 1)
 
-        self.apply(edit, structural=True, preserve=True, compare=True)
+        self.apply(edit, structural=True, preserve=True)

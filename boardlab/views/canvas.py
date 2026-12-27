@@ -56,9 +56,6 @@ class Canvas(QWidget):
     def insertion_actions(self, menu, pos):
         return context_menu.insertion_actions(self, menu, pos)
 
-    def tangent_actions(self, menu, pos, hits):
-        return context_menu.tangent_actions(self, menu, pos, hits)
-
     def choose_point(self, pos, hits, numeric):
         return context_menu.choose_point(self, pos, hits, numeric)
 

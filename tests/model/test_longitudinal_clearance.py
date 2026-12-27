@@ -3,18 +3,19 @@
 from importlib.util import find_spec
 from unittest import TestCase, skipUnless
 
-from boardlab.controllers.document import default_board
+from boardlab.io.shape3d import load_shape
 from boardlab.model.bezier import LongitudinalPoint, cubic, value
 from boardlab.model.entities import APEX, SECTION, TOP
 from boardlab.model.longitudinal.clearance import limit_to_half_board
 from boardlab.model.longitudinal.registry import calculate
+from tests.fixtures import LEGACY_BOARD
 
 
 class LongitudinalClearanceTests(TestCase):
     @skipUnless(find_spec("scipy"), "Numerical fits require SciPy")
     def test_conflicting_tail_anchors(self):
         for edit in ("Rail", APEX):
-            board = default_board()
+            board = load_shape(LEGACY_BOARD.read_bytes())
             section = board.slices[1]
             if edit == "Rail":
                 board.change((SECTION, "Rail", 1), "anchor", section.points["Rail"].p + 5)

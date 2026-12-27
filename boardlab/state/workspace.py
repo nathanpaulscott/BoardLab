@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass, field
 
-from boardlab.model.board import Board
 from boardlab.model.entities import SECTION, SectionPoints, Slice
 from boardlab.units import Units
 
@@ -22,12 +21,7 @@ class Workspace:
     hidden: set[tuple[str, str]] = field(default_factory=set)
     profile: SectionPoints | None = None
     preview: Slice | None = None
-    before: Board | None = None
-    before_view: str | None = None
     scale_preview: float = 1.0
-
-    def clear_before(self) -> None:
-        self.before = self.before_view = None
 
 
 @dataclass
@@ -40,6 +34,7 @@ class Preferences:
     line_points: float = 1.0
     follow_bottom: bool = False
     align: bool = True
+    show_saved_outline: bool = True
     show_fins: bool = True
     fin_guides: bool = True
     default_styles: dict = field(default_factory=dict)

@@ -172,15 +172,14 @@ def rebuild_run(points, lo, hi):
     b.split_incoming = right.incoming
 
 
-def release_runs(points, index=None, *, segment=False):
+def release_runs(points, index=None):
     """Keep exact segment geometry when topology or a constraint breaks a run.
 
     With no index, activate every passive knot. Otherwise release runs touching the
-    selected point, or only the run containing the span starting there when segment is
-    true.
+    selected point.
     """
     for lo, hi in list(passive_runs(points)):
-        if index is not None and not (lo <= index < hi + int(not segment)):
+        if index is not None and not lo <= index <= hi:
             continue
         for i in range(lo, hi + 1):
             a = points[i]
@@ -216,6 +215,34 @@ def activate_knot(points, index):
                 points[j].split_incoming,
                 None,
             )
+
+
+def insert_knot(points, index, t):
+    """Insert an active point at local parameter t on the span after index."""
+    if not 0 < t < 1:
+        raise ValueError("Choose a point inside a segment")
+    a, b = points[index], points[index + 1]
+    if a.mode != "Passive" and b.mode != "Passive":
+        knot = subdivide(a, b, t)
+        points.insert(index + 1, knot)
+        return knot
+
+    # Split the visible piece at file precision. Promoting the new subdivision
+    # then splits the parent and renormalises the existing siblings on both sides.
+    start = a.passive_u if a.mode == "Passive" else 0
+    end = b.passive_u if b.mode == "Passive" else 1
+    u = blend(start, end, t)
+    if not start < u < end:
+        raise ValueError("Too close to another passive point")
+    left = type(a)(a.p, outgoing=a.split_outgoing)
+    right = type(b)(b.p, incoming=b.split_incoming)
+    knot = subdivide(left, right, t)
+    a.split_outgoing, b.split_incoming = left.outgoing, right.incoming
+    knot.split_incoming, knot.split_outgoing = knot.incoming, knot.outgoing
+    knot.mode, knot.passive_u = "Passive", u
+    points.insert(index + 1, knot)
+    activate_knot(points, index + 1)
+    return knot
 
 
 def locate(points, x):
@@ -298,14 +325,11 @@ def crossings(a, b, y):
 def split_at_x(points, x):
     """Insert a knot in place at projected X and return its list index.
 
-    Release any passive subdivision of the chosen span before changing its handles.
     Store the requested X exactly so later station lookups match.
     """
     i, t, _ = locate(points, x)
-    release_runs(points, i, segment=True)
-    knot = subdivide(points[i], points[i + 1], t)
+    knot = insert_knot(points, i, t)
     knot.p = complex(x, knot.p.imag)
-    points.insert(i + 1, knot)
     return i + 1
 
 

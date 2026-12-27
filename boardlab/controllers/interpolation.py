@@ -28,8 +28,7 @@ def pending_curves(board: Board, force: bool = False) -> list[tuple[str, str]]:
         (name, view)
         for name, feature in board.longitudinal.items()
         for view, projection in feature.projections.items()
-        if projection.tangent_auto
-        and (projection.pending or (force and not projection.editable))
+        if projection.tangent_auto and (projection.pending or (force and not projection.editable))
     ]
 
 

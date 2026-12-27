@@ -1,17 +1,22 @@
-"""Recover a split cubic or approximate a join after knot deletion."""
+"""Recover a split cubic or fit the join after removing or deactivating a knot."""
 
-from boardlab.model.bezier import Point, blend, cubic, subdivide, unit, value
+from boardlab.model.bezier import Point, blend, cubic, subdivide, value
+from boardlab.model.section_join import section_handles
 
 
 def joined_handles(left, mid, right, plan=False, section=False, source=None):
     """Fit only the two handles facing the removed knot.
 
     Longitudinal error is measured at fixed physical X. For transverse
-    families (which can fold back in Y), use the estimated split parameter.
+    families (which can fold back in Y), compare at equal arc fractions.
     """
     p, q, r, m = cubic(left, mid)
     _, s, t, u = cubic(mid, right)
     a, b = abs(m - r), abs(s - m)
+    if a + b < 1e-12:
+        # At a stationary split the first derivatives vanish. Second
+        # derivatives scale with the square of each parameter interval.
+        a, b = abs(m - 2 * r + q) ** 0.5, abs(t - 2 * s + m) ** 0.5
     fraction = a / (a + b) if a + b > 1e-12 else 0.5
     width = (u - p).real
     if not section and width <= 0:
@@ -23,58 +28,23 @@ def joined_handles(left, mid, right, plan=False, section=False, source=None):
         w = (t - u) / (1 - fraction)
         left_point, h = Point(p, None, v), Point(u, w)
         knot = subdivide(left_point, h, fraction)
-        if (section or 0 <= v.real <= width and -width <= w.real <= 0) and max(
+        error = max(
             abs(knot.p - m),
             abs(knot.p + knot.incoming - r),
             abs(knot.p + knot.outgoing - s),
-        ) < 1e-8:
+        )
+        # Shape3D rounds parent parameters and split controls independently.
+        # Keep the section import precision used by passive reconstruction.
+        if (
+            section
+            and max(abs(knot.p - m), abs(knot.incoming - (r - m)), abs(knot.outgoing - (s - m)))
+            < 0.0001
+        ):
+            return v, w
+        if error < 1e-8 and (section or 0 <= v.real <= width and -width <= w.real <= 0):
             return v, w
     if section:
-        # Preserve the surviving tangent directions. Fit both lengths together.
-        d, e = unit(q - p), unit(t - u)
-        aa = bb = ab = ay = by = 0.0
-        for i in range(1, 65):
-            f = i / 65
-            if f < fraction:
-                controls = (p, q, r, m)
-                z = f / fraction
-            else:
-                controls = (m, s, t, u)
-                z = (f - fraction) / (1 - fraction)
-            P, Q, R, S = controls
-            desired = (
-                (1 - z) ** 3 * P + 3 * z * (1 - z) ** 2 * Q + 3 * z * z * (1 - z) * R + z**3 * S
-            )
-            delta = desired - blend(p, u, f * f * (3 - 2 * f))
-            A = 3 * f * (1 - f) ** 2 * d
-            B = 3 * f * f * (1 - f) * e
-            aa += abs(A) ** 2
-            bb += abs(B) ** 2
-            ab += (A.conjugate() * B).real
-            ay += (A.conjugate() * delta).real
-            by += (B.conjugate() * delta).real
-        det = aa * bb - ab * ab
-        lengths = [
-            (abs(q - p), abs(t - u)),
-            ((ay * bb - by * ab) / det, (by * aa - ay * ab) / det),
-            (0, by / bb),
-            (ay / aa, 0),
-        ]
-
-        def error(pair):
-            """Score a candidate pair of transverse handle lengths."""
-            x, y = pair
-            return aa * x * x + bb * y * y + 2 * (ab * x * y - ay * x - by * y)
-
-        x, y = min(
-            (
-                pair
-                for pair in lengths
-                if min(pair) >= 0 and (pair[0] == 0 or q != p) and (pair[1] == 0 or t != u)
-            ),
-            key=error,
-        )
-        return d * x, e * y
+        return section_handles((p, q, r, m), (m, s, t, u))
 
     # A continuous interior join retains its tangent line. Free endpoints
     # and angular points can rotate. Vertical handles have a free ordinate.

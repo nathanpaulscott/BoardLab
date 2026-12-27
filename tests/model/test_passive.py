@@ -9,6 +9,7 @@ from boardlab.io.shape3d import read_curve, write_curve
 from boardlab.model.bezier import Point, activate_knot, cubic, rebuild_run, value
 from boardlab.model.board import Board
 from boardlab.model.entities import APEX, SECTION, TOP
+from boardlab.model.fitting import joined_handles
 
 
 class PassiveTests(TestCase):
@@ -100,9 +101,19 @@ class PassiveTests(TestCase):
     def test_real_anchor_becomes_derived(self):
         board = Board()
         pts = board.curve(APEX, TOP)
-        parent = deepcopy([pts[0], pts[-1]])
+        original = deepcopy(pts)
+        unchanged = [original[0], original[-1]]
+        parent = deepcopy(unchanged)
+        parent[0].outgoing, parent[-1].incoming = joined_handles(*original, plan=True)
         board.change((TOP, APEX, 1), "mode", "Passive")
+        self.assertEqual(pts[1].mode, "Passive")
+        self.assertEqual(pts[1].p.real, original[1].p.real)
         for x in range(0, 1951, 20):
             self.assertAlmostEqual(value(pts, x), value(parent, x), 8)
+
+        def error(curve):
+            return sum((value(curve, x) - value(original, x)) ** 2 for x in range(0, 1951, 20))
+
+        self.assertLess(error(pts), error(unchanged))
         with self.assertRaises(ValueError):
             board.change((TOP, APEX, 0), "mode", "Passive")

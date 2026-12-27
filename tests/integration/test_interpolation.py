@@ -3,6 +3,9 @@ from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
+from unittest.mock import patch
+
+from tests.fixtures import LEGACY_BOARD
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QSettings, QTimer
@@ -13,6 +16,7 @@ from boardlab.views.main_window import Editor
 
 @skipUnless(find_spec("scipy"), "Numerical fits require SciPy")
 class InterpolationPreferences(TestCase):
+    @patch("boardlab.controllers.document.DEFAULT_BOARD", LEGACY_BOARD)
     def test_cancel_apply_and_restart(self):
         app = QApplication.instance() or QApplication([])
         with TemporaryDirectory() as temp:
@@ -32,7 +36,8 @@ class InterpolationPreferences(TestCase):
             QTimer.singleShot(0, lambda: choose(False))
             window.preferences()
             self.assertCountEqual(
-                choices, ["interpolation_original", "interpolation_blending", "interpolation_solver"]
+                choices,
+                ["interpolation_original", "interpolation_blending", "interpolation_solver"],
             )
             self.assertEqual(window.prefs.interpolation, "solver")
             self.assertIn("Superset solver", window.app.interpolation.summary)

@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 from boardlab.model.entities import SECTION, SIDE
 from boardlab.model.longitudinal.registry import METHODS
 from boardlab.units import DENOMINATORS, NAMES, Units
+from boardlab.views.dialogs.geometry_rules import GeometryRules
 from boardlab.views.palette import COLORS
 from boardlab.views.widgets import button, label
 
@@ -29,6 +30,7 @@ def preferences(window):
     d.setWindowTitle("Preferences")
     form = QFormLayout(d)
     form.setSpacing(14)
+    form.setVerticalSpacing(8)
     units = QComboBox()
     units.addItems(NAMES)
     units.setCurrentIndex(window.prefs.units.kind)
@@ -66,6 +68,11 @@ def preferences(window):
     follow = QCheckBox("Hold bottom stringer fixed and move Z scale")
     follow.setChecked(window.prefs.follow_bottom)
     form.addRow("Continuous slice", follow)
+    saved_outline = QCheckBox("Show saved outline")
+    saved_outline.setObjectName("showSavedOutline")
+    saved_outline.setChecked(window.prefs.show_saved_outline)
+    saved_outline.setToolTip("Compare Top, Side and Slice with the board as opened or last saved.")
+    form.addRow("All views", saved_outline)
     reset_widths = QCheckBox("Clear all local line widths on OK")
     previous = window.prefs.line_absolute, window.prefs.line_percent, window.prefs.line_points
     mode = QComboBox()
@@ -104,10 +111,7 @@ def preferences(window):
         choices.addWidget(option)
         methods[key] = option
     form.addRow("Tangent interpolation", choices)
-    explanation = (
-        "Applies to non-editable Top and Side curves with automatic tangents. "
-        "Right-click a curve to choose automatic or manual tangents for that view."
-    )
+    explanation = "Applies to Top and Side curves with Auto-fit on and Edit off."
     summary = window.app.interpolation.summary
     info = label(explanation + ("\n\n" + summary if summary else ""))
     info.setWordWrap(True)
@@ -126,8 +130,14 @@ def preferences(window):
     scale.valueChanged.connect(preview_lines)
     points.valueChanged.connect(preview_lines)
     buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+    rules = buttons.addButton("Geometry Rules", QDialogButtonBox.HelpRole)
+    rules.setObjectName("geometryRules")
+    rules.setToolTip("View the editing rules for anchors and tangent handles.")
+    buttons.helpRequested.connect(lambda: GeometryRules(d).open())
     recalculate = buttons.addButton("Recalculate", QDialogButtonBox.ActionRole)
-    recalculate.setToolTip("Apply preferences and refit non-editable curves with automatic tangents")
+    recalculate.setToolTip(
+        "Apply preferences and refit non-editable curves with automatic tangents"
+    )
     recalculate.clicked.connect(lambda: d.done(2))
     buttons.accepted.connect(d.accept)
     buttons.rejected.connect(d.reject)
@@ -139,6 +149,7 @@ def preferences(window):
             window.app.interpolation.select(method)
         window.prefs.along_stringer = bool(basis.currentIndex())
         window.prefs.follow_bottom = follow.isChecked()
+        window.prefs.show_saved_outline = saved_outline.isChecked()
         if reset_widths.isChecked():
             window.app.documents.clear_line_widths()
         window.prefs.units = Units(units.currentIndex(), DENOMINATORS[precision.currentIndex()])

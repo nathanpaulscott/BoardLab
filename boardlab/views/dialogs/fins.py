@@ -113,6 +113,9 @@ class Preview(QWidget):
         q.end()
 
 
+TOE_FIELDS = ("toe", "fin_length", "shift", "convergence")
+
+
 class FinDialog(QDialog):
     """Stage group changes locally. Cancel discards the entire editing session."""
 
@@ -178,7 +181,14 @@ class FinDialog(QDialog):
             field = QLineEdit()
             field.setMinimumWidth(128)
             self.fields[key] = field
-            form.addRow(label, field)
+            if key == "convergence":
+                row = QHBoxLayout()
+                row.addWidget(field)
+                self.convergence_feet = QLabel()
+                row.addWidget(self.convergence_feet)
+                form.addRow(label, row)
+            else:
+                form.addRow(label, field)
             field.textEdited.connect(lambda _, k=key: self.edit(k))
         right = QVBoxLayout()
         body.addLayout(right, 1)
@@ -217,6 +227,7 @@ class FinDialog(QDialog):
         self.pick.setCurrentIndex(self.index)
         f = self.current
         self.panel.setEnabled(bool(f))
+        self.highlight_toe("toe" if f and f.pair else "fin_length")
         self.remove.setEnabled(bool(f))
         self.heading.setText("REFERENCE & FOOTPRINT")
         self.cant.setText("")
@@ -230,6 +241,12 @@ class FinDialog(QDialog):
                 self.fields[k].setEnabled(f.pair)
         self.sync()
 
+    def highlight_toe(self, active):
+        """Keep linked readings editable while emphasising the last input."""
+        for key in TOE_FIELDS:
+            muted = key != active
+            self.fields[key].setStyleSheet("QLineEdit:enabled { color: #99adbb; }" if muted else "")
+
     def sync(self, skip=None):
         """Update all dependent readings except the field currently being typed."""
         f = self.current
@@ -241,6 +258,10 @@ class FinDialog(QDialog):
                 "shift": f.fin_length * tan(f.toe),
                 "convergence": f.convergence(e.board),
             }
+        distance = readings["convergence"] if f and f.pair else None
+        self.convergence_feet.setText(
+            f"({e.prefs.units.feet_inches(distance)})" if distance is not None else ""
+        )
         for k, field in self.fields.items():
             if k == skip:
                 continue
@@ -273,7 +294,7 @@ class FinDialog(QDialog):
             error
             or warning
             or (
-                "Edit any toe reading to update the other two. Zero toe gives parallel fins."
+                "Edit any toe reading to update the linked values. Zero toe gives parallel fins."
                 if self.groups
                 else "Add a centre box or a side pair to get started."
             )
@@ -287,6 +308,8 @@ class FinDialog(QDialog):
         """Last edited toe reading sets the angle. Moving a box keeps that angle."""
         f = self.current
         e = self.editor
+        if key in TOE_FIELDS:
+            self.highlight_toe(key)
         text = self.fields[key].text()
         try:
             if key == "name":

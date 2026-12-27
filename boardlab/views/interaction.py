@@ -61,7 +61,6 @@ def keyPressEvent(canvas, event):
 def mousePressEvent(canvas, event):
     """Route a press to selection, dragging, panning or context actions."""
     canvas.setFocus(Qt.MouseFocusReason)
-    canvas.e.enter_view(canvas.view)
     ghost = canvas.e.ghost
     if ghost.selected:
         ghost.cancel()

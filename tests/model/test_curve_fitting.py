@@ -2,13 +2,14 @@
 
 from unittest import TestCase
 
-from boardlab.controllers.document import default_board
 from boardlab.io.s3dx import load_s3dx, save_s3dx
+from boardlab.io.shape3d import load_shape
 from boardlab.model.bezier import value
 from boardlab.model.board import Board
 from boardlab.model.curve_fitting import FitOptions, Variables, fit, install, residuals, statistics
 from boardlab.model.entities import APEX, BASE, SECTION, SIDE, TOP
 from boardlab.model.guides import BOTH, LOWER, UPPER
+from tests.fixtures import LEGACY_BOARD
 
 
 def trial(board, options):
@@ -59,7 +60,7 @@ class FitConstraints(TestCase):
     def test_top_fit_starts_at_vertical_tangent_bound(self):
         # A vertical Angular tail handle starts exactly at its rotation limit.
         # An all-zero vector of deltas formerly stopped this fit after one tiny step.
-        b = default_board()
+        b = load_shape(LEGACY_BOARD.read_bytes())
         o = FitOptions(TOP, APEX, 3)
         b.guides[TOP] = (200 + 130j, 500 + 225j, 800 + 256j, 1200 + 232j, 1600 + 109j)
         original = o.chain(b)
@@ -84,7 +85,7 @@ class FitConstraints(TestCase):
             b.set_projection_editable(APEX, SIDE, locked)
             candidate = trial(b, o)
             expected = modes(b)
-            expected[SECTION, 2][0] = expected[SECTION, 2][-1] = "Continuous"
+            expected[SECTION, 2][0] = expected[SECTION, 2][-1] = "Angular"
             self.assertEqual(modes(candidate), expected)
             for name, old, new in zip(b.names, original, o.chain(candidate)):
                 _, z = b.projection_locks(SECTION, name, 2)
@@ -96,7 +97,7 @@ class FitConstraints(TestCase):
     def test_passive_ownership_preserves_the_free_axis(self):
         for view in (TOP, SIDE):
             with self.subTest(view=view):
-                b = default_board()
+                b = load_shape(LEGACY_BOARD.read_bytes())
                 b.set_projection_editable("Bot 1", view, True)
                 result = trial(b, FitOptions(LOWER, "", 3))
                 for name in ("Rail", "Bot 2", "Bot 1"):
@@ -108,7 +109,7 @@ class FitConstraints(TestCase):
                 save_s3dx(result)
 
     def test_nose_and_tail_slices_hold_all_anchors(self):
-        for b in (Board(), default_board()):
+        for b in (Board(), load_shape(LEGACY_BOARD.read_bytes())):
             for index in (0, len(b.slices) - 1, -1):
                 o = FitOptions(BOTH, "", index)
                 candidate = trial(b, o)
@@ -118,7 +119,7 @@ class FitConstraints(TestCase):
                 for i in (0, -1):
                     neighbor = 1 if i == 0 else -2
                     if modes_here[i] == "Horizontal" and modes_here[neighbor] != "Passive":
-                        modes_here[i] = "Continuous"
+                        modes_here[i] = "Angular"
                 self.assertEqual(modes(candidate), expected)
                 self.assertNotEqual(o.chain(candidate), o.chain(b))
 
@@ -133,9 +134,25 @@ class FitConstraints(TestCase):
             key = (SECTION, name, 2)
             p = b.slices[2].points[name]
             old = p.p
-            for mode in ("Angular", "Continuous", "Passive"):
-                b.change(key, "mode", mode)
-                self.assertEqual(p.mode, "Vertical" if name == APEX else "Horizontal")
+            if name == APEX:
+                for mode in ("Angular", "Continuous"):
+                    with self.assertRaisesRegex(ValueError, "Vertical"):
+                        b.change(key, "mode", mode)
+                    self.assertEqual(p.mode, "Vertical")
+            else:
+                for mode in ("Continuous", "Vertical", "Fixed angle"):
+                    with self.assertRaisesRegex(ValueError, "Horizontal or Angular"):
+                        b.change(key, "mode", mode)
+                b.change(key, "mode", "Angular")
+                b.change(key, part, p.p + 20 + 9j)
+                self.assertEqual(getattr(p, part), 20 + 9j)
+                b.change(key, "anchor", old + 10 + 3j)
+                self.assertEqual(p.p, old)
+                b.change(key, "mode", "Horizontal")
+                self.assertEqual(getattr(p, part), abs(20 + 9j))
+            with self.assertRaisesRegex(ValueError, "must remain active"):
+                b.change(key, "mode", "Passive")
+            self.assertEqual(p.mode, "Vertical" if name == APEX else "Horizontal")
             b.change(key, part, old + axis * (20 + 9j))
             self.assertAlmostEqual(getattr(p, part), 20 * axis)
             b.change(key, part, old - 5 * axis)
@@ -144,7 +161,8 @@ class FitConstraints(TestCase):
 
     def test_shared_apex_stays_vertical_and_preserves_other_arm(self):
         b = Board()
-        b.change((SECTION, APEX, 2), "mode", "Continuous")
+        with self.assertRaisesRegex(ValueError, "Vertical"):
+            b.change((SECTION, APEX, 2), "mode", "Continuous")
         for surface, other in ((UPPER, "outgoing"), (LOWER, "incoming")):
             old = b.slices[2].points[APEX]
             new = trial(b, FitOptions(surface, "", 2)).slices[2].points[APEX]
@@ -199,7 +217,7 @@ class FitConstraints(TestCase):
         self.assertLess(new[2].outgoing.imag, 0)
 
     def test_rocker_update_retains_passive_section_points_and_automatic_modes(self):
-        b = default_board()
+        b = load_shape(LEGACY_BOARD.read_bytes())
         candidate = trial(b, FitOptions(SIDE, BASE, 3))
         self.assertEqual(modes(candidate), modes(b))
         self.assertNotEqual(candidate.slices[3].points["Bot 1"].p, b.slices[3].points["Bot 1"].p)

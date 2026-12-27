@@ -1,5 +1,6 @@
 """Document identity is independent of transient interaction state."""
 
+from copy import deepcopy
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -13,3 +14,8 @@ class Document:
     path: Path | None = None
     stem: str = "BoardLab"
     saved: str = ""
+    reference: Board = field(init=False, repr=False)
+
+    def capture_reference(self) -> None:
+        """Detach the comparison geometry from live edits and ordinary undo."""
+        self.reference = deepcopy(self.board)

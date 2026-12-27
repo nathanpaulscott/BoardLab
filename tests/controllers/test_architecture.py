@@ -21,7 +21,7 @@ class Boundaries(unittest.TestCase):
 import sys
 from boardlab.application import BoardLabApplication
 app=BoardLabApplication()
-app.documents.open("examples/BoardLab_demo.s3dx")
+app.documents.open("examples/NFB-v4.s3dx")
 app.editing.scale_board(1.05)
 app.history.undo()
 assert not app.documents.dirty

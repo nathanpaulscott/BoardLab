@@ -6,10 +6,10 @@ from tempfile import TemporaryDirectory
 
 from boardlab.application import BoardLabApplication
 from boardlab.controllers.events import Change
-from boardlab.model.entities import APEX, SIDE, TOP
+from boardlab.model.entities import APEX, BASE, DECK, SIDE, TOP
 from boardlab.model.fins import starter
 
-EXAMPLE = Path(__file__).resolve().parents[2] / "examples" / "BoardLab_demo.s3dx"
+EXAMPLE = Path(__file__).resolve().parents[2] / "examples" / "NFB-v4.s3dx"
 
 
 class ControllerTests(unittest.TestCase):
@@ -17,6 +17,40 @@ class ControllerTests(unittest.TestCase):
         self.app = BoardLabApplication()
         self.events = []
         self.app.changes.subscribe(self.events.append)
+
+    def test_startup_and_reset_use_current_example(self):
+        from boardlab.controllers.document import DEFAULT_BOARD
+        from boardlab.controllers.interpolation import pending_curves
+        from boardlab.io.shape3d import load_shape, parse
+
+        self.assertEqual(DEFAULT_BOARD, EXAMPLE)
+        raw = EXAMPLE.read_bytes()
+        self.assertIsNone(parse(raw).find("BoardLab"))
+        board = load_shape(raw)
+        authored = {(APEX, TOP), (DECK, SIDE), (BASE, SIDE)}
+        derived = {
+            (name, view) for name in ("Deck 1", "Rail", "Bot 1", "Bot 2") for view in (TOP, SIDE)
+        } | {(APEX, SIDE)}
+        self.assertEqual(set(pending_curves(board)), derived)
+
+        def check_template():
+            current = self.app.document.board
+            self.assertIsNone(self.app.document.path)
+            self.assertEqual(current.slices, board.slices)
+            self.assertFalse(pending_curves(current))
+            for name, view in authored:
+                self.assertTrue(current.projection(name, view).editable)
+                self.assertEqual(current.curve(name, view), board.curve(name, view))
+            for name, view in derived:
+                p = current.projection(name, view)
+                self.assertFalse(p.editable)
+                self.assertTrue(p.tangent_auto)
+                self.assertEqual([k.p for k in p.curve], board.samples(name, view))
+
+        check_template()
+        self.app.editing.scale_board(1.01)
+        self.app.reset()
+        check_template()
 
     def test_drag_commit_and_cancel(self):
         a = self.app
@@ -63,7 +97,11 @@ class ControllerTests(unittest.TestCase):
 
     def test_document_lifecycle_and_failed_writes(self):
         a = self.app
-        a.documents.open(EXAMPLE)
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        native = Path(folder.name) / "original.s3dx"
+        a.documents.save_as(native)
+        a.documents.open(native)
         self.assertFalse(a.documents.dirty)
         a.editing.add_slice_at(511)
         self.assertTrue(a.documents.dirty)
@@ -78,7 +116,7 @@ class ControllerTests(unittest.TestCase):
 
             with self.assertRaises(OSError):
                 a.documents.save_as(path, fail)
-            self.assertEqual(a.document.path, EXAMPLE)
+            self.assertEqual(a.document.path, native)
             self.assertTrue(a.documents.dirty)
             a.documents.save_as(path)
             self.assertFalse(a.documents.dirty)
@@ -92,6 +130,38 @@ class ControllerTests(unittest.TestCase):
             self.assertFalse(a.history.past)
             a.documents.open(plain)
             self.assertIsNone(a.document.path)
+
+    def test_saved_reference_survives_failed_operations_exports_and_reset_undo(self):
+        a = self.app
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "board.s3dx"
+            a.editing.scale_board(1.1)
+            a.documents.save_as(path)
+            self.assertEqual(self.events[-1], Change.SAVED)
+            reference = a.document.reference
+            self.assertIsNot(reference, a.document.board)
+            self.assertEqual(reference.slices, a.document.board.slices)
+            a.editing.scale_board(0.95)
+            self.assertNotEqual(reference.slices, a.document.board.slices)
+            a.documents.open(EXAMPLE, confirm=lambda: False)
+            self.assertIs(a.document.reference, reference)
+            with self.assertRaises(OSError):
+                a.documents.save_as(Path(folder) / "missing" / "failed.s3dx")
+            self.assertIs(a.document.reference, reference)
+            a.documents.export(Path(folder) / "plain.s3dx")
+            self.assertIs(a.document.reference, reference)
+            a.reset()
+            template = a.document.reference
+            self.assertEqual(template.slices, a.document.board.slices)
+            a.history.undo()
+            self.assertIs(a.document.reference, reference)
+            a.history.redo()
+            self.assertIs(a.document.reference, template)
+            a.documents.open(path)
+            self.assertIsNot(a.document.reference, template)
+            self.assertEqual(a.document.reference.slices, reference.slices)
+            self.assertEqual(a.document.reference.longitudinal, a.document.board.longitudinal)
+            self.assertFalse(a.documents.dirty)
 
     def test_ghost_and_selection_are_isolated(self):
         a = self.app

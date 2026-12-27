@@ -41,7 +41,7 @@ class ImageTests(unittest.TestCase):
 
     def test_load_toggle_remove(self):
         e = self.e
-        e.ghost.load(Path(__file__).resolve().parents[2] / "examples/BoardLab_demo.s3dx")
+        e.ghost.load(Path(__file__).resolve().parents[2] / "examples/NFB-v4.s3dx")
         raw = save_s3dx(e.board)
         before = {v: c.grab().toImage() for v, c in e.views.items()}
         for v in (TOP, SECTION, SIDE):

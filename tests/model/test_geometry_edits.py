@@ -37,7 +37,7 @@ class ModelTests(unittest.TestCase):
                 self.b.change((SECTION, n, s), "anchor", 33 + 44j)
                 self.assertEqual(
                     a.p,
-                    (old if n in (DECK, BASE, APEX) else 33 + 44j),
+                    old if n in (DECK, BASE) else complex(old.real if n == APEX else 33, 44),
                 )
 
     def test_guide_to_slice(self):
@@ -79,7 +79,7 @@ class ModelTests(unittest.TestCase):
         slices = deepcopy(b.slices)
         b.set_projection_editable(APEX, SIDE, False)
         self.assertEqual(slices, b.slices)
-        self.assertEqual(b.locks(*key), (True, True))
+        self.assertEqual(b.locks(*key), (True, False))
         self.assertIn(730, [pt.p.real for pt in b.curve(APEX, SIDE)])
         self.assertEqual(manual[3].outgoing, b.curve(APEX, SIDE)[3].outgoing)
         for name in (BASE, DECK):
@@ -88,7 +88,7 @@ class ModelTests(unittest.TestCase):
             self.assertFalse(b.projection(APEX, SIDE).tangent_auto)
             self.assertEqual(previous, b.curve(APEX, SIDE))
         b.change(key, "anchor", old + 1j)
-        self.assertEqual(a.p, old + 3j)
+        self.assertEqual(a.p, old + 1j)
         auto = deepcopy(b.curve(APEX, SIDE))
         b.set_projection_editable(APEX, SIDE, True)
         self.assertEqual(auto, b.curve(APEX, SIDE))
@@ -186,7 +186,8 @@ class ModelTests(unittest.TestCase):
                 b.insert_projection_knot(n, v, 1333)
                 b.insert_projection_knot(n, v, 1610)
                 b.change((v, n, 5), "incoming", 1850 + 110j)
-                b.change((v, n, 5), "mode", "Fixed angle")
+                b.change((v, n, 4), "mode", "Fixed angle")
+                b.change((v, n, 5), "mode", "Vertical" if v == TOP else "Horizontal")
                 before = deepcopy(b.curve(n, v))
                 slices = deepcopy(b.slices)
                 for on in (False, True, False, True):
@@ -672,7 +673,7 @@ class ModelTests(unittest.TestCase):
             anchor = b.slices[2].points[name].p
             b.change((SECTION, name, 2), "anchor", anchor + 3 + 3j)
             moved = b.curve(name, view)[2]
-            self.assertEqual(moved.p, manual.p + (0j if name == APEX else 3j))
+            self.assertEqual(moved.p, manual.p + 3j)
             self.assertEqual((moved.incoming, moved.outgoing), (manual.incoming, manual.outgoing))
             corner = deepcopy(b.curve(name, view)[1])
             b.set_tangent_auto(view, name)

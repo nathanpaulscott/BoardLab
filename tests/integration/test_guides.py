@@ -28,11 +28,13 @@ from boardlab.model.curve_fitting import (
 from boardlab.model.entities import APEX, BASE, DECK, SIDE, TOP
 from boardlab.model.guides import BOTH, LOWER, UPPER
 from boardlab.views.main_window import Editor
+from tests.fixtures import LEGACY_BOARD
 
 
 class Solver(unittest.TestCase):
     def setUp(self):
-        self.a = BoardLabApplication()
+        with patch("boardlab.controllers.document.DEFAULT_BOARD", LEGACY_BOARD):
+            self.a = BoardLabApplication()
         self.b = self.a.document.board
 
     def test_rocker_preview_apply_exact_undo(self):
@@ -130,7 +132,8 @@ class Solver(unittest.TestCase):
                 )
             expected = [p.mode for p in original]
             if key != LOWER:
-                expected[0] = "Continuous"
+                self.assertNotEqual(pts[0].outgoing.imag, 0)
+                expected[0] = "Angular"
             self.assertEqual(expected, [p.mode for p in pts])
             variables = Variables(b, opt)
             initial = variables.build(variables.initial)

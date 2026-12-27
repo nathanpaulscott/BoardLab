@@ -76,9 +76,10 @@ class BoardLabApplication:
     def reset(self) -> None:
         board = default_board()
         prepare_import(self.history, board)
-        old = self.history.snapshot()
+        old = self.history.snapshot(reset=True)
         self.document.path, self.document.stem = None, "BoardLab"
         self.workspace.hidden.clear()
         self.document.board = board
         self._select_middle_slice()
-        self.history.record(old, compare=False, structural=True)
+        self.document.capture_reference()
+        self.history.record(old, structural=True)

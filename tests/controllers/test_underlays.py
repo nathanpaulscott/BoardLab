@@ -63,5 +63,5 @@ class PlacementTests(TestCase):
         self.assertFalse(a.history.past)
         self.assertFalse(a.documents.dirty)
         current = m.layers.copy()
-        a.documents.open(Path(__file__).resolve().parents[2] / "examples/BoardLab_demo.s3dx")
+        a.documents.open(Path(__file__).resolve().parents[2] / "examples/NFB-v4.s3dx")
         self.assertEqual(m.layers, current)

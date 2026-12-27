@@ -13,8 +13,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from boardlab.model.constraints import slice_mode
-from boardlab.model.entities import BASE, DECK, MODES, SECTION, SIDE, TOP
+from boardlab.model.entities import BASE, DECK, SECTION, SIDE, TOP
 from boardlab.model.measurements import stringer
 from boardlab.views.palette import AXES, INK, MINT, PARTS
 from boardlab.views.widgets import button, label
@@ -69,6 +68,7 @@ def build(window, body):
     col.addSpacing(5)
     col.addWidget(label("LONGITUDINAL CURVES", "heading"))
     window.matrix = QGridLayout()
+    window.matrix.setHorizontalSpacing(1)
     col.addLayout(window.matrix)
     legend = label("○  Editable anchor       ●  Locked anchor")
     legend.setStyleSheet("color:#93aec1;font-size:12px")
@@ -104,10 +104,6 @@ def build(window, body):
             window.fields[part, j] = f
     col.addWidget(label("TANGENT TYPE", "heading"))
     window.mode = QComboBox()
-    window.mode.addItems(MODES)
-    window.mode.setToolTip(
-        "Passive follows the curve between adjacent active points and has no handles."
-    )
     window.mode.textActivated.connect(lambda m: window.run_edit(window.editing.set_tangent_mode, m))
     col.addWidget(window.mode)
     row = QHBoxLayout()
@@ -140,14 +136,15 @@ def rebuild(window):
         w.hide()
         w.deleteLater()
     window.matrix.addWidget(label("Curve"), 0, 0, 2, 1, Qt.AlignCenter)
-    for start, title in ((1, "Show"), (3, "Edit")):
+    for start, title in ((1, "Show"), (3, "Edit"), (5, "Auto-fit")):
         heading = label(title)
         heading.setAlignment(Qt.AlignCenter)
         heading.setStyleSheet("color:#63e7d1;font-weight:600;border-bottom:1px solid #486477")
         window.matrix.addWidget(heading, 0, start, 1, 2)
         for j, view in enumerate((TOP, SIDE), start):
-            window.matrix.setColumnMinimumWidth(j, 33)
+            window.matrix.setColumnMinimumWidth(j, 30)
             window.matrix.addWidget(label(view), 1, j, Qt.AlignCenter)
+    window.auto_fit = {}
     window.selector.clear()
     for i, n in enumerate(b.names, 2):
         w = button(n, lambda name=n: window.curve_style(name))
@@ -155,9 +152,11 @@ def rebuild(window):
         w.setToolTip("Edit longitudinal colour and width")
         window.matrix.addWidget(w, i, 0)
         window.selector.addItem(f"Slice    /    {n}", (SECTION, n, window.station))
-        for j, v in enumerate((TOP, SIDE, TOP, SIDE), 1):
+        for j, v in enumerate((TOP, SIDE) * 3, 1):
+            if j > 4 and not b.can_toggle(n, v):
+                continue
             cb = QCheckBox()
-            action = "Show" if j <= 2 else "Edit"
+            action = ("Show", "Edit", "Auto-fit")[(j - 1) // 2]
             cb.setAccessibleName(f"{action} {n} in {v}")
             if j <= 2:
                 available = v != TOP or n not in (DECK, BASE)
@@ -169,16 +168,24 @@ def rebuild(window):
                     else "Stringers have a Side projection only"
                 )
                 cb.clicked.connect(lambda on, name=n, view=v: window.visibility(name, view, on))
-            else:
+            elif j <= 4:
                 cb.setChecked(v in b.longitudinal[n].editable)
                 cb.setEnabled(b.can_toggle(n, v))
                 if cb.isEnabled():
                     cb.setToolTip(
                         f"Checked means this view controls {AXES[v][1]} in every slice. "
-                        "Untick for slice control. Right-click the curve to set automatic "
-                        "or manual tangents for this view."
+                        "Untick for slice control."
                     )
                 cb.clicked.connect(lambda on, name=n, view=v: window.toggle(name, view, on))
+            else:
+                window.auto_fit[n, v] = cb
+                cb.setToolTip(
+                    "Fit all tangents automatically. Clear to keep the current handles. "
+                    "Turn off Edit to change this setting."
+                )
+                cb.clicked.connect(
+                    lambda on, name=n, view=v: window.set_tangent_ownership(view, name, on)
+                )
             window.matrix.addWidget(cb, i, j, Qt.AlignCenter)
     for v in (TOP, SIDE):
         for n in b.names:
@@ -193,6 +200,11 @@ def refresh(window):
     Use this after ordinary coordinate changes. If an operation changes which
     points can be selected, rebuild the selector first.
     """
+    # A manual handle edit can change ownership without rebuilding the matrix.
+    for (name, view), box in window.auto_fit.items():
+        projection = window.board.projection(name, view)
+        box.setChecked(projection.tangent_auto)
+        box.setEnabled(not projection.editable)
     active = window.board.slices[window.station]
     window._framing = (window.board.length, active.x, active.points[BASE].p.imag)
     if window.prefs.along_stringer and window.distance_map is not stringer(window.board):
@@ -204,8 +216,6 @@ def refresh(window):
     for canvas in window.views.values():
         canvas.update()
     inactive = window.inactive_selection()
-    fixed = slice_mode(v, n)
-    window.mode.setEnabled(window.part is not None and not inactive and not fixed)
     window.selector.setPlaceholderText(
         f"{v}   /   {n}   /   {k + 1}   (locked)" if inactive else "Select a control point"
     )
@@ -214,6 +224,7 @@ def refresh(window):
     if window.part is None:
         window.selector.setCurrentIndex(-1)
         window.status.setText("No point selected")
+        window.mode.setEnabled(False)
         window.mode.setCurrentIndex(-1)
         window.add.setEnabled(False)
         window.delete.setEnabled(False)
@@ -223,33 +234,36 @@ def refresh(window):
         return
     pts, i = window.selected_geometry()
     a = pts[i]
-    locks = (True, True) if inactive else window.board.locks(*window.key)
-    if inactive:
+    policy = window.editing.point_rules()
+    choices = policy.rule.modes
+    if tuple(window.mode.itemText(j) for j in range(window.mode.count())) != choices:
+        window.mode.clear()
+        window.mode.addItems(choices)
+    for j, mode in enumerate(choices):
+        window.mode.model().item(j).setEnabled(policy.reason(mode) is None)
+    window.mode.setEnabled(len(policy.modes) > 1)
+    window.mode.setToolTip(policy.hint)
+    window.mode.setCurrentText(policy.mode)
+    if not policy.editable:
         detail = "Guide locked"
-    elif a.mode == "Passive":
+    elif policy.mode == "Passive":
         detail = "Passive · follows parent curve"
-    elif window.part == "anchor":
+    elif window.part != "anchor" and policy.mode == "Fixed angle":
+        detail = policy.mode
+    else:
+        locks = policy.locks(window.part)
         free = " + ".join(axis for axis, locked in zip(AXES[v], locks) if not locked)
         detail = free + " free" if free else "Position locked"
-    else:
-        detail = {
-            "Horizontal": AXES[v][0] + " only",
-            "Vertical": AXES[v][1] + " only",
-            "Fixed angle": "Fixed angle",
-        }.get(fixed or a.mode, " + ".join(AXES[v]) + " free")
     window.status.setText(f"{window.part.title()}    ·    {detail}")
     for j, w in enumerate(window.axes):
         w.setText(AXES[v][j])
     for (part, j), f in window.fields.items():
         p = a.at(part)
-        locked = locks[j] if part == "anchor" else fixed == ("Horizontal" if j else "Vertical")
-        f.setEnabled(not inactive and p is not None and not locked)
+        f.setEnabled(not policy.locks(part)[j])
         f.setText(
             "—"
             if p is None
             else window.prefs.units.show(p.imag if j else window.display_x(p.real, v))
         )
-    window.mode.model().item(MODES.index("Passive")).setEnabled(0 < i < len(pts) - 1)
-    window.mode.setCurrentText(fixed or a.mode)
     window.add.setEnabled(v != SECTION and not inactive)
     window.delete.setEnabled(window.board.can_remove(*window.key))

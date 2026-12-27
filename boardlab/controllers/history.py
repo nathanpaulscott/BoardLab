@@ -16,6 +16,7 @@ class Snapshot(NamedTuple):
     key: Key
     station: int
     part: str | None
+    reset_reference: Board | None = None
 
 
 class History:
@@ -32,14 +33,15 @@ class History:
         self.past.clear()
         self.future.clear()
         self.pending = None
-        self.workspace.clear_before()
 
-    def snapshot(self) -> Snapshot:
+    def snapshot(self, *, reset: bool = False) -> Snapshot:
         s = self.workspace.selection
-        return Snapshot(deepcopy(self.document.board), s.key, s.station, s.part)
+        # Only Reset crosses document identities. Ordinary undo must still
+        # compare against a Save made after the edit being undone.
+        reference = self.document.reference if reset else None
+        return Snapshot(deepcopy(self.document.board), s.key, s.station, s.part, reference)
 
     def restore(self, state: Snapshot) -> None:
-        self.workspace.clear_before()
         s = self.workspace.selection
         # Measurements have their own undo stack. A Reset changes board identity.
         current = self.document.board
@@ -48,34 +50,28 @@ class History:
             live = {s.guide_id: s.guides for s in current.slices}
             for section in state.board.slices:
                 section.guides = live.get(section.guide_id, section.guides)
-        self.document.board, s.key, s.station, s.part = state
+        if state.reset_reference is not None:
+            self.document.reference = state.reset_reference
+        self.document.board = state.board
+        s.key, s.station, s.part = state.key, state.station, state.part
         self.changes.emit(Change.STRUCTURE)
 
-    def record(
-        self, old: Snapshot, compare: bool = True, view: str | None = None, structural: bool = False
-    ) -> None:
+    def record(self, old: Snapshot, *, structural: bool = False) -> None:
         b = self.document.board
         try:
             self.finalize(b)
         except Exception:
             self.restore(old)
             raise
-        w = self.workspace
         if (
             old.board.slices != b.slices
             or old.board.longitudinal != b.longitudinal
             or old.board.fin_boxes != b.fin_boxes
             or old.board.length != b.length
         ):
-            if compare:
-                w.before, w.before_view = old.board, view or w.selection.key[0]
-            else:
-                w.clear_before()
             self.past.append(old)
             del self.past[:-100]
             self.future.clear()
-        elif w.before is old.board:
-            w.clear_before()
         self.changes.emit(Change.STRUCTURE if structural else Change.GEOMETRY)
 
     def undo(self) -> None:
@@ -88,7 +84,7 @@ class History:
         self.cancel_drag()
         src, dst = (self.future, self.past) if redo else (self.past, self.future)
         if src:
-            dst.append(self.snapshot())
+            dst.append(self.snapshot(reset=src[-1].reset_reference is not None))
             self.restore(src.pop())
 
     def begin_drag(self) -> None:

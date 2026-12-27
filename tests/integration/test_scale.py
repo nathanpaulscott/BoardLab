@@ -95,7 +95,7 @@ class ScaleDialogTests(unittest.TestCase):
         self.assertEqual(e.scale_preview, 1)
         self.assertFalse(e.past)
         g = e.ghost
-        g.load(Path(__file__).resolve().parents[2] / "examples/BoardLab_demo.s3dx")
+        g.load(Path(__file__).resolve().parents[2] / "examples/NFB-v4.s3dx")
         g.move(TOP, 34 + 7j)
         g.preview_angle(2.3)
         g.finish_angle(True)
@@ -159,7 +159,7 @@ class ScaleDialogTests(unittest.TestCase):
 
         e = self.e
         g = e.ghost
-        g.load(Path(__file__).resolve().parents[2] / "examples/BoardLab_demo.s3dx")
+        g.load(Path(__file__).resolve().parents[2] / "examples/NFB-v4.s3dx")
         g.preview_angle(1.25)
         g.finish_angle(True)
         e.prefs.along_stringer = True

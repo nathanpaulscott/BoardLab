@@ -55,8 +55,8 @@ def exercise(path, cad):
         return fingerprint(ET.canonicalize(ET.tostring(root), strip_text=True))
 
     if path == "--demo":
-        # Each release reads the same example in its own native schema.
-        path = Path(sys.path[0]) / "examples" / "BoardLab_demo.s3dx"
+        # Use the current startup board for both engines.
+        path = Path(__file__).resolve().parent / "examples" / "NFB-v4.s3dx"
     if path:
         b, _, warning = load_s3dx(Path(path).read_bytes())
         if warning:

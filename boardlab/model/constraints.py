@@ -1,9 +1,10 @@
-"""Stateless constraint manager. The board supplies the current topology."""
+"""Apply the edit policy from rules.py to anchor and handle geometry."""
 
 from math import copysign, sqrt
 
 from boardlab.model.bezier import unit
-from boardlab.model.entities import APEX, BASE, DECK, EPS, MODES, SECTION, SIDE, TOP
+from boardlab.model.entities import EPS, MODES, SECTION, TOP
+from boardlab.model.rules import SLICE_ROLES
 
 
 def limit(points, i, side, v):
@@ -16,7 +17,7 @@ def limit(points, i, side, v):
     return v if abs(v.real) <= span else v * (span / abs(v.real))
 
 
-def edit_handle(points, i, part, target, longitudinal, baseline=None):
+def edit_handle(points, i, part, target, policy, baseline=None):
     """Move one handle to an absolute target subject to the point mode.
 
     For continuous joins the opposite arm can rotate. A drag baseline supplies the
@@ -27,11 +28,36 @@ def edit_handle(points, i, part, target, longitudinal, baseline=None):
     if a.at(part) is None:
         return
     original = baseline or a
-    if a.mode == "Continuous" and target == original.at(part):
+    longitudinal = policy.view != SECTION
+    endpoint = longitudinal and i in (0, len(points) - 1)
+    if (endpoint or a.mode == "Continuous") and target == original.at(part):
+        # Returning a drag to its start also restores a legacy endpoint label.
+        a.mode = original.mode
         a.incoming, a.outgoing = original.incoming, original.outgoing
         return
     v = target - a.p
-    if a.mode in MODES[2:5]:
+    if policy.slice_axis is not None:
+        if target == a.at(part):
+            return
+        align_slice_point(policy.name, a, policy.mode)
+        if policy.mode == "Angular":
+            # The stringer handle stays on the modelled half of the slice.
+            v = complex(max(0, v.real), v.imag)
+        else:
+            axis = policy.slice_axis * (1 if part == "outgoing" else -1)
+            v = axis * max(0, (v * axis.conjugate()).real)
+        setattr(a, part, v)
+        return
+    if endpoint:
+        # Preserve the old file's controls until the single arm is actually edited.
+        lock_x, lock_height = policy.locks(part)
+        v = complex(0 if lock_x else v.real, 0 if lock_height else v.imag)
+        v = limit(points, i, part, v)
+        if v != getattr(a, part):
+            a.mode = policy.mode
+            setattr(a, part, v)
+        return
+    if policy.mode in ("Vertical", "Horizontal", "Fixed angle"):
         direction = a.direction
         v = direction * (v * direction.conjugate()).real
         if (
@@ -90,19 +116,11 @@ def set_mode(points, i, mode, longitudinal):
         old = getattr(a, part)
         if old is None:
             continue
-        length = abs(old) or abs(points[i + sign].p - a.p) / 3
+        length = abs(old)
+        if not length and 0 < i < len(points) - 1:
+            length = abs(points[i + sign].p - a.p) / 3
         w = old if mode == "Angular" and old else sign * d * length
         setattr(a, part, limit(points, i, part, w) if longitudinal else w)
-
-
-def can_toggle(board, name, view):
-    """Check whether the user can transfer control of this axis to or from slices."""
-    return (
-        view in (TOP, SIDE)
-        and name in board.longitudinal
-        and name not in (DECK, BASE)
-        and (name != APEX or view == SIDE)
-    )
 
 
 def set_projection_editable(board, name, view, on):
@@ -112,33 +130,10 @@ def set_projection_editable(board, name, view, on):
     board.longitudinal[name].projections[view].editable = bool(on)
 
 
-def locks(board, view, name, index):
-    """Return horizontal and vertical anchor locks, including passive status."""
-    points, i = board.chain(view, name, index)
-    if points[i].mode == "Passive" or slice_mode(view, name):
-        return True, True
-    return board.projection_locks(view, name, index)
-
-
-def projection_locks(board, view, name, index):
-    """Return axis locks from ownership and endpoint rules alone.
-
-    This deliberately ignores passive status. Rebuilding a passive point may move
-    it, but still has to respect coordinates owned by another view.
-    """
-    editable = board.longitudinal[name].editable
-    if view == SECTION:
-        return name in (DECK, BASE) or TOP in editable, SIDE in editable
-    if view not in editable:
-        return (True, True)
-    return (index in (0, len(board.curve(name, view)) - 1), False)
-
-
-def move_anchor(board, key, points, i, target):
+def move_anchor(view, points, i, target, locks):
     """Apply symmetry, ownership and X ordering before limiting nearby handles."""
-    view = key[0]
     a = points[i]
-    lock_h, lock_v = board.locks(*key)
+    lock_h, lock_v = locks
     x = a.p.real if lock_h else target.real
     y = a.p.imag if lock_v else target.imag
     if view == SECTION:
@@ -156,22 +151,15 @@ def move_anchor(board, key, points, i, target):
                 setattr(points[j], side, limit(points, j, side, v))
 
 
-# Forward traversal goes from deck to rail to bottom stringer.
-SLICE_AXES = {DECK: ("Horizontal", 1 + 0j), APEX: ("Vertical", -1j), BASE: ("Horizontal", -1 + 0j)}
-
-
-def slice_mode(view, name):
-    """Return the mandatory transverse mode without changing imported geometry."""
-    if view == SECTION and name in SLICE_AXES:
-        return SLICE_AXES[name][0]
-    return None
-
-
-def align_slice_point(name, point):
-    """Keep each arm's length, with the incoming arm opposite the forward axis."""
-    if name not in SLICE_AXES or point.mode == "Passive":
+def align_slice_point(name, point, mode=None):
+    """Preserve Angular endpoints and keep lengths when imposing a Slice axis."""
+    if name not in SLICE_ROLES or point.mode == "Passive":
         return
-    mode, axis = SLICE_AXES[name]
+    rule, axis = SLICE_ROLES[name]
+    mode = mode or rule.effective_mode(point)
+    if mode == "Angular":
+        point.mode = mode
+        return
     if point.mode == mode and all(
         arm is None or arm == sign * axis * abs(arm)
         for arm, sign in ((point.incoming, -1), (point.outgoing, 1))
