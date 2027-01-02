@@ -109,6 +109,8 @@ python main.py
 | Export FreeCAD | File menu | Writes a separate FCStd document |
 | Preferences | Ctrl+, | Changes display, measurements and the interpolation method for automatic Top and Side curves |
 
+After **Open board** or **Import standard geometry only**, a single warning lists up to ten geometry findings. It flags adjacent slices or Top and Side control points less than 0.1 mm apart along straight X, incoming handles pointing right or outgoing handles pointing left in those views, and consecutive points at exactly the same position on an interior slice. Tail and nose sections are excluded from the last check because features often meet there. Slice and point numbers start at 1. Close slice pairs are reported once across curves. The checks make no changes.
+
 ### Document state and persistence
 
 | State | Storage and restoration |

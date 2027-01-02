@@ -10,7 +10,7 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from boardlab.io.s3dx import load_s3dx
+from boardlab.io.s3dx import load_s3dx, save_s3dx
 from boardlab.model.bezier import value
 from boardlab.model.board import Board
 from boardlab.model.entities import APEX, BASE, DECK, SECTION, SIDE, TOP
@@ -693,6 +693,28 @@ class GuiTests(unittest.TestCase):
                 self.assertEqual(e.before.longitudinal, first)
             QTest.mouseClick(e.views[SECTION], Qt.LeftButton, pos=QPoint(20, 35))
             self.assertEqual(e.before.longitudinal, first)
+
+    def test_open_warns_once_without_merging_close_slices(self):
+        from PySide6.QtWidgets import QFileDialog, QMessageBox
+
+        board = Board()
+        board.insert_slice(board.slices[1].x + 0.01985)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "close.s3dx"
+            path.write_bytes(save_s3dx(board))
+            for standard_only in (False, True):
+                with (
+                    patch.object(QFileDialog, "getOpenFileName", return_value=(str(path), "")),
+                    patch.object(QMessageBox, "warning") as popup,
+                ):
+                    self.e.files.open(standard_only)
+                popup.assert_called_once()
+                message = popup.call_args.args[2]
+                self.assertIn("Slices 2 and 3 are 0.01985 mm apart", message)
+                self.assertEqual(message.count("apart"), 1)
+                expected, _, _ = load_s3dx(path.read_bytes(), standard_only=standard_only)
+                self.assertEqual([s.x for s in self.e.board.slices], [s.x for s in expected.slices])
+                self.assertFalse(self.e.app.documents.dirty)
 
     def test_reopen_same_file_after_save_prompt(self):
         from PySide6.QtWidgets import QFileDialog, QMessageBox

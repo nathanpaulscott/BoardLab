@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 )
 
 from boardlab.model.entities import SECTION
+from boardlab.model.import_checks import geometry_warnings
 
 
 def write_file(path, data):
@@ -178,7 +179,16 @@ class Files:
         warning = self.documents.open(p, shape, self.confirm)
         if old is self.e.board:
             return
-        if warning:
+        findings = geometry_warnings(self.e.board)
+        if findings:
+            lines = findings[:10]
+            if len(findings) > len(lines):
+                lines.append(f"Plus {len(findings) - len(lines)} more findings.")
+            message = "These features may be intentional. No repairs were made.\n\n"
+            if warning:
+                message = f"BoardLab snapshot skipped. {warning}\n\n" + message
+            QMessageBox.warning(self.e, "Check imported geometry", message + "\n".join(lines))
+        elif warning:
             QMessageBox.warning(self.e, "BoardLab snapshot skipped", warning)
         self.e.views[SECTION].setFocus()
 
